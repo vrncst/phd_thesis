@@ -1,0 +1,71 @@
+\definecolor{ground}{rgb}{0.95,0.95,0.95}
+% \definecolor{ground}{rgb}{1,1,1}
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.7,0,0.8}
+\definecolor{codeblue}{rgb}{0,0,0.8}
+\definecolor{white}{rgb}{1,1,1}
+
+
+\lstdefinelanguage{Guppy} {
+    morekeywords={def, return, if, then, else, for, as, in, const, lifted, qfree, mfree, while, then, ret, with_ancilla, do},
+    sensitive=false,               % keywords are not case-sensitive
+    morecomment=[l]{--},           % l is for line comment
+    % morecomment=[s]{/*}{*/},       % s is for start and end delimiter
+} 
+
+\lstset{ 
+    language = Python,                   % choose the language of the code
+    basicstyle=\footnotesize\ttfamily, % style and size of the fonts
+    numbers=left,                      % where to put the line-numbers  
+    numberstyle=\tiny\color{codegray}, % the size of the fonts that are used for the line-numbers
+    stepnumber=1,                      % step between two line-numbers. If it is 1 each line will be numbered
+    numbersep=1pt,                     % how far the line-numbers are from the code
+    tabsize=2,                         % sets default tabsize
+    breakatwhitespace=false,           % sets if automatic breaks should only happen at whitespace       
+    breaklines=true,                   % sets automatic line breaking 
+    % frame=single,	                   % adds a frame around the code
+    % backgroundcolor=\color{ground},     
+    columns=fullflexible,
+    mathescape=true,
+    commentstyle=\color{codegreen},
+    keywordstyle=\ttfamily\color{codepurple},
+    keywords=[2]{qubit ,int , bool},
+    keywordstyle=[2]\color{blue},
+    % literate = 
+    %     {SS}{$\$\ $}{1}
+    %     {NN}{$\mathbb{N}$}{2}
+    %     {->}{$\rightarrow$\:}{3}
+    %     {tau}{$\tau$}{4}
+    %     {lam}{$\lambda$}{5}
+    %     {pi}{$\pi$}{6}
+    %     {_>}{$\rightsquigarrow{}$}{7}
+    %     {alp0}{$\mathsf{\alpha_0}$}{8}
+    %     {alpi}{$\mathsf{\alpha_i}$}{9}
+    %     {alpn}{$\mathsf{\alpha_n}$}{10}
+    %     {q0}{$\mathsf{a_0}$}{8}
+    %     % {qi}{$\mathsf{a_i}$}{9}
+    %     {qn}{$\mathsf{a_n}$}{10}
+    %     {cep0}{$\mathsf{Cexpr_0}$}{8}
+    %     {cepi}{$\mathsf{Cexpr_i}$}{9}
+    %     {cepn}{$\mathsf{Cexpr_n}$}{10}
+    %     {alp}{$\mathsf{\alpha\;\;}$}{11}
+    %     {eps}{$\mathsf{\xi}$}{12}
+    %     {evct}{$\vec{\mathtt{e}}$}{13}
+    %     {hatf}{$\hat{f}$}{14}
+    %     {IN}{$\in\,$}{15}
+    %     {star}{$\ast$}{16}
+}
+
+
+% captionpos=b,           % sets the caption-position to bottom
+%escapeinside={\%*}{*)}          % if you want to add a comment within your code
+% frame=single,           % adds a frame around the code
+% showstringspaces=false,         % underline spaces within strings
+% showtabs=false,                 % show tabs within strings adding particular underscores
+
+
+% {lambda}{$\lambda$}{2}
+% {∈}{$\in$\:\:}{3}
+% {⊢}{$\vdash$\:\:}{4}
+% {-->*}{$\longrightarrow^*$\:\:}{5}
