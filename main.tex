@@ -69,13 +69,13 @@ style=alphabetic,
 \include{setup_frontespizio}
 
 \chapter*{Sommario}
-%\input{2Chapters/00Sommario}
+%\input{chapters/00Sommario}
 
 \chapter*{Abstract}
-%\input{2Chapters/00Abstract}
+%\input{chapters/00Abstract}
 
 \chapter*{List of publications and Preprints}
-%\input{2Chapters/00PubList}
+%\input{chapters/00PubList}
 
 
 
@@ -88,78 +88,44 @@ style=alphabetic,
 % \listoftheorems
 
 
-\chapter{Introduction}\label{ch:introduction}
-\section{Data-Efficient and Interpretable Decision-Making}
-\section{Symbolic Knowledge for Reinforcement Learning}
-\section{Thesis Objectives and Research Questions}
-\section{Contributions and Unifying Perspective}
-\section{Thesis Structure}
+\chapter{Introduction}\label{ch:intro}
+    \section{Motivation and Research Challenges}
+    \section{Research Objectives and Contributions}
+    \section{Thesis Organization}
 
-\chapter{Background and Research Context}\label{ch:background}
-\section{Markov Decision Processes}
-\section{Reinforcement Learning for Sequential Decision-Making}
-\section{Answer Set Programming and Inductive Logic Programming}
-\section{Symbolic Policy Representations and Explainability}
-\section{Related Work and Open Challenges}
+\chapter{Background and Related Work}\label{ch:background}
+    \section{Reinforcement Learning}
+    \section{Neuro-Symbolic Reinforcement Learning}
+    \section{Answer Set Programming and Inductive Logic Programming}
+    \section{Symbolic Knowledge in Reinforcement Learning}
+    \section{Explainable Reinforcement Learning}
 
-\chapter{ASP Representations and Policy Learning}\label{ch:asp-policy-learning}
-\section{Representing MDP Domains in ASP}
-\section{Representing Policies and Partial Specifications in ASP}
-\section{Learning Policy Rules from Experience}
+\chapter{Learning Symbolic Representations of Agent Policies}
+\label{ch:symbolic-learning}
+    \section{Symbolic Policy Representations}
+    \section{Learning Symbolic Policies from Experience}
+    \section{Online Learning of Symbolic Policies}
+    \section{Learning Temporally Extended Policies}
+    \section{Experimental Evaluation and Discussion}
 
-\chapter{Learning Symbolic Macro-Actions for Partially Observable Decision-Making}\label{ch:macro-actions}
-\section{From Single-Step Rules to Temporal Abstraction}
-\section{Event Calculus Representation of POMDP Dynamics}
-\section{Learning Action Theories from Execution Traces}
-\section{Using Learned Macro-Actions with POMCP and DESPOT}
-\section{Evaluation in Rocksample and Pocman}
-\subsection{Planning Performance and Computational Efficiency}
-\subsection{Robustness and Generalization}
-\section{Discussion: Macro-Action Learning as a Planning Extension}
+\chapter{Symbolic Knowledge Transfer for Deep Reinforcement Learning}
+\label{ch:symbolic-guidance}
+    \section{Knowledge Transfer across Tasks}
+    \section{Symbolic Guidance in Value-Based RL}
+    \section{Symbolic Guidance in Policy-Based RL}
+    \section{Experimental Evaluation and Discussion}
 
-\chapter{Online Learning and Exploration Guidance}\label{ch:online-learning}
-\section{Problem Setting and Method Overview}
-\section{Using Learned Rules for Soft-Biased Exploration}
-\section{Experimental Evaluation in Pac-Man}
-\subsection{Learning Performance and Computational Cost}
-\subsection{Convergence and Interpretation of Learned Rules}
-\section{Discussion: Learning Symbolic Guidance Online}
+\chapter{Explaining Reinforcement Learning through Symbolic Policies}
+\label{ch:explainability}
+    \section{Learning Symbolic Policy Approximations}
+    \section{Quantifying Policy Explainability}
+    \section{Analyzing Learning Dynamics and Multi-Agent Behavior}
+    \section{Experimental Evaluation and Discussion}
 
-\chapter{Symbolic Guidance for Sample-Efficient RL}\label{ch:symbolic-guidance}
-\section{Policy Knowledge from Easier Task Instances}
-\section{Transferring Partial Specifications into RL}
-\subsection{Guidance during Exploration}
-\subsection{Guidance during Exploitation}
-\section{Guiding PPO with Partial Specifications}
-\subsection{Action-Distribution Guidance: H-PPO-Product}
-\subsection{Symbolic Regularization: H-PPO-SymLoss}
-\section{Evaluation under Sparse Rewards and Partial Observability}
-\section{PPO Evaluation across Three Benchmarks}
-\subsection{OfficeWorld, WaterWorld, and DoorKey}
-\subsection{Learning Speed and Converged Performance}
-\subsection{Imperfect Symbolic Knowledge}
-\section{Discussion: Symbolic Guidance across Learning Paradigms}
-
-\chapter{Explaining RL Policies with Inductive Logic Programming}\label{ch:explainability}
-\section{Learning ASP Policy Approximations from Agent Traces}
-\section{Objective Explainability Metrics}
-\subsection{Activation Rate and Feature Coverage}
-\subsection{Syntactic and Semantic Distance}
-\section{Evaluation in Intersection, RWARE, and Simple Adversary}
-\section{Policy Dynamics and Multi-Agent Behavior}
-\section{Transfer, Generalization, and Limitations}
-
-\chapter{Synthesis and Discussion}\label{ch:synthesis}
-\section{A Unified View: Learning, Transferring, Guiding, and Explaining}
-\section{Where Symbolic Knowledge Enters the Decision Process}
-\section{A Focused Extension: From Rules to Temporal Macro-Actions}
-\section{Shared Empirical Findings across the Five Works}
-\section{Lessons for Explainable and Sample-Efficient RL}
-\section{Limitations and Open Research Questions}
-
-\chapter{Conclusions and Future Work}\label{ch:conclusion}
-\section{Summary of Contributions}
-\section{Future Directions}
+\chapter{Discussion and Conclusions}\label{ch:conclusion}
+    \section{Learning, Exploiting, and Explaining Symbolic Knowledge}
+    \section{Limitations and Open Challenges}
+    \section{Conclusions and Future Directions}
 
 
 % Avoid overfull in biblio:
