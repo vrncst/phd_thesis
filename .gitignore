@@ -10,3 +10,17 @@
 *.run.xml
 *.synctex.gz
 *.toc
+*.bbl
+*.lot
+*.nav
+*.snm
+*.vrb
+*.synctex(busy)
+*.synctex.gz(busy)
+*.xdv
+*.dvi
+*.loa
+*.lol
+*.bcf-SAVE-ERROR
+*.bbl-SAVE-ERROR
+/pdf-backups/

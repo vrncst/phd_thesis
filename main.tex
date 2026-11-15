@@ -56,8 +56,8 @@ style=alphabetic,
 
 %%% SET UP TITLE
 
-\newcommand{\mytitle}[0]{Learning, Transferring, and Explaining Symbolic Knowledge for Reinforcement Learning}
-\title{Learning, Transferring, and Explaining Symbolic Knowledge for Reinforcement Learning}
+\newcommand{\mytitle}[0]{Learning and Exploiting Logical Policy Representations for Neuro-Symbolic Reinforcement Learning}
+\title{Learning and Exploiting Logical Policy Representations for Neuro-Symbolic Reinforcement Learning}
 \author{Celeste Veronese}
 \date{\today}
 
@@ -88,10 +88,7 @@ style=alphabetic,
 % \listoftheorems
 
 
-\chapter{Introduction}\label{ch:intro}
-    \section{Motivation and Research Challenges}
-    \section{Research Objectives and Contributions}
-    \section{Thesis Organization}
+\input{chapters/introduction.tex}
 
 \chapter{Background and Related Work}\label{ch:background}
     \section{Reinforcement Learning}
@@ -128,7 +125,7 @@ style=alphabetic,
     \section{Conclusions and Future Directions}
 
 
-% Avoid overfull in biblio:
+    % Avoid overfull in biblio:
 \setcounter{biburlnumpenalty}{9000} \setcounter{biburllcpenalty}{9000} \setcounter{biburlucpenalty}{9000}
 \emergencystretch=1em
 \printbibliography
