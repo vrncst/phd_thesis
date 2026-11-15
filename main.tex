@@ -68,16 +68,11 @@ style=alphabetic,
 % setup frontespizio
 \include{setup_frontespizio}
 
-\chapter*{Sommario}
-%\input{chapters/00Sommario}
+\input{chapters/sommario.tex}
 
-\chapter*{Abstract}
-%\input{chapters/00Abstract}
+\input{chapters/abstract.tex}
 
-\chapter*{List of publications and Preprints}
-%\input{chapters/00PubList}
-
-
+\input{chapters/publications.tex}
 
 \setcounter{secnumdepth}{2}
 \setcounter{tocdepth}{2}
@@ -90,40 +85,15 @@ style=alphabetic,
 
 \input{chapters/introduction.tex}
 
-\chapter{Background and Related Work}\label{ch:background}
-    \section{Reinforcement Learning}
-    \section{Neuro-Symbolic Reinforcement Learning}
-    \section{Answer Set Programming and Inductive Logic Programming}
-    \section{Symbolic Knowledge in Reinforcement Learning}
-    \section{Explainable Reinforcement Learning}
+\input{chapters/background.tex}
 
-\chapter{Learning Symbolic Representations of Agent Policies}
-\label{ch:symbolic-learning}
-    \section{Symbolic Policy Representations}
-    \section{Learning Symbolic Policies from Experience}
-    \section{Online Learning of Symbolic Policies}
-    \section{Learning Temporally Extended Policies}
-    \section{Experimental Evaluation and Discussion}
+\input{chapters/symbolic-learning.tex}
 
-\chapter{Symbolic Knowledge Transfer for Deep Reinforcement Learning}
-\label{ch:symbolic-guidance}
-    \section{Knowledge Transfer across Tasks}
-    \section{Symbolic Guidance in Value-Based RL}
-    \section{Symbolic Guidance in Policy-Based RL}
-    \section{Experimental Evaluation and Discussion}
+\input{chapters/symbolic-guidance.tex}
 
-\chapter{Explaining Reinforcement Learning through Symbolic Policies}
-\label{ch:explainability}
-    \section{Learning Symbolic Policy Approximations}
-    \section{Quantifying Policy Explainability}
-    \section{Analyzing Learning Dynamics and Multi-Agent Behavior}
-    \section{Experimental Evaluation and Discussion}
+\input{chapters/explainability.tex}
 
-\chapter{Discussion and Conclusions}\label{ch:conclusion}
-    \section{Learning, Exploiting, and Explaining Symbolic Knowledge}
-    \section{Limitations and Open Challenges}
-    \section{Conclusions and Future Directions}
-
+\input{chapters/conclusion.tex}
 
     % Avoid overfull in biblio:
 \setcounter{biburlnumpenalty}{9000} \setcounter{biburllcpenalty}{9000} \setcounter{biburlucpenalty}{9000}
