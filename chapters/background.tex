@@ -1,11 +1,726 @@
 \chapter{Background and Related Work}\label{ch:background}
 
-\section{Reinforcement Learning}\label{sec:background-rl}
+
+\section{Reinforcement Learning}
+\label{sec:background-rl}
+
+Reinforcement Learning (RL) addresses sequential decision-making problems in which an agent learns to select actions through interaction with an environment, with the objective of maximising the cumulative reward received over time \cite{sutton2018reinforcement}. Unlike supervised learning, where the desired output is provided for each training example, reinforcement learning relies on evaluative feedback in the form of rewards. The agent must therefore identify which behaviours lead to desirable outcomes, while accounting for the fact that the consequences of an action may extend beyond the immediate interaction.
+
+This section introduces the foundations of reinforcement learning relevant to the methods investigated in this thesis. We first present Markov Decision Processes and the formulation of the learning objective, before discussing value-based and policy-based approaches. We then introduce partial observability and multi-agent settings, which extend the basic framework to environments involving incomplete information or multiple interacting agents.
+
+
+\subsection{Markov Decision Processes and Reinforcement Learning}
+\label{sec:background-mdp}
+
+A Markov Decision Process (MDP) provides a mathematical framework for sequential decision-making in stochastic environments. An MDP is defined as a tuple
+\[
+    M = \langle S,A,T,R,\gamma\rangle,
+\]
+where $S$ is the set of environment states, $A$ is the set of available actions, $T:S\times A\times S\rightarrow[0,1]$ is the transition function, $R:S\times A\rightarrow\mathbb{R}$ is the expected immediate reward function, and $\gamma\in[0,1)$ is the discount factor. The transition probability $T(s'|s,a)$ specifies the probability of reaching state $s'\in S$ after executing action $a\in A$ in state $s\in S$.
+
+An MDP satisfies the Markov property, according to which the probability distribution over future states depends only on the current state and action, rather than on the complete history of previous interactions. Formally,
+\[
+    \Pr(s_{t+1}\mid s_0,a_0,\ldots,s_t,a_t)
+    =
+    T(s_{t+1}\mid s_t,a_t).
+\]
+This property allows the agent to make decisions using the current state as a sufficient description of its interaction history.
+
+At each timestep $t$, the agent observes a state $s_t$, selects an action $a_t$, and receives a reward $r_{t+1}$ as the environment transitions to a new state $s_{t+1}$. The agent's behaviour is described by a policy $\pi$, which specifies how actions are selected in different states. A stochastic policy is represented by $\pi(a|s)$, denoting the probability of selecting action $a$ in state $s$, while a deterministic policy associates each state with a single action.
+
+The objective of reinforcement learning is to find a policy that maximises the expected discounted return
+\[
+    G_t =
+    \sum_{k=0}^{\infty}
+    \gamma^k r_{t+k+1}.
+\]
+The discount factor determines the relative importance of future rewards. Values closer to zero favour immediate rewards, whereas values closer to one assign greater importance to rewards received later in the interaction. In episodic tasks, the return is accumulated until the episode terminates, with rewards after termination taken to be zero.
+
+The expected return obtained by following a policy $\pi$ from a particular state is expressed by the state-value function
+\[
+    V^\pi(s)
+    =
+    \mathbb{E}_{\pi}
+    \left[
+        G_t \mid s_t=s
+    \right].
+\]
+Similarly, the action-value function measures the expected return obtained by selecting a particular action and subsequently following the policy:
+\[
+    Q^\pi(s,a)
+    =
+    \mathbb{E}_{\pi}
+    \left[
+        G_t \mid s_t=s,a_t=a
+    \right].
+\]
+
+The optimal state-value and action-value functions are defined as
+\[
+    V^*(s)=\max_{\pi}V^\pi(s),
+    \qquad
+    Q^*(s,a)=\max_{\pi}Q^\pi(s,a).
+\]
+For a finite action space, an optimal policy can be obtained by selecting an action that maximises the optimal action-value function:
+\[
+    \pi^*(s)\in
+    \arg\max_{a\in A}Q^*(s,a).
+\]
+
+When the transition and reward functions are known, an MDP can be solved through planning methods such as dynamic programming. Reinforcement learning, however, typically considers situations in which these functions are unknown or cannot be exploited directly. The agent must instead learn from the transitions and rewards observed during interaction with the environment.
+
+A fundamental distinction is that between model-based and model-free reinforcement learning. Model-based approaches construct or exploit a model of the environment's dynamics and use it to support decision-making. Model-free approaches learn policies or value functions directly from experience, without requiring an explicit model of the transition function. The methods considered in this thesis primarily build on model-free reinforcement learning, where learning is driven by observed interactions rather than an explicitly available environmental model.
+
+
+\subsection{Value-Based Reinforcement Learning}
+\label{sec:background-value}
+
+Value-based reinforcement learning methods estimate the expected return associated with states or state-action pairs and use these estimates to derive a policy. Instead of directly representing which action should be selected in each state, the agent learns a value function that evaluates the long-term consequences of its decisions.
+
+The optimal action-value function satisfies the Bellman optimality equation:
+\[
+    Q^*(s,a)
+    =
+    R(s,a)
+    +
+    \gamma
+    \sum_{s'\in S}
+    T(s'|s,a)
+    \max_{a'\in A}Q^*(s',a').
+\]
+This equation expresses the value of an action in terms of its expected immediate reward and the optimal expected return obtainable from subsequent states. It provides the foundation for algorithms that iteratively approximate optimal action values.
+
+Q-learning \cite{watkins1992qlearning} is a model-free algorithm that learns an approximation of the optimal action-value function from observed transitions. Given a transition $(s_t,a_t,r_{t+1},s_{t+1})$, the Q-value is updated according to
+\[
+\begin{aligned}
+    Q(s_t,a_t)
+    \leftarrow\;& Q(s_t,a_t)\\
+    &+\alpha\left[
+        r_{t+1}
+        +\gamma\max_{a'\in A}Q(s_{t+1},a')
+        -Q(s_t,a_t)
+    \right],
+\end{aligned}
+\]
+where $\alpha$ is the learning rate. The difference between the estimated return and the current Q-value is known as the temporal-difference error. Through repeated updates, the algorithm progressively adjusts its estimates using the rewards and transitions experienced by the agent.
+
+A central challenge in value-based reinforcement learning is balancing exploration and exploitation. Exploitation consists of selecting actions that currently appear to maximise the expected return, while exploration involves trying alternative actions that may reveal more rewarding behaviours. Relying exclusively on exploitation can cause the agent to settle on suboptimal strategies, whereas excessive exploration may prevent it from consistently using the knowledge already acquired.
+
+A common mechanism for balancing these objectives is the $\epsilon$-greedy strategy. Under this strategy, the agent selects an action with the highest estimated Q-value with probability $1-\epsilon$ and samples an action uniformly from $A$ with probability $\epsilon$. The exploration parameter $\epsilon$ can be progressively reduced during training, encouraging broader exploration initially and greater exploitation as the value estimates improve.
+
+Tabular Q-learning explicitly stores a value for each state-action pair, which becomes impractical when the state space is large or continuous. Deep Q-Networks (DQNs) address this limitation by approximating the action-value function through a neural network, parameterised by $\theta$, such that
+\[
+    Q_\theta(s,a)\approx Q^*(s,a).
+\]
+The neural network receives a representation of the current state and produces estimates of the expected return associated with the available actions.
+
+DQN combines Q-learning with mechanisms designed to improve training stability, including experience replay and a separate target network \cite{mnih2015humanlevel}. Experience replay stores previously observed transitions and samples them during training, reducing correlations between consecutive updates and allowing past experiences to be reused. The target network provides more stable estimates of the values used to construct the learning targets.
+
+For a sampled transition, the target value is
+\[
+    y_t =
+    r_{t+1}
+    +
+    \gamma\max_{a'\in A}
+    Q_{\bar{\theta}}(s_{t+1},a'),
+\]
+where $\bar{\theta}$ denotes the parameters of the target network and the future-value term is omitted for terminal transitions. The network parameters are updated by minimising the squared temporal-difference error:
+\[
+    L(\theta)
+    =
+    \mathbb{E}
+    \left[
+        \left(
+            y_t-Q_\theta(s_t,a_t)
+        \right)^2
+    \right].
+\]
+
+Deep value-based methods can learn effective action preferences from complex observations, but their performance depends on collecting sufficient experience to estimate the consequences of different actions. This can be particularly challenging when rewards are sparse or successful behaviour requires completing a long sequence of intermediate objectives. In such settings, useful actions may initially receive little informative feedback, making exploration an important determinant of learning efficiency.
+
+
+\subsection{Policy-Based and Actor-Critic Methods}
+\label{sec:background-policy}
+
+Policy-based reinforcement learning methods directly parameterise the agent's policy, rather than deriving it exclusively from estimated action values. A policy $\pi_\theta(a|s)$ assigns a probability to each action in a given state, where $\theta$ denotes the parameters of the policy model.
+
+The objective is to maximise the expected discounted return obtained under the parameterised policy. Policy-gradient methods achieve this by estimating how changes in the policy parameters affect the expected return and adjusting those parameters through gradient-based optimisation \cite{sutton1999policygradient}.
+
+An important property of policy-based methods is that the action-selection distribution is represented explicitly. This makes it possible to learn stochastic policies directly and provides a natural formulation for environments with continuous action spaces. Unlike value-based methods that construct a policy through the maximisation of action values, policy-based methods can optimise the probabilities assigned to actions without requiring an explicit maximisation over all possible actions.
+
+Policy-gradient estimates can exhibit high variance, particularly when rewards are delayed or the environment is stochastic. Actor-critic methods address this difficulty by combining a parameterised policy, called the \emph{actor}, with a value estimator, called the \emph{critic}. The critic evaluates the expected return associated with states or actions and provides information that can be used to improve the actor's updates.
+
+A common approach uses the advantage function
+\[
+    A^\pi(s,a)
+    =
+    Q^\pi(s,a)-V^\pi(s),
+\]
+which measures how favourable an action is relative to the expected return from the current state. An action with positive advantage is expected to perform better than the policy's average behaviour in that state, whereas a negative advantage indicates a less favourable choice.
+
+The actor can then be updated using a policy-gradient objective of the form
+\[
+    \nabla_\theta J(\theta)
+    =
+    \mathbb{E}_{\pi_\theta}
+    \left[
+        \nabla_\theta
+        \log\pi_\theta(a_t|s_t)
+        A^{\pi_\theta}(s_t,a_t)
+    \right].
+\]
+In practice, the advantage is estimated from sampled trajectories using the critic, rather than computed exactly.
+
+Proximal Policy Optimization (PPO) is a widely used actor-critic algorithm designed to improve the stability of policy updates \cite{schulman2017proximal}. PPO restricts the influence of large changes in action probabilities during optimisation through a clipped surrogate objective. Let
+\[
+    r_t(\theta)
+    =
+    \frac{
+        \pi_\theta(a_t|s_t)
+    }{
+        \pi_{\theta_{\mathrm{old}}}(a_t|s_t)
+    }
+\]
+denote the probability ratio between the updated and previous policies. The clipped objective is
+\[
+\begin{aligned}
+    L^{\mathrm{CLIP}}(\theta)
+    =
+    \mathbb{E}_t
+    \Big[
+        \min\big(
+        &r_t(\theta)\hat{A}_t,\\
+        &\operatorname{clip}
+        (r_t(\theta),1-\epsilon,1+\epsilon)
+        \hat{A}_t
+        \big)
+    \Big],
+\end{aligned}
+\]
+where $\hat{A}_t$ is an estimate of the advantage and $\epsilon$ controls the clipping range.
+
+By limiting the benefit obtained from excessively large changes in action probabilities, PPO aims to maintain more stable policy optimisation while allowing multiple updates using the same collected experience.
+
+Value-based and policy-based methods represent two complementary approaches to reinforcement learning. Value-based algorithms learn estimates of action quality and derive decisions from those estimates, whereas policy-based algorithms directly optimise the distribution from which actions are selected. Actor-critic methods combine elements of both approaches by using value estimates to support policy optimisation. These differences are important when considering how additional knowledge can interact with learning, since such information may influence either the evaluation of actions or the policy distribution itself.
+
+
+\subsection{Partial Observability}
+\label{sec:background-partial}
+
+The MDP formulation assumes that the agent has access to a state representation satisfying the Markov property. In many environments, however, the agent cannot directly observe all the information needed to determine the underlying state. Its observations may be limited by sensor range, occlusions, noise, or the presence of environmental properties that cannot be measured directly.
+
+Partially Observable Markov Decision Processes (POMDPs) extend the MDP framework to account for incomplete state information \cite{kaelbling1998planning}. A POMDP can be defined by the tuple
+\[
+    M_{\mathrm{PO}} =
+    \langle S,A,T,R,O,Z,\gamma\rangle,
+\]
+where $S$, $A$, $T$, $R$, and $\gamma$ have the same meaning as in an MDP, $O$ is the set of possible observations, and $Z$ is the observation function. The probability $Z(o|s',a)$ specifies the likelihood of receiving observation $o\in O$ after executing action $a$ and reaching state $s'$.
+
+Because observations do not necessarily identify the underlying state uniquely, an agent may need to consider information obtained during previous interactions. Its decisions can depend on the history
+\[
+    h_t =
+    (o_0,a_0,o_1,\ldots,a_{t-1},o_t),
+\]
+rather than only on the most recent observation $o_t$.
+
+A common approach to handling this uncertainty is to maintain a belief state $b_t$, representing a probability distribution over possible environment states:
+\[
+    b_t(s)
+    =
+    \Pr(s_t=s\mid h_t).
+\]
+The belief state summarises the information available to the agent about the underlying state, allowing the POMDP to be formulated as a decision-making problem over belief distributions.
+
+Exact belief-state reasoning can be computationally demanding, particularly when the state space is large or continuous. In model-free deep reinforcement learning, partial observability is often addressed using observation histories, memory mechanisms, or recurrent neural networks that provide information about previous interactions.
+
+Partial observability can affect both the learning process and the quality of the resulting policy. Two situations producing identical observations may require different actions depending on events that occurred earlier. Consequently, a policy based exclusively on the current observation may be unable to represent an optimal decision-making strategy, even when sufficient experience is available.
+
+The environments introduced in Section~\ref{sec:experimental-domains} include different forms of partial observability. In DoorKey, the agent observes only a limited portion of the grid, while RockSample and Pocman involve uncertainty about environmental properties or entities that cannot be directly observed. These environments illustrate how incomplete information can complicate exploration and action selection, particularly when successful behaviour depends on decisions whose consequences extend over several timesteps.
+
+
+\subsection{Multi-Agent Reinforcement Learning}
+\label{sec:background-marl}
+
+Multi-Agent Reinforcement Learning (MARL) extends reinforcement learning to environments in which multiple agents interact and learn, potentially pursuing cooperative, competitive, or mixed objectives \cite{busoniu2008comprehensive,hernandez2019survey}. Unlike single-agent settings, where the environment dynamics are generally treated as independent of the learning process, the behaviour of other agents can influence the consequences of an individual agent's actions.
+
+In a cooperative setting, agents pursue a shared objective and may receive rewards that depend on their collective performance. Successful behaviour can require coordination, task allocation, or the avoidance of interference between agents. In competitive settings, agents pursue conflicting objectives, and improving the performance of one agent may reduce the return obtained by another. Mixed settings combine cooperative and competitive relationships within the same environment.
+
+A central challenge in MARL is non-stationarity. From the perspective of an individual agent, the effective environment dynamics may change as other agents update their policies. Consequently, the outcomes associated with a particular action may vary during training, even when the underlying physical environment remains unchanged.
+
+Partial observability further complicates multi-agent learning when each agent has access to only a local view of the environment. An agent may need to make decisions without directly observing the intentions, information, or actions of the others. These limitations can affect coordination and make it difficult to attribute rewards to individual decisions.
+
+Different approaches to MARL vary in how they organise learning and execution. In independent learning, each agent learns its own policy while treating other agents as part of the environment. Other approaches exploit information shared across agents, potentially using centralised information during training while preserving decentralised decision-making during execution.
+
+The behaviour of an individual agent in a multi-agent environment also depends on the policies followed by the other agents. This introduces an important consideration when analysing learned policies, since changes in observed behaviour may reflect not only modifications to the agent's own policy but also changes in the behaviour of its interaction partners.
+
+The environments introduced in Section~\ref{sec:experimental-domains} illustrate different multi-agent scenarios. Robotic Warehouse involves cooperative agents coordinating to transport shelves, while Simple Adversary combines cooperation between agents with competition against an adversary. These environments provide examples of how agent interactions influence learning and decision-making, extending the challenges encountered in single-agent reinforcement learning.
+
 
 \section{Experimental Domains}\label{sec:experimental-domains}
 
-\section{Neuro-Symbolic Reinforcement Learning}\label{sec:background-nesy}
+The methods investigated in this thesis are evaluated across several reinforcement learning environments, covering different forms of sequential decision-making, from navigation and exploration to partially observable and multi-agent tasks. These environments differ in their state and action spaces, reward structures, and the information available to the agents. They also provide different opportunities for representing agent behaviour through logical rules, as their dynamics involve identifiable objects, spatial relationships, and conditions associated with particular actions.
 
-\section{Answer Set Programming and Inductive Logic Programming}\label{sec:background-asp-ilp}
+This section introduces the main experimental domains considered throughout the thesis. The focus is on their characteristics and decision-making objectives, while the specific experimental configurations and evaluation procedures are described in the corresponding contribution chapters.
 
-\section{Explainable Reinforcement Learning}\label{sec:background-xrl}
+
+\subsection{Navigation and Goal-Oriented Tasks}
+\label{sec:domains-navigation}
+
+Several reinforcement learning benchmarks consider environments in which an agent must navigate towards specific objectives, often satisfying a sequence of intermediate conditions before receiving a reward. These tasks involve different challenges, including exploration, sparse rewards, and long decision horizons. Their difficulty can also increase substantially with the size of the environment or the number of objects involved in completing the task.
+
+\paragraph{OfficeWorld.}
+    OfficeWorld is a grid-based environment introduced for evaluating Reward Machines \cite{icarte2022exploiting}. The environment represents an office containing several locations of interest, including coffee, mail, plants, and designated rooms. The agent navigates through the grid by moving in the four cardinal directions, while different tasks specify which locations must be visited and in what order.
+
+    For example, the \emph{DeliverCoffee} task requires the agent to collect coffee and deliver it to the office, whereas \emph{DeliverCoffeeAndMail} introduces an additional objective involving the collection and delivery of mail. Other tasks, such as \emph{PatrolABC}, require visiting a sequence of rooms. Some locations, including plants, must be avoided.
+
+    The environment includes tasks involving multiple subgoals whose completion depends on the order in which particular events occur. Consequently, an agent may need to execute a relatively long sequence of actions before receiving a positive reward, and reaching a location does not necessarily constitute progress unless the preceding conditions have been satisfied.
+
+\paragraph{DoorKey.}
+    DoorKey belongs to the MiniGrid family of goal-oriented reinforcement learning environments \cite{chevalierboisvert2023minigrid}. The agent navigates a grid containing walls, a locked door, a key, and a goal location. To complete the task, it must collect the appropriate key, unlock the door, and reach the goal.
+
+    The environment is partially observable, as the agent perceives only a limited region of the grid. Different configurations may contain multiple keys, potentially requiring the agent to identify the one matching the colour of the door. Increasing the grid dimensions or the number of available keys introduces additional exploration difficulties while preserving the basic task structure.
+
+    Successful behaviour therefore requires more than navigating towards the final goal. The agent must first locate the necessary objects, interact with them in the appropriate order, and account for their properties. These requirements make DoorKey a representative example of goal-oriented tasks involving sequential dependencies and object-related conditions.
+
+\paragraph{WaterWorld.}
+    WaterWorld is a two-dimensional environment containing moving balls of different colours \cite{icarte2022exploiting}. The agent controls a ball whose movement is influenced by the selected actions, while other balls move through the environment and bounce off its boundaries.
+
+    The objective is to interact with balls of specified colours in a prescribed order, potentially avoiding contacts that violate the required sequence. Unlike grid-based environments, WaterWorld involves continuous spatial positions and dynamic objects whose locations change throughout an episode.
+
+    Different tasks require increasingly complex sequences of interactions, such as reaching balls of two specified colours or completing longer combinations of colour-dependent objectives. Since the objects move independently of the controlled agent, their relative positions and the actions required to reach them can change continuously. This introduces an additional challenge compared with navigation tasks involving stationary targets.
+
+\paragraph{Pac-Man.}
+    The Pac-Man environment consists of a maze in which an agent must collect food pellets while avoiding moving ghosts \cite{denero2010teaching}. The maze may also contain power capsules that temporarily allow the agent to pursue and consume ghosts. The agent can move in the four cardinal directions or remain stationary, while rewards encourage food collection and successful completion of the level and penalise undesirable outcomes.
+
+    The behaviour of the ghosts introduces an additional challenge, as they may move unpredictably or pursue the agent when it is nearby. Successful navigation therefore requires considering both the locations of desirable objects and the potential danger associated with nearby enemies.
+
+    The complexity of the task depends on the maze layout, the distribution of food and capsules, and the number and behaviour of ghosts. Larger environments can require extended exploration to collect all available food, while the presence of moving enemies makes it necessary to balance progress towards objectives with avoiding dangerous situations.
+
+
+\subsection{Partially Observable Decision-Making}
+\label{sec:domains-pomdp}
+
+A second group of environments considers tasks in which the agent cannot directly observe all the information required for decision-making. In these settings, the agent must account for uncertainty about the underlying state of the environment, potentially using information gathered during previous interactions to select appropriate actions.
+
+\paragraph{RockSample.}
+    RockSample is a partially observable navigation and exploration problem in which an agent moves through a grid containing rocks at known locations \cite{smith2004heuristic}. Each rock may be valuable or worthless, but its actual value is initially unknown.
+
+    The agent can move through the grid, sample rocks, or perform checking actions that provide noisy information about their value. The reliability of these observations depends on the distance between the agent and the inspected rock. Sampling valuable rocks produces a positive reward, whereas sampling worthless rocks results in a penalty. The agent can also terminate the task by leaving the environment through its eastern boundary.
+
+    The main difficulty lies in deciding which rocks are worth investigating and sampling while accounting for uncertainty about their value. Checking a rock can reduce this uncertainty, but may require additional actions or movement. The agent must therefore balance gathering information, travelling towards promising locations, and exploiting its current knowledge to maximise the expected return.
+
+\paragraph{Pocman.}
+    Pocman is a partially observable variant of the Pac-Man navigation problem, introduced as a benchmark for decision-making under uncertainty \cite{silver2010montecarlo}. As in Pac-Man, the agent navigates a maze, collects food, and avoids ghosts. However, it receives only limited observations of its surroundings, making the locations of food and enemies uncertain.
+
+    The agent must consequently reason about the possible presence of objects outside its immediate observation range. Its decisions depend not only on the currently perceived environment but also on information accumulated during previous interactions. The movement of ghosts further complicates the task, since their positions can change even when they are not directly observed.
+
+    RockSample and Pocman illustrate different challenges associated with partial observability. In RockSample, uncertainty primarily concerns the properties of stationary objects, whereas Pocman requires reasoning about partially observed resources and moving threats. Both environments involve decisions whose consequences may extend over several time steps, making them representative benchmarks for sequential decision-making under uncertainty.
+
+
+\subsection{Single- and Multi-Agent Environments}
+\label{sec:domains-multiagent}
+
+The remaining environments involve decision-making in the presence of multiple interacting entities or agents. They range from a single controlled agent navigating among other moving vehicles to settings in which several agents independently select actions while pursuing cooperative or conflicting objectives.
+
+\paragraph{Intersection.}
+    Intersection is an autonomous driving environment from the HighwayEnv framework \cite{leurent2018highwayenv}, in which an agent controls a vehicle approaching a road intersection shared with other vehicles. The agent must cross the intersection while avoiding collisions and maintaining efficient movement.
+
+    The available actions correspond to longitudinal manoeuvres, such as accelerating, decelerating, or maintaining the current speed. The observations describe the kinematic properties of the ego vehicle and surrounding traffic, including positions, velocities, and orientations. Although the controlled vehicle follows the environment's movement dynamics, the behaviour of other vehicles introduces uncertainty into the decision-making process.
+
+    The task requires balancing safety and efficiency. Accelerating may reduce the time needed to reach the destination but increase the risk of collision, while slowing down can improve safety at the cost of additional travel time. Appropriate decisions therefore depend on the relative positions and movements of nearby vehicles, which may change throughout an episode.
+
+\paragraph{Robotic Warehouse (RWARE).}
+    RWARE is a cooperative multi-agent environment that simulates a warehouse in which robots must transport requested shelves to designated delivery locations \cite{papoudakis2021benchmarking}. Agents navigate a grid containing shelves, corridors, and delivery areas, and must coordinate their movements to complete the task efficiently.
+
+    Each robot has access to a limited observation of its surroundings and can perform actions such as moving forward, turning, and loading or unloading a shelf. Once a requested shelf has been delivered, it must be returned to an available location before the robot can undertake further deliveries. Rewards are associated with successful deliveries, making the task challenging when several coordinated decisions are required before obtaining feedback.
+
+    The presence of multiple agents introduces additional difficulties, as their movements can interfere with one another and access to shelves or delivery locations may require coordination. The environment can be configured with different numbers of agents, shelves, and simultaneous requests, allowing the complexity of the cooperative task to vary.
+
+\paragraph{Simple Adversary.}
+    Simple Adversary is a multi-agent environment from the Multi-Agent Particle Environment family \cite{lowe2017multiagent}. It involves two cooperative agents and one adversarial agent interacting in a continuous two-dimensional space containing landmarks.
+
+    The cooperative agents know which landmark represents the target and aim to remain close to it while preventing the adversary from approaching it. The adversary, which does not know the identity of the target landmark, attempts to reach the relevant location. The agents therefore pursue partially conflicting objectives, and their decisions depend on the positions and movements of other agents.
+
+    Unlike RWARE, where agents cooperate towards a shared objective, Simple Adversary introduces competition between agents with different roles and information. The behaviour of each agent influences the situation encountered by the others, making successful decision-making dependent on their interactions. The environment consequently provides an example of a multi-agent task in which cooperation and competition coexist.
+
+
+\section{Neuro-Symbolic Reinforcement Learning}
+\label{sec:background-nesy}
+
+Neuro-symbolic Artificial Intelligence (NeSy AI) investigates the integration of neural learning with symbolic knowledge representation and reasoning, with the aim of combining the complementary strengths of these approaches \cite{garcez2019neuralsymbolic,besold2021survey,garcez2023thirdwave}. Neural methods provide mechanisms for learning complex patterns and representations from data, while symbolic approaches support the explicit representation of knowledge, relational reasoning, and the manipulation of structured information. The integration of these capabilities has been investigated through different architectures and methodologies, reflecting the broader objective of developing systems that can both acquire knowledge from experience and reason over it.
+
+Neuro-Symbolic Reinforcement Learning (NeSy RL) extends these ideas to sequential decision-making, where agents must learn effective behaviours through interaction with an environment \cite{acharya2024neurosymbolic}. Deep reinforcement learning can approximate policies and value functions in complex environments without requiring explicitly programmed strategies. However, the knowledge acquired during training is generally encoded implicitly in neural network parameters, making it difficult to inspect, modify, or reuse independently of the learned model. Symbolic representations offer a complementary perspective by expressing knowledge through structures whose meaning and relationships can be explicitly defined and manipulated.
+
+In symbolic knowledge representation, properties of the environment and relationships between its entities can be expressed through predicates, logical rules, or other formal structures. Unlike representations that associate individual states with numerical values or action probabilities, symbolic descriptions can refer to general conditions that hold across different situations. For example, a logical rule may describe an action in terms of the type and properties of an object, rather than its position in a particular environment. This distinction is particularly relevant in sequential decision-making, where different task instances may share underlying relationships despite differing in their specific configurations. Symbolic abstractions can capture these commonalities and potentially support the reuse of knowledge without requiring each instance to be learned independently.
+
+The use of relational representations in reinforcement learning has been investigated since the development of Relational Reinforcement Learning (RRL) \cite{dzeroski2001relational}. Rather than describing the environment exclusively through propositional states, relational approaches represent states and actions in terms of objects, their properties, and the relationships between them. Variables allow these descriptions to abstract over individual objects, making it possible to express regularities that apply to multiple instances of a task. For example, a representation specifying that an agent should interact with an object satisfying a particular condition may remain applicable when the number or positions of objects change. This form of abstraction can reduce the dependence of learned knowledge on specific environmental configurations, although its effectiveness depends on whether the selected predicates capture the distinctions relevant to decision-making.
+
+Combining symbolic representations with neural learning requires establishing a correspondence between the information available to the agent and the symbols used for reasoning. Reinforcement learning environments may provide numerical state variables, continuous observations, or raw sensory inputs, whereas logical formalisms operate on discrete symbols with defined meanings. A neuro-symbolic system must therefore determine how environmental information is translated into symbolic concepts and, when symbolic reasoning produces action recommendations, how these recommendations correspond to executable actions. Early approaches to deep symbolic reinforcement learning explored architectures in which neural components process perceptual information and produce symbolic representations for subsequent decision-making \cite{garnelo2016towards}. More generally, the correspondence between numerical and symbolic representations can be established through predefined mappings or learned from experience.
+
+The choice of symbolic vocabulary is important because it determines which aspects of the environment can be represented and reasoned about. An abstraction may retain information concerning objects and their relations while discarding details that are irrelevant to the task. This can simplify the representation and facilitate generalisation, but it can also introduce ambiguity when different environmental situations correspond to the same symbolic description. In particular, two states that are indistinguishable at the symbolic level may require different actions if the abstraction omits relevant information. The usefulness of a symbolic representation therefore depends not only on its compactness or readability, but also on whether it preserves the information necessary for the intended reasoning or learning procedure.
+
+Symbolic knowledge can play different roles in reinforcement learning, depending on what it describes. Some approaches represent properties or dynamics of the environment, providing structured information about how actions affect the world. Others express task objectives, including the conditions that must be satisfied for successful execution. A further class of approaches represents aspects of the agent's policy, describing which actions should be selected under particular conditions. These forms of knowledge are related, but they are not interchangeable: knowing how the environment evolves, what constitutes task completion, and which action is appropriate in a given situation are distinct aspects of sequential decision-making.
+
+Symbolic task specifications are particularly relevant when the objective cannot be adequately described through properties of the current environment state alone. In tasks involving multiple subgoals, the significance of an event may depend on which conditions have already been satisfied. Formal representations can express these dependencies explicitly, making the structure of the objective available to the learning algorithm. For example, Jothimurugan et al.\ \cite{jothimurugan2019composable} introduced a compositional specification language for reinforcement learning tasks, allowing complex objectives to be constructed from simpler specifications.
+
+Reward Machines (RMs) provide another way of representing task structure through finite-state automata \cite{icarte2022exploiting}. Their states encode progress towards the task objective, while transitions are associated with high-level events observed during interaction with the environment. The automaton therefore retains information about previously encountered events that may be relevant for determining the reward associated with subsequent transitions. This structure can be exploited by reinforcement learning algorithms, for example through reward shaping or the decomposition of the learning problem into simpler components. Related approaches, such as subgoal automata, represent the progression of a task through sequences of subgoals and can also be learned from execution traces \cite{furelosblanco2021induction}.
+
+While these representations describe the conditions and progression of a task, they do not necessarily specify the behaviour required to accomplish it. A task specification may establish that an agent must collect an object before reaching a destination, but it does not directly determine which action should be selected from every possible state. This distinction motivates approaches that represent policies themselves through symbolic structures.
+
+A symbolic policy associates conditions describing the environment with actions or action preferences. In logic-based representations, these associations can be expressed through rules whose premises describe relevant environmental features and whose conclusions identify appropriate actions. Such representations can provide a structured description of decision-making behaviour, making it possible to inspect the conditions associated with particular decisions or to reason about their applicability. Neuro-symbolic approaches have investigated the use of logical policy representations alongside neural learning, including relational methods that combine the expressiveness of first-order rules with the ability to learn from experience \cite{hazra2023deep}.
+
+An important characteristic of symbolic policy representations is that they need not specify an action for every possible situation. A set of logical rules may cover only a subset of the states encountered by an agent, leaving other situations without an explicit recommendation. Such partial representations can be useful when the available knowledge concerns only particular objects, behaviours, or subgoals. Rather than constructing a complete symbolic policy, a neuro-symbolic system can exploit the conditions for which symbolic knowledge is available while relying on the underlying reinforcement learning policy elsewhere. This also makes it possible to incorporate symbolic information that provides useful guidance without being sufficiently complete or accurate to replace the learned policy.
+
+The role of symbolic knowledge in reinforcement learning depends not only on its representation, but also on how it interacts with the learning algorithm. Symbolic abstractions can be incorporated into the representation of states or observations, potentially reducing the complexity of the information processed by the agent. Task specifications can provide additional reward signals that reflect progress towards an objective, while symbolic models may be used to reason about possible action outcomes. When the available knowledge describes action preferences, it can instead influence exploration, action selection, or the optimisation of a parameterised policy. These mechanisms differ in the extent to which symbolic information affects the agent's behaviour and in the assumptions they make about the reliability of the represented knowledge.
+
+One possible integration strategy is to enforce symbolic constraints on the actions available to the agent. This is particularly relevant in safe reinforcement learning, where formal specifications can describe behaviours that must be avoided. Shielding mechanisms, for example, use a symbolic model of safety requirements to monitor action selection and prevent actions that would violate the specification \cite{alshiekh2018shielding}. Provided that the relevant assumptions about the environment and the specification hold, such mechanisms can enforce properties that would otherwise be difficult to guarantee through reward-based learning alone.
+
+However, not all symbolic knowledge is intended to express constraints that must always be satisfied. Rules describing promising actions, approximate policies, or behavioural regularities learned from limited experience may be incomplete or imperfect. Enforcing these rules as hard constraints can prevent the agent from exploring alternatives that are necessary for improving its policy. A different approach is to treat symbolic knowledge as guidance, allowing it to influence the learning process without completely determining the agent's decisions. Such guidance can take different forms, including modifying action preferences, biasing exploration, or introducing additional learning objectives. Its influence may also be adjusted over time, allowing the agent to rely more heavily on its own experience as training progresses.
+
+The distinction between constraints and guidance reflects different assumptions about the symbolic knowledge available to the agent. Constraints are appropriate when the represented conditions express requirements that must be respected, whereas preferences can be more suitable when the knowledge identifies potentially useful behaviours without establishing their correctness in every situation. Importantly, symbolic knowledge that is effective in one environment may not remain equally useful in another. Changes in object configurations, task objectives, or environmental dynamics can affect the applicability of individual rules. Consequently, integrating symbolic knowledge into reinforcement learning also requires considering how the agent should behave when the available rules are inapplicable, incomplete, or inconsistent with the experience collected during training.
+
+Another important aspect of neuro-symbolic reinforcement learning concerns the acquisition of symbolic knowledge. In many approaches, task specifications, action rules, or environmental abstractions are provided by domain experts. While this allows meaningful prior knowledge to be incorporated into the learning process, manually constructing symbolic representations can become difficult as environments grow more complex. Moreover, specifying a complete set of behavioural rules may require knowledge that is not available before the agent begins interacting with the environment. An alternative is to acquire symbolic representations automatically from observed experience, using the states, actions, and trajectories generated during learning as evidence for identifying relevant regularities.
+
+Learning symbolic knowledge from experience introduces its own challenges. The observed behaviour may cover only a small portion of the environment, and actions selected during exploration may not reflect an effective strategy. Furthermore, a representation learned from successful trajectories may identify useful action preferences without accurately describing the complete policy from which the trajectories were collected. The quality of a learned symbolic representation therefore depends on the examples available, the expressiveness of the representation language, and the criteria used to construct and evaluate candidate rules. Inductive approaches provide mechanisms for deriving logical descriptions from examples and background knowledge, allowing symbolic representations to be acquired without manually specifying every rule.
+
+These considerations also reveal an important distinction between the possible purposes of symbolic policy representations. When symbolic rules are used to guide reinforcement learning, their value depends on whether they improve the agent's decision-making or learning process. When the same kind of representation is used to describe an existing policy, its quality depends instead on how faithfully it captures the observed behaviour and which aspects of the policy it makes accessible to analysis. A representation may therefore be useful for one purpose without necessarily satisfying the requirements of the other.
+
+Neuro-symbolic reinforcement learning brings together several complementary forms of knowledge and different mechanisms for incorporating them into sequential decision-making. In the context of logical policy representations, a central requirement is the ability to express relationships between environmental conditions and actions, reason over these relationships, and acquire them from experience. Answer Set Programming and Inductive Logic Programming provide the logical foundations for these operations and are introduced in the following section.
+
+
+
+\section{Answer Set Programming and Inductive Logic Programming}
+\label{sec:background-asp-ilp}
+
+Symbolic representations provide a means of expressing knowledge about an environment, a task, or an agent's behaviour through explicit relationships between objects and their properties. When such representations are used within reinforcement learning, two complementary capabilities are particularly relevant: reasoning over logical knowledge to derive conclusions from the available information, and learning logical descriptions from examples collected through interaction with the environment. Answer Set Programming (ASP) and Inductive Logic Programming (ILP) provide the foundations for these capabilities.
+
+ASP is a declarative logic programming paradigm that supports knowledge representation and non-monotonic reasoning, allowing conclusions to be derived from rules, facts, and constraints. ILP, on the other hand, addresses the acquisition of logical knowledge from examples, using existing background knowledge to guide the construction of new rules. Their combination makes it possible to learn symbolic representations from experience and subsequently use logical reasoning to evaluate their consequences.
+
+
+\subsection{Answer Set Programming}
+\label{sec:background-asp}
+
+Answer Set Programming (ASP) is a declarative programming paradigm based on the stable model semantics of logic programs \cite{gelfond1988stable,lifschitz2019asp}. Rather than describing a sequence of computational operations, an ASP program specifies relationships and constraints that characterise possible solutions to a problem. An ASP solver then computes the \emph{answer sets} of the program, corresponding to interpretations that satisfy its rules under the stable model semantics.
+
+An ASP program is constructed over a logical vocabulary consisting of constants, variables, and predicates, possibly including function symbols. Constants identify specific entities, while variables allow rules to express relationships that apply to multiple entities. Predicates represent properties or relations, and their application to terms produces atoms. An atom is \emph{ground} if it contains no variables.
+
+Given a logical vocabulary $\mathcal{L}$, its Herbrand base $\mathcal{H}(\mathcal{L})$ is the set of all ground atoms that can be constructed from its symbols. An interpretation is a subset of this base, identifying the atoms that are considered true. In the function-free setting considered throughout this thesis, the Herbrand base is finite when the vocabulary contains finitely many constants and predicates.
+
+The basic constructs of ASP are logical rules. A normal rule has the form
+\[
+    h \leftarrow
+    b_1,\ldots,b_m,
+    \mathit{not}\ b_{m+1},\ldots,
+    \mathit{not}\ b_n,
+\]
+where $h$ is the \emph{head} of the rule and the conjunction of literals on the right-hand side constitutes its \emph{body}. Each $b_i$ is an atom, and the operator $\mathit{not}$ denotes default negation. Intuitively, the rule specifies that $h$ must hold whenever all the positive body atoms hold and none of the default-negated atoms is established.
+
+Default negation differs from classical negation. A condition $\mathit{not}\ p$ is satisfied when $p$ is absent from the interpretation, rather than requiring explicit evidence of its falsity. This allows ASP to represent default assumptions and exceptions, making its reasoning non-monotonic: adding new information may invalidate conclusions that were previously supported.
+
+Rules with an empty body are called \emph{facts}, while rules with an empty head are \emph{integrity constraints}, which exclude interpretations satisfying their bodies. ASP also provides additional constructs, including choice rules and weak constraints, for representing alternative solutions and preferences among them.
+
+Consider the DoorKey environment introduced in Section~\ref{sec:experimental-domains}, where an agent must collect a key matching the colour of a locked door. A simple ASP program can express the relationship between keys and doors through the following rules and facts:
+
+\begin{verbatim}
+key(k1).
+door(d1).
+colour(k1, blue).
+colour(d1, blue).
+
+matching(K,D) :-
+    key(K),
+    door(D),
+    colour(K,C),
+    colour(D,C).
+\end{verbatim}
+
+The first four statements describe two objects and their properties, while the last rule defines a general relationship between keys and doors. Since the key \texttt{k1} and the door \texttt{d1} have the same colour, the program derives \texttt{matching(k1,d1)}. The variables \texttt{K}, \texttt{D}, and \texttt{C} allow the rule to express this relationship independently of the particular objects and colours involved.
+
+Default negation can also be used to express conditions that hold in the absence of contrary information. For example, the rule
+
+\begin{verbatim}
+available(K) :-
+    key(K),
+    not collected(K).
+\end{verbatim}
+
+derives that a key is available when it is known to be a key and there is no evidence that it has been collected. Adding the fact \texttt{collected(k1)} would invalidate the conclusion \texttt{available(k1)}, illustrating the non-monotonic nature of the reasoning.
+
+Before solving, ASP programs are typically transformed into ground programs by replacing variables with appropriate ground terms. In the DoorKey example, the variables in the \texttt{matching} rule can be instantiated with the constants \texttt{k1}, \texttt{d1}, and \texttt{blue}. This process, known as \emph{grounding}, allows ASP solvers to operate on propositional representations while preserving the generality of the original rules. Practical ASP systems impose safety restrictions on variables to ensure that grounding can be performed over a finite domain.
+
+The semantics of ASP are defined through stable models. Given a ground normal program $P$ and a candidate interpretation $I$, the Gelfond--Lifschitz reduct $P^I$ is constructed by removing rules containing a default-negated atom belonging to $I$, and then removing the remaining default-negated literals. The interpretation $I$ is a stable model of $P$ if it is the least model of the positive rules in $P^I$ and satisfies the program's integrity constraints.
+
+We denote by $\mathit{AS}(P)$ the set of answer sets of a program $P$. Depending on the encoded problem, a program may admit one, multiple, or no answer sets. ASP reasoning can then determine whether a particular conclusion belongs to at least one answer set, referred to as \emph{brave reasoning}, or to every answer set, referred to as \emph{cautious reasoning}.
+
+These properties make ASP suitable for representing knowledge involving objects, relations, defaults, and constraints. Its relational syntax allows general rules to be expressed independently of specific objects, while its stable model semantics provides a formal basis for evaluating their consequences. This combination is particularly relevant when logical knowledge is intended to describe relationships that recur across different configurations of an environment.
+
+
+\subsection{Inductive Logic Programming}
+\label{sec:background-ilp}
+
+Inductive Logic Programming (ILP) is a form of machine learning that constructs logical hypotheses from examples and background knowledge \cite{muggleton1991ilp,cropper2022ilp}. Unlike conventional machine learning approaches, which generally learn numerical functions or parameterised models, ILP produces hypotheses expressed as logical rules. These hypotheses aim to explain the observed examples while generalising to situations not explicitly represented in the training data.
+
+A distinguishing characteristic of ILP is the use of background knowledge to guide learning. Instead of treating examples as independent collections of features, ILP can exploit known relationships between entities, including rules and facts defining relevant domain concepts. Background knowledge provides information that the learner does not need to rediscover, allowing new hypotheses to be constructed in terms of existing predicates and relationships.
+
+An ILP learning task is defined as
+\[
+    \mathcal{T} =
+    \langle B,S_M,E\rangle,
+\]
+where $B$ is the background knowledge, $S_M$ is the hypothesis search space, and $E$ is the set of learning examples.
+
+The search space $S_M$ contains the rules that the learner is allowed to consider. It is typically defined through a \emph{language bias}, which restricts the predicates, variables, and syntactic forms permitted in candidate hypotheses. Such restrictions may be specified through mode declarations, which determine how predicates can appear in rule heads and bodies.
+
+The goal of ILP is to identify a hypothesis
+\[
+    H \subseteq S_M
+\]
+that explains the available examples when combined with the background knowledge $B$.
+
+In a classical ILP setting, examples are commonly divided into positive and negative sets, denoted by $E^+$ and $E^-$. Writing
+\[
+    E = \langle E^+,E^-\rangle,
+\]
+the learned hypothesis should entail the positive examples while avoiding the entailment of negative ones. These requirements can be expressed as
+\[
+    B \cup H \models e,
+    \qquad \forall e \in E^+,
+\]
+and
+\[
+    B \cup H \not\models e,
+    \qquad \forall e \in E^-.
+\]
+The precise interpretation of coverage depends on the underlying logical formalism. In particular, learning under answer set semantics requires a different treatment of examples, as discussed in the following subsection.
+
+Since multiple hypotheses may explain the same examples, ILP systems generally employ additional criteria to select among them. A common preference is for simpler hypotheses, such as those containing fewer rules or literals. This reflects the objective of learning compact descriptions that capture relevant regularities without introducing unnecessary complexity.
+
+The hypothesis space plays a central role in determining both the expressiveness and computational complexity of the learning problem. A restrictive language bias may prevent the learner from expressing relationships needed to explain the observations, whereas an overly expressive search space may contain a large number of candidate hypotheses, increasing the computational cost of learning.
+
+Consider again the DoorKey environment. Suppose that the relationship between keys and doors is not specified in advance, but examples are available identifying pairs of objects whose colours match. Given a suitable vocabulary, an ILP system could learn the rule
+
+\[
+    \mathit{matching}(K,D)
+    \leftarrow
+    \mathit{key}(K),
+    \mathit{door}(D),
+    \mathit{colour}(K,C),
+    \mathit{colour}(D,C).
+\]
+
+The rule describes a relationship that is not restricted to the particular objects appearing in the examples. By using variables, it can apply to previously unseen keys and doors, provided that their properties are represented using the same predicates.
+
+However, whether such a rule can be learned depends on both the available examples and the hypothesis space. If all observed key-door pairs happen to have matching colours, for instance, the learner may have insufficient evidence to determine whether colour equality is essential to the relationship. Several alternative hypotheses could explain the same positive examples while making different predictions about unseen objects.
+
+This illustrates a fundamental challenge of inductive learning: consistency with the examples does not necessarily establish that a hypothesis captures the intended relationship. The ability to generalise depends on the information represented by the examples, the background knowledge, and the expressiveness of the hypothesis language. These considerations become particularly important when logical rules are acquired from incomplete or noisy observations.
+
+
+\subsection{Learning Answer Set Programs from Examples}
+\label{sec:background-ilasp}
+
+Traditional ILP approaches have primarily considered hypotheses expressed through definite clauses or related fragments of logic programming. Extending inductive learning to ASP makes it possible to acquire more expressive programs, including rules involving default negation and non-monotonic reasoning.
+
+Learning under answer set semantics introduces additional considerations because the meaning of a hypothesis depends on its stable models rather than classical logical entailment alone. In particular, an ASP program may admit multiple answer sets, and an example may specify only part of the intended interpretation. Consequently, the learning procedure must establish how examples are evaluated against the possible answer sets of a candidate hypothesis.
+
+The Inductive Learning of Answer Set Programs (ILASP) framework addresses this problem by extending ILP to hypotheses interpreted under answer set semantics \cite{law2014inductive,law2016iterative}. ILASP supports the induction of ASP programs from examples that specify conditions on the answer sets of the learned hypothesis.
+
+A \emph{partial interpretation} is represented by a pair
+\[
+    e =
+    \langle e^{\mathrm{inc}},e^{\mathrm{exc}}\rangle,
+\]
+where $e^{\mathrm{inc}}$ and $e^{\mathrm{exc}}$ are sets of ground atoms that must, respectively, be included in and excluded from a compatible answer set.
+
+Given an answer set $I$, the partial interpretation $e$ is satisfied when
+\[
+    e^{\mathrm{inc}} \subseteq I,
+    \qquad
+    e^{\mathrm{exc}} \cap I = \emptyset.
+\]
+Unlike a complete interpretation, a partial interpretation does not specify the truth value of every possible atom. This allows an example to constrain only those conclusions that are relevant to the learning problem.
+
+ILASP also supports \emph{Context-Dependent Partial Interpretations} (CDPIs), which associate a partial interpretation with a context describing a particular situation. A CDPI is written as
+\[
+    e =
+    \left\langle
+        \left\langle
+            e^{\mathrm{inc}},e^{\mathrm{exc}}
+        \right\rangle,
+        C
+    \right\rangle,
+\]
+where $C$ is an ASP program providing the contextual information associated with the example. In the settings considered in this thesis, contexts are generally sets of ground atoms, interpreted as facts, describing particular environmental configurations.
+
+Given background knowledge $B$ and a candidate hypothesis $H$, a positive CDPI is covered when there exists an answer set
+\[
+    I \in \mathit{AS}(B \cup H \cup C)
+\]
+such that
+\[
+    e^{\mathrm{inc}} \subseteq I,
+    \qquad
+    e^{\mathrm{exc}} \cap I = \emptyset.
+\]
+
+A negative CDPI, by contrast, is satisfied when no answer set of $B \cup H \cup C$ satisfies the corresponding inclusion and exclusion conditions. The distinction between positive and negative examples therefore concerns whether a compatible answer set must exist or must be excluded.
+
+Let $E=\langle E^+,E^-\rangle$ denote the examples of an ILASP task
+\[
+    \mathcal{T} =
+    \langle B,S_M,E\rangle.
+\]
+A valid hypothesis $H \subseteq S_M$ must cover every positive example and admit no compatible answer set for any negative example, according to the conditions above. When several hypotheses satisfy these requirements, the learning procedure can select one according to an optimisation criterion, commonly favouring shorter programs.
+
+Context-dependent examples allow the same hypothesis to be evaluated under different situations without including all the information associated with those situations directly in the background knowledge. For example, consider the problem of learning the relationship between keys and doors in DoorKey. A positive example may require the atom $\mathit{matching}(k1,d1)$ to hold in a context containing the facts
+
+\begin{verbatim}
+key(k1).
+door(d1).
+colour(k1,blue).
+colour(d1,blue).
+\end{verbatim}
+
+The corresponding CDPI can be represented as
+\[
+    e^+ =
+    \left\langle
+        \left\langle
+            \{\mathit{matching}(k1,d1)\},
+            \emptyset
+        \right\rangle,
+        C^+
+    \right\rangle,
+\]
+where $C^+$ contains the facts shown above.
+
+A negative example may instead specify that $\mathit{matching}(k2,d1)$ should not be derivable when the two objects have different colours. In this case, the context $C^-$ contains
+
+\begin{verbatim}
+key(k2).
+door(d1).
+colour(k2,red).
+colour(d1,blue).
+\end{verbatim}
+
+and the negative CDPI is
+\[
+    e^- =
+    \left\langle
+        \left\langle
+            \{\mathit{matching}(k2,d1)\},
+            \emptyset
+        \right\rangle,
+        C^-
+    \right\rangle.
+\]
+
+The first example requires the existence of an answer set containing the specified matching relation, while the second excludes interpretations in which that relation is derived. A hypothesis defining the relation through colour equality satisfies both requirements.
+
+This example also illustrates the difference between the two components of a partial interpretation and the distinction between positive and negative learning examples. The inclusion and exclusion sets specify which atoms must be present or absent in a compatible answer set. Whether the example is positive or negative determines if the learning task requires such an answer set to exist.
+
+In practice, examples collected from experience may be incomplete, noisy, or mutually inconsistent. This can occur when observations provide only partial information, when examples are generated by stochastic processes, or when the relationships to be learned are not fully captured by the available predicates. Requiring a hypothesis to satisfy every example may therefore be unnecessarily restrictive.
+
+Noise-tolerant extensions of inductive ASP learning address this difficulty by allowing examples to be associated with penalties for incorrect coverage. The learning objective can then balance the complexity of the hypothesis against the cost of examples that are not correctly explained, rather than requiring perfect consistency with every observation.
+
+The computational cost of inductive learning also depends on the size of the hypothesis space and the number of available examples. ILASP employs ASP-based techniques to search for hypotheses satisfying the learning conditions. Systems such as FastLAS introduce techniques for improving scalability and incorporating domain-specific optimisation criteria \cite{law2020fastlas}. These approaches allow the learning process to favour hypotheses according to different objectives while retaining an explicit logical representation.
+
+The resulting hypotheses can be evaluated independently of the examples from which they were learned. Once a hypothesis $H$ has been identified, it can be combined with background knowledge and new contextual facts, allowing ASP reasoning to derive conclusions in situations that were not explicitly included in the training data.
+
+Nevertheless, a hypothesis that explains the available examples is not necessarily a complete or universally correct representation of the underlying relationships. Its applicability depends on the chosen logical vocabulary, the restrictions imposed by the hypothesis space, and the representativeness of the available examples. Learning logical knowledge from experience therefore requires considering both the expressiveness of the representation and the limitations of the evidence from which it is constructed.
+
+ASP and ILP thus provide complementary mechanisms for representing, reasoning about, and acquiring logical knowledge. ASP supports the explicit representation of relationships and constraints, while ILP provides a means of inducing such representations from examples. Together, they establish the foundations for constructing logical descriptions from observed experience and reasoning over them in new situations.
+
+
+
+\section{Explainable Reinforcement Learning}
+\label{sec:background-xrl}
+
+Explainable Reinforcement Learning (XRL) investigates methods for making the decision-making behaviour of reinforcement learning agents understandable to humans. While conventional reinforcement learning evaluates policies primarily in terms of the cumulative reward they achieve, this measure provides limited information about how decisions are made, which environmental features influence them, or whether the resulting behaviour is consistent with the intended objectives. These questions become particularly relevant when agents operate in complex environments, where unexpected decisions can be difficult to interpret and high performance does not necessarily imply reliable behaviour.
+
+The growing adoption of deep reinforcement learning has motivated the development of methods for investigating policies whose decision-making processes are not directly accessible to human inspection. Existing approaches address different explanatory objectives, ranging from identifying the information underlying individual decisions to characterising the behaviour of a policy across multiple situations. They also differ in the form of the explanation, which may consist of visualisations, causal relationships, simplified models, or structured descriptions of agent behaviour \cite{milani2024explainable,bekkemoen2024explainable}.
+
+A distinguishing characteristic of XRL is the sequential nature of the decisions being explained. Unlike supervised learning, where a model typically produces a prediction for a given input, reinforcement learning agents select actions whose consequences influence subsequent states, observations, and rewards. Understanding a decision may therefore require considering not only the current situation, but also the objectives pursued by the agent and the possible consequences of alternative actions. This creates explanatory requirements that are not necessarily addressed by methods developed for conventional predictive models.
+
+
+\subsection{Interpretability and Explanation in Sequential Decision-Making}
+\label{sec:background-xrl-interpretability}
+
+The terms \emph{interpretability} and \emph{explainability} are often used interchangeably, although they can describe different properties of a learning system. Interpretability generally refers to the extent to which the structure and operation of a model can be understood directly, whereas explainability concerns the ability to provide information that makes its behaviour understandable, potentially through an additional procedure. In reinforcement learning, this distinction is commonly reflected in the difference between intrinsically interpretable policies and post-hoc explanations of more complex models \cite{glanois2024survey}.
+
+Intrinsically interpretable approaches constrain the representation of the policy so that its decision-making structure can be examined directly. Post-hoc methods, in contrast, analyse or approximate an existing policy without necessarily modifying the representation used by the agent. This distinction has important implications for the relationship between an explanation and the behaviour it describes. An intrinsically interpretable model directly determines the agent's decisions, whereas a post-hoc explanation provides an additional description whose correspondence with the original policy must be assessed.
+
+Explanations also differ in their scope. A \emph{local explanation} addresses a particular decision, identifying the conditions that may have contributed to selecting an action in a specific situation. A \emph{global explanation}, on the other hand, aims to characterise the behaviour of a policy across a broader collection of states or observations.
+
+For example, in the DoorKey environment, a local explanation might indicate that the agent selected the pickup action because a suitable key was directly in front of it. A global explanation would instead characterise the conditions under which the agent generally collects keys, approaches doors, or moves towards the goal. The former provides information about a particular decision, whereas the latter concerns recurring patterns in the agent's strategy.
+
+These perspectives address different explanatory needs. Local explanations can be useful for investigating unexpected actions, while global explanations can reveal systematic behaviour or conditions under which the agent follows particular strategies. Nevertheless, explaining isolated decisions does not necessarily provide an understanding of the overall policy, and a global description may overlook distinctions that are important in individual situations.
+
+An additional challenge arises from the temporal dependencies inherent in sequential decision-making. The appropriateness of an action may depend on the objectives that the agent is pursuing and on how that action contributes to future outcomes. In DoorKey, for instance, moving away from the goal may appear counterproductive when considered in isolation, but may be necessary to collect a key before approaching the locked door. Similarly, two identical observations may be associated with different decisions when the agent has access to different information about previous interactions.
+
+Consequently, explanations of reinforcement learning behaviour may need to account for relationships between actions and their long-term consequences. Depending on the intended purpose, an explanation may describe the immediate conditions associated with an action, the sequence of decisions leading to an outcome, or the general strategy used to complete a task. The appropriate scope and level of abstraction depend on the questions the explanation is expected to answer.
+
+
+\subsection{Approaches to Explaining Reinforcement Learning Policies}
+\label{sec:background-xrl-methods}
+
+Explainability methods for reinforcement learning can be distinguished according to the information they expose and the representations they employ. A common approach investigates the importance of environmental features for the agent's decisions. In deep reinforcement learning, feature-attribution methods analyse how changes in the input influence the outputs of a policy or value network, producing visualisations that identify potentially relevant aspects of an observation.
+
+For example, Greydanus et al.\ \cite{greydanus2018visualizing} introduced a saliency-based method for visualising the regions of game observations that influence the decisions of Atari agents. Such methods can provide useful insights into the information processed by a neural model and help identify situations in which decisions appear to depend on unexpected environmental features.
+
+Feature attribution is particularly suited to investigating individual decisions, but it does not necessarily establish how the agent behaves across different situations or how a decision contributes to achieving a long-term objective. Moreover, the relevance attributed to an input feature depends on the explanation method and should not automatically be interpreted as evidence of a causal relationship with the selected action.
+
+A different perspective focuses on the relationships between actions, environmental changes, and the objectives pursued by the agent. Causal approaches seek to explain decisions by modelling how variables influence one another and by considering alternative outcomes under hypothetical changes. Madumal et al.\ \cite{madumal2020causal}, for example, investigated the use of structural causal models to generate explanations of reinforcement learning agents' behaviour.
+
+Counterfactual explanations are particularly relevant in this context because they address questions concerning alternative decisions, such as why an agent selected one action rather than another or what might have happened if a different action had been executed. These explanations can provide information about the consequences of decisions, although their validity depends on the assumptions and accuracy of the underlying causal model.
+
+Other approaches aim to characterise behaviour at the policy level, rather than explaining individual decisions separately. Policy summaries provide a simplified description of the situations encountered by an agent and the behaviours associated with them. For example, Topin and Veloso \cite{topin2019generation} proposed abstracted policy graphs that summarise agent behaviour through abstract states and transitions, allowing decisions to be understood in relation to possible future behaviour.
+
+The abstraction underlying a policy summary determines which aspects of the original behaviour are retained. Removing unnecessary distinctions can make the explanation easier to understand, but an excessively coarse abstraction may conceal differences between situations that require different actions. Constructing useful policy summaries therefore involves selecting a level of abstraction that captures the relevant behavioural relationships without introducing excessive complexity.
+
+Policy-level explanations can also be expressed through interpretable models, such as decision trees, logical rules, or programs. These representations associate environmental conditions with actions through explicit structures, making it possible to inspect recurring decision patterns. They can be learned directly or obtained by approximating an existing policy.
+
+Verma et al.\ \cite{verma2018programmatically} investigated programmatic policy representations, using neural guidance to search for policies expressed in a domain-specific language. Bastani et al.\ \cite{bastani2018verifiable} proposed a method for extracting decision-tree policies from neural reinforcement learning agents, combining imitation learning with information provided by the original policy's action-value estimates. These approaches illustrate different ways of obtaining structured descriptions of agent behaviour, either by learning within an interpretable representation space or by extracting a representation from an already trained model.
+
+The choice between these approaches depends partly on the intended use of the explanation. When interpretability is incorporated directly into policy learning, restrictions on the representation may influence which behaviours the agent can learn. Post-hoc extraction, in contrast, allows the original policy to be trained independently of the explanatory representation, but introduces the additional problem of determining how accurately the extracted model describes its behaviour.
+
+Logical policy representations, introduced in Section~\ref{sec:background-nesy}, provide one possible form of policy-level explanation. In this setting, the purpose of the representation is not to guide the learning process, but to describe relationships between environmental conditions and the decisions made by an existing agent. For example, in the Intersection environment, a logical description may associate acceleration or deceleration with the positions and movements of nearby vehicles, allowing the agent's behaviour to be examined through explicit decision rules.
+
+The interest of such descriptions lies in their ability to expose recurring decision patterns that would otherwise remain implicit in the learned policy. However, their explanatory value depends on the extent to which they capture the original behaviour and on whether the resulting representation can be understood by its intended audience. This makes the evaluation of explanation quality an essential part of XRL.
+
+
+\subsection{Evaluating Explanations and Analysing Agent Behaviour}
+\label{sec:background-xrl-evaluation}
+
+Evaluating explanations is challenging because different methods are designed to answer different questions. An explanation intended to clarify an individual action may be assessed differently from a representation intended to summarise an entire policy. Similarly, an explanation that supports human understanding does not necessarily provide a sufficiently accurate model for predicting or formally analysing the agent's behaviour. Surveys of explainable reinforcement learning therefore identify several complementary dimensions along which explanation methods can be assessed \cite{milani2024explainable,bekkemoen2024explainable}.
+
+One important dimension is \emph{fidelity}, which concerns how accurately an explanation reflects the behaviour of the model being explained. For a policy approximation, fidelity can be assessed by comparing the actions predicted by the approximation with those selected by the original policy over a collection of states or observations. When policies are stochastic, agreement can instead be investigated by comparing their action distributions.
+
+Fidelity is distinct from the performance achieved by a policy. Two policies may obtain similar returns while selecting different actions, particularly when several strategies can successfully complete the same task. Conversely, an approximation may reproduce the decisions of a poorly performing agent accurately. Evaluating explanatory fidelity therefore requires considering the correspondence between the explanation and the original behaviour, rather than relying exclusively on the rewards obtained by either model.
+
+The states used for evaluation also influence the conclusions that can be drawn. An approximation may exhibit high agreement with a policy over frequently visited states while behaving differently in less common situations. This is particularly relevant when explanations are constructed from execution traces, as the collected observations reflect the distribution of states encountered during the agent's execution. High agreement over these observations does not, by itself, establish fidelity across the entire state space.
+
+Another relevant dimension is the \emph{coverage} of an explanation. A representation may describe only a subset of the situations encountered by the agent, leaving others without an explicit explanation. In such cases, the proportion of situations for which the representation provides information must be distinguished from how accurately that information describes the original policy. An explanation may be highly accurate in the situations it covers while providing little information about the remaining behaviour.
+
+The complexity of an explanation also affects its usefulness. A representation containing many rules, deeply nested conditions, or a large number of abstract states may be difficult to understand even if it accurately reproduces the original behaviour. Measures of representation size and structural complexity can therefore complement behavioural evaluations. Nevertheless, the relationship between simplicity and interpretability is not straightforward, as simplifying an explanation may remove distinctions that are essential for understanding particular decisions.
+
+Quantitative properties such as fidelity, coverage, and complexity do not fully determine whether an explanation is useful to a human. Its effectiveness also depends on the intended audience and the tasks for which it is provided. Human-centred evaluations can investigate whether explanations help users predict the agent's decisions, recognise undesirable behaviour, or understand the circumstances under which particular actions are selected. Such assessments complement quantitative measures by considering the practical objectives of explainability.
+
+Beyond evaluating a policy at a fixed point, explanations can also support the analysis of how behaviour changes during learning. Reinforcement learning algorithms progressively modify their policies through interaction with the environment, but conventional learning curves reveal only how performance evolves according to a chosen reward measure. They do not necessarily explain which behavioural changes are responsible for improvements or whether the agent has developed a stable decision-making strategy.
+
+Comparing explanations constructed at different training stages can provide additional information about these changes. For example, feature-attribution analyses may reveal variations in the observations influencing decisions, while policy summaries can identify modifications to recurring action-selection patterns. Saliency-based visualisations have been used to investigate the behaviour of reinforcement learning agents during training \cite{greydanus2018visualizing}.
+
+These analyses can help distinguish changes in performance from changes in decision-making behaviour. An agent may achieve similar returns at two training stages while relying on different features or following different strategies. Conversely, improvements in return may result from relatively small modifications to an otherwise stable policy. Examining explanations over time can therefore provide a more detailed account of the learning process than performance measures alone.
+
+Nevertheless, changes in an explanation should not automatically be interpreted as changes in the underlying policy. When explanations are learned or extracted from execution data, differences between successive representations may also arise from variations in the collected examples or from the explanation procedure itself. Assessing behavioural change therefore requires considering the stability and reliability of the explanatory method.
+
+The analysis becomes more complex in multi-agent environments, where the behaviour observed from an individual agent depends partly on the actions and policies of other agents. As discussed in Section~\ref{sec:background-marl}, interactions between learning agents can introduce non-stationarity, making their behaviour evolve even when the underlying environment dynamics remain unchanged.
+
+In cooperative settings, agents may develop complementary strategies that depend on the behaviour of their teammates, while competitive environments can require adapting to an opponent's decisions. Consequently, an explanation of an individual agent's behaviour may be specific to the interaction context in which it was obtained. Evaluating the same agent with different partners or opponents can reveal variations that are not attributable solely to changes in its own policy.
+
+This distinction is particularly important when comparing explanations across different stages of multi-agent training. Changes in the observed decisions of an agent may reflect modifications to its policy, changes in the policies of other agents, or differences in the states encountered as a result of their interactions. Explanatory analyses must therefore account for the conditions under which behaviour is observed.
+
+Explainable reinforcement learning provides different perspectives on agent behaviour, from the factors influencing individual decisions to the strategies followed by entire policies. The appropriate explanation depends on the questions being investigated, while its usefulness must be assessed in relation to both the original behaviour and the intended audience.
+
+Policy-level explanations are particularly relevant for analysing recurring decision patterns and their evolution during training. When represented through explicit logical structures, they also allow behavioural relationships to be examined at the level of individual rules and environmental features. The methodological challenges involved in constructing and evaluating such representations are addressed in Chapter~\ref{ch:explainability}, where their use for analysing reinforcement learning policies is investigated in greater detail.
+
+
