@@ -1,19 +1,20 @@
 \chapter{Learning Symbolic Representations of Agent Policies}
-\label{ch:symbolic-learning}
-
-Logical rules can express relationships between environmental conditions and agent decisions in a form that is accessible to reasoning and inspection. However, when an agent learns its policy through interaction with an environment, these relationships are not necessarily available as explicit symbolic knowledge. Acquiring them from experience requires identifying which aspects of the environment are relevant to the agent's decisions and determining which behavioural regularities can be expressed through the available logical vocabulary.
-
+\label{ch:learning}
+% don't use the term behavioural regularities, it is not a technical term
+Logical rules can express relationships between environmental conditions and agent decisions in a form that is accessible to reasoning and inspection. However, when an autonomous agent learns its policy through interaction with an environment, these relationships are not necessarily available as explicit symbolic knowledge. Acquiring them from experience requires identifying which aspects of the environment are relevant to the agent's decisions and determining which decision-making patterns can be expressed through the available logical vocabulary.
+%these two paragraphs could be shorter, some informations are repeated
 The resulting representations may capture different aspects of agent behaviour. Some decisions can be described through rules relating the current environmental conditions to individual actions, whereas others involve behaviours that persist across several decision steps. Moreover, the available experience may support only a partial description of the policy, and the relationships identified from observed decisions may change as the agent continues learning.
 
-This chapter investigates how logical representations of agent behaviour can be acquired from experience, considering both action-selection rules and temporally extended behaviours. Starting from a common formalisation of symbolic policy representations, we examine the construction of logical learning problems from execution traces, the acquisition of persistent behaviours, and the online learning of symbolic knowledge during reinforcement learning. The corresponding experimental evaluations investigate the characteristics and applicability of the learned representations.
+% provide a better descroption of the chapter contents
+This chapter investigates how logical representations of agent behaviour can be acquired from experience, considering both action-selection rules and temporally extended behaviours. Starting from a common formalisation of symbolic policy representations, we examine the construction of logical learning problems from execution traces, the acquisition of temporally-extended logical policy approximations, and the online learning of symbolic knowledge online, during reinforcement learning training. The corresponding experimental evaluations investigate the characteristics and applicability of the learned representations.
 
 
 \section{Symbolic Policy Representations}
 \label{sec:learning-representations}
+% stop using the term behavioural!!
+The first step towards acquiring symbolic knowledge from an agent's experience is to establish how the MDP model can be expressed in a logical representation. A reinforcement learning policy associates environmental states or observations with actions, whereas a logical policy representation describes the conditions associated with those actions through explicit rules. Establishing a correspondence between these two representations allows decision-making information collected during interaction with the environment to be expressed in a form suitable for symbolic reasoning and inductive learning.
 
-The first step towards acquiring symbolic knowledge from an agent's experience is to establish how its decisions can be expressed in a logical representation. A reinforcement learning policy associates environmental states or observations with actions, whereas a logical policy representation describes the conditions associated with those actions through explicit rules. Establishing a correspondence between these two representations allows behavioural information collected during interaction with the environment to be expressed in a form suitable for symbolic reasoning and inductive learning.
-
-Following the MDP formulation introduced in Section~\ref{sec:background-mdp}, let $S$ and $A$ denote the state and action spaces, respectively, and let $\pi$ be the policy followed by the agent. We consider a symbolic representation defined over two vocabularies: $\mathcal{F}$, containing predicates describing relevant environmental features, and $\mathcal{A}$, containing symbolic actions. The former provides the conditions under which decisions can be described, while the latter identifies the actions represented by the logical rules.
+Following the MDP formulation introduced in Section~\ref{sec:background-mdp}, let $S$ and $A$ denote the state and action spaces, respectively, and let $\pi$ be the policy followed by the agent. We consider a symbolic representation defined over two vocabularies: $\mathcal{F}$, containing predicates describing relevant environmental features, and $\mathcal{A}$, containing symbolic actions. The former is provides the conditions under which decisions can be described, while the latter identifies the actions represented by the logical rules.
 
 Following the notion of labelling functions commonly employed in the Reward Machines literature \cite{icarte2022exploiting}, we establish the correspondence between the MDP and its symbolic representation through two functions:
 \[
@@ -25,21 +26,22 @@ Following the notion of labelling functions commonly employed in the Reward Mach
 \]
 where $\mathcal{H}(\mathcal{F})$ and $\mathcal{H}(\mathcal{A})$ denote the Herbrand bases of the corresponding symbolic vocabularies, as defined in Section~\ref{sec:background-asp}.
 
+The feature labelling function $\ell_{\mathcal{F}}$ associates each environment state with a set of ground atoms describing its relevant properties, while the action labelling function $\ell_{\mathcal{A}}$ associates each executable action with a corresponding symbolic action atom. 
+In the following, as for standard neurosymbolic literature, we consider the symbolic vocabularies $\mathcal{F}$ and $\mathcal{A}$, together with their labelling functions, to be known in advance. This does not require a complete symbolic description of the environment: $\mathcal{F}$ may contain only a subset of the predicates relevant to the task. The automatic discovery and grounding of symbolic predicates are treated as separate problems, outside the scope of the methods considered here.
 
-The feature labelling function $\ell_{\mathcal{F}}$ associates each environment state with a set of ground atoms describing its relevant properties, while the action labelling function $\ell_{\mathcal{A}}$ associates each executable action with a corresponding symbolic action atom. Following the assumptions adopted in \cite{veronese2026transfer,veronese2026explaining}, we consider the symbolic vocabularies $\mathcal{F}$ and $\mathcal{A}$, together with their labelling functions, to be known in advance. This does not require a complete symbolic description of the environment: $\mathcal{F}$ may contain only a subset of the predicates relevant to the task. The automatic discovery and grounding of symbolic predicates are treated as separate problems, outside the scope of the methods considered here.
-
-We further assume that the feature labelling function operates only on information available to the agent. In fully observable environments, this information is provided by the MDP state, whereas in partially observable settings it may be obtained from observations or belief states. For instance, when the representation is constructed directly from observations, the function is defined as
+We further want to restrict the set of symbolic features so that it operates only on information available to the agent. In fully observable environments, this information is provided by the MDP state, whereas in partially observable settings it may be obtained from observations or belief states. For instance, when the representation is constructed directly from observations, the labelling function is defined as
 \[
     \ell_{\mathcal{F}}:
     O \rightarrow 2^{\mathcal{H}(\mathcal{F})}.
 \]
 
-Finally, we assume that $\ell_{\mathcal{A}}$ is surjective, ensuring that every ground symbolic action corresponds to at least one executable MDP action. The mapping need not be injective: multiple MDP actions may share the same symbolic representation, allowing a symbolic action to describe a more general action category. Thus, a symbolic recommendation may correspond to a set of MDP actions, identified through the preimage of $\ell_{\mathcal{A}}$. 
+Finally, we assume that $\ell_{\mathcal{A}}$ is surjective, ensuring that every ground symbolic action corresponds to at least one MDP action. The mapping need not be injective: multiple MDP actions may share the same symbolic representation, allowing a symbolic action to describe a more general action category. Thus, a single rule in the symbolic policy may correspond to a set of MDP actions, identified through the preimage of $\ell_{\mathcal{A}}$. 
 
-The definition of $\mathcal{F}$ determines which environmental distinctions are preserved by the logical representation. In particular, the labelling function need not encode every property of the original state or observation. It may instead retain a selected set of features that are relevant to describing agent behaviour. Consequently, different states may correspond to the same symbolic description, and distinctions present in the original representation may no longer be available to the logical reasoning procedure.
+As said before, the definition of $\mathcal{F}$ determines which environmental distinctions are preserved by the logical representation. In particular, the labelling function do not need to encode every property of the original state or observation. It may instead retain a selected set of features that are relevant to describing agent behaviour. Consequently, different states may correspond to the same symbolic description, and distinctions present in the original representation may no longer be available to the logical reasoning procedure.
 
+%TODO refactor the example
 Consider the DoorKey environment introduced in Section~\ref{sec:experimental-domains}. The agent must identify a key matching the colour of a locked door, collect it, open the door, and reach the goal. We adopt here a simplified version of the relational representation introduced by Hazra and De Raedt \cite{hazra2023deep}, adapting its action rules to establish a direct correspondence with the primitive MDP action space.
-The symbolic vocabulary includes predicates such as $\mathit{key}(K)$ and $\mathit{door}(D)$, identifying keys and doors, $\mathit{samecolor}(K,D)$, indicating that two objects have the same colour, and $\mathit{inFront}(K)$, indicating that an object is directly in front of the agent.
+The symbolic vocabulary includes predicates such as $\mathit{key}(K)$ and $\mathit{door}(D)$, identifying keys and doors, and $\mathit{samecolor}(K,D)$, indicating that two objects have the same colour.
 
 For example, a state $s\in S$ may be represented through the symbolic facts
 \[
@@ -48,57 +50,49 @@ For example, a state $s\in S$ may be represented through the symbolic facts
     \{
         \mathit{key}(k1),
         \mathit{door}(d1),
-        \mathit{samecolor}(k1,d1),
-        \mathit{inFront}(k1)
+        \mathit{samecolor}(k1,d1)
     \}.
 \]
 This representation describes a key and a door with matching colours, with the key directly in front of the agent, without retaining the complete grid-based encoding of the state. In partially observable configurations, the corresponding symbolic facts can instead be obtained from the information available in the current observation.
 
-The symbolic action vocabulary contains atoms corresponding to the primitive MDP actions, including turning left or right, moving forward, picking up an object, and opening a door. For example, the MDP action $\mathtt{pickup}\in A$ is associated with the symbolic atom $\mathit{pickup}$ through
-\[
-    \ell_{\mathcal{A}}(\mathtt{pickup})
-    =
-    \mathit{pickup}.
-\]
+The symbolic action vocabulary contains atoms corresponding to the primitive MDP actions, including turning left or right, moving forward, picking up an object, and opening a door. For example, the MDP action $\mathtt{pickup}\in A$ is associated with the symbolic atom $\mathit{pickup}$.
 
 Once the correspondence between environmental features and symbolic actions has been established, action preferences can be represented through logical rules. We consider ASP programs whose rules associate conditions over $\mathcal{F}$ with actions from $\mathcal{A}$. In particular, the head of each action-selection rule represents an action, while its body contains literals describing environmental conditions under which that action is recommended.
 
 For example, we can express a preference for picking up a matching key as follows:
 
 \begin{verbatim}
-pickup :-
+pickup(K) :-
     key(K),
     door(D),
-    samecolor(K,D),
-    inFront(K).
+    samecolor(K,D).
 \end{verbatim}
 
-The rule recommends the action $\mathtt{pickup}$ when a key is directly in front of the agent and its colour matches that of a door.
-
-A symbolic policy representation is then expressed as an ASP program $H$ containing a collection of such rules. Given a state $s\in S$, the corresponding symbolic facts can be combined with $H$ and background knowledge $B$. The resulting program is
+The rule recommends to perform action $\mathtt{pickup}$ on a key $K$ when its colour matches that of the door $D$.
+%TODO shall we use a specific term to refer to the symbolic policy? 
+A symbolic policy representation is then expressed as an ASP program $H$ containing a collection of such rules. Given a state $s\in S$, the corresponding symbolic facts can be combined with $H$ and additional background knowledge $B$. The resulting program is
 \[
     P = B \cup H \cup \ell_{\mathcal{F}}(s),
 \]
 where the atoms in $\ell_{\mathcal{F}}(s)$ are interpreted as facts. In partially observable settings, the same construction applies using $\ell_{\mathcal{F}}(o)$.
 
-Evaluating this program through ASP reasoning determines which symbolic action atoms are supported by the available information. For programs with a unique answer set, the action atoms contained in that interpretation identify the recommendations provided by the symbolic representation. These atoms can then be associated with executable actions through $\ell_{\mathcal{A}}$. If multiple answer sets exist, the interpretation of the recommendations depends on the adopted reasoning criterion.
+Evaluating this program through ASP reasoning determines which symbolic action atoms are supported by the available information, and thus identify the set of recommended MDP actions given a specific state or observation. These atoms can in fact be associated with executable actions through $\ell_{\mathcal{A}}$. 
 
-Importantly, the logical program is not required to derive exactly one action in every situation. Different rules may apply simultaneously, producing multiple action recommendations, while other situations may not satisfy the conditions of any rule. The resulting representation therefore need not constitute a complete policy in the conventional reinforcement learning sense, where action-selection probabilities are defined for every state or observation.
+Importantly, for the methods developed in this thesis, we don't necessarily need the logical program to derive exactly one action in every situation. Different rules may apply simultaneously, producing multiple action recommendations, while other situations may not satisfy the conditions of any rule. The resulting representation therefore do not constitute a complete policy in the conventional reinforcement learning sense, where action-selection probabilities are defined for every state or observation. Rather than specifying the agent's complete behaviour, these partial symbolic policies describe the conditions under which particular actions are recommended. When no rule applies, the representation provides no action preference. 
 
-We refer to such representations as \emph{partial symbolic policies}. Rather than specifying the agent's complete behaviour, a partial symbolic policy describes the conditions under which particular actions are recommended. When no rule applies, the representation provides no action preference. Similarly, when multiple rules apply, additional mechanisms may be needed to determine how the recommendations should influence action selection.
+As we will see in the next section, a partial symbolic policy may also be a learned approximation of an existing RL policy $\pi$. In this case, the logical rules describe decision-making regularities identified from the agent's behaviour, but they are not guaranteed to reproduce its action selection strategy in every situation. 
 
-A partial symbolic policy may also be an approximation of an existing policy $\pi$. In this case, the logical rules describe behavioural regularities identified from the agent's decisions, but they are not guaranteed to reproduce its action selection in every situation. The quality of the approximation depends on the information retained by the symbolic vocabulary and on the relationship between the represented conditions and the behaviour of the original policy.
+These properties allow the same general representation to serve different purposes. A partial logical policy can express action preferences that may be exploited during learning, or provide a description of recurring decisions made by an existing agent. The usefulness of a representation for guiding decisions and its accuracy in reproducing the original policy are distinct properties, and their respective implications are investigated in the subsequent chapters.
 
-These properties allow the same general representation to serve different purposes. A partial logical policy can express action preferences that may be exploited during learning, or provide a description of recurring decisions made by an existing agent. However, the usefulness of a representation for guiding decisions and its accuracy in reproducing the original policy are distinct properties. Their respective implications are investigated in the subsequent chapters.
-
-
-
+% till here
 \section{Learning Symbolic Policies from Experience}
 \label{sec:learning-experience}
 
 The representation introduced in Section~\ref{sec:learning-representations} provides a way to describe action preferences through logical rules, but does not determine how these rules are obtained. When a policy has been learned through reinforcement learning, its decisions can provide examples from which a symbolic approximation may be constructed. Rather than requiring an expert to specify the conditions associated with each action, the objective is to identify recurring relationships between environmental features and observed decisions.
 
-Inductive Logic Programming provides a suitable framework for this problem, since the representation to be learned consists of logical rules and the available experience can be expressed through examples and contextual information. In particular, approaches based on learning Answer Set Programs have been used to derive logical descriptions of agent behaviour from execution traces \cite{meli2024guidance,veronese2025online,veronese2026explaining}. We describe the common learning formulation underlying these approaches, which also provides the basis for the extensions investigated in the following sections.
+Inductive Logic Programming provides a suitable framework for this problem, since the representation to be learned consists of logical rules and the available experience can be expressed through examples and contextual information. Related approaches differ, however, in the kind of symbolic knowledge they learn and in how that knowledge relates to the agent's policy. Hazra and De Raedt~\cite{hazra2023deep}, for example, combine relational representations with neural reinforcement learning to obtain interpretable logical policies. Their approach learns the policy within a neuro-symbolic architecture, whereas the formulation considered here constructs an inductive learning task from observed decisions. In a different direction, Furelos-Blanco et al.~\cite{furelosblanco2021induction} use inductive learning to acquire subgoal automata from execution traces. Such automata describe task progression, rather than the conditions associated with individual action choices.
+
+A closer methodological precedent is the use of ILP to extract action-selection rules from POMDP execution traces. Mazzi et al.~\cite{mazzi2023learning} learn ASP specifications from belief-action pairs generated by POMCP and exploit them as soft policy guidance. Meli et al.~\cite{meli2024guidance} develop this approach further, learning interpretable belief-based heuristics that can be applied in different online POMDP solvers. These studies establish how execution traces can provide examples for inducing logical action preferences without requiring the rules to be manually specified. The approaches presented in this thesis build on this formulation, considering both richer logical representations and the acquisition of rules during the training process. We first describe the underlying learning task independently of a particular logical framework or subsequent use of the induced rules.
 
 \paragraph{Constructing learning examples from execution traces.}
 
@@ -137,41 +131,38 @@ where
 \end{aligned}
 \]
 
-The context $C_i$ contains the symbolic features describing the state in which the decision was made. The inclusion set identifies the symbolic action corresponding to the observed decision, while the exclusion set contains the remaining symbolic actions. Since $\ell_{\mathcal{A}}$ is surjective, the latter corresponds to the symbolic actions that were not observed at that timestep.
-
-This construction remains applicable when multiple MDP actions share the same symbolic representation. In that case, the learning example distinguishes the observed symbolic action from other symbolic actions, rather than distinguishing between MDP actions belonging to the same preimage of $\ell_{\mathcal{A}}$. The resulting hypothesis consequently describes behaviour at the level of abstraction established by the action labelling function.
+The context $C_i$ contains the symbolic features describing the state in which the decision was made. The included set $e_i^{\mathrm{inc}}$ identifies the symbolic action corresponding to the observed decision, while the excluded set $e_i^{\mathrm{exc}}$ contains the symbolic actions that were not observed at that timestep.
 
 Each CDPI constructed in this way is treated as a positive learning example: the objective is to find a hypothesis admitting an answer set that includes the observed symbolic action and excludes the alternatives specified by the partial interpretation. The atoms in $e_i^{\mathrm{exc}}$ should not be confused with negative learning examples. They constrain the interpretation associated with an observed decision, but do not establish that the corresponding alternative actions would necessarily be inappropriate or suboptimal.
 
-Consider the DoorKey representation introduced in the previous section. Suppose that the agent observes a state $s_i$ described by
+%TODO check if the pickup action is parameterised everywhere in the examples
+Consider again the DoorKey representation introduced in the previous sections. Suppose that the agent observes a state $s_i$ described by
 \[
     \ell_{\mathcal{F}}(s_i)
     =
     \{
         \mathit{key}(k1),
+        \mathit{key}(k2),
         \mathit{door}(d1),
-        \mathit{samecolor}(k1,d1),
-        \mathit{inFront}(k1)
+        \mathit{samecolor}(k1,d1)
     \},
 \]
-and selects the MDP action $\mathtt{pickup}$. Since
-$\ell_{\mathcal{A}}(\mathtt{pickup})=\mathit{pickup}$,
-the corresponding learning example is
+and selects the MDP action $\mathtt{pickup(k1)}$. The corresponding learning example is
 \[
     e_i =
     \left\langle
         \left\langle
-            \{\mathit{pickup}\},
+            \{\mathit{pickup(k1)}\},
             \mathcal{H}(\mathcal{A})
-                \setminus\{\mathit{pickup}\}
+                \setminus\{\mathit{pickup(k1)}\}
         \right\rangle,
         \ell_{\mathcal{F}}(s_i)
     \right\rangle.
 \]
 
-The example specifies that the symbolic representation should support the action $\mathit{pickup}$ under the given environmental conditions. By itself, however, it does not explain which of those conditions are responsible for the decision. Several rules could account for the same observation, including rules that depend only on the presence of a key or on its position relative to the agent. Identifying a more general relationship requires considering examples collected in different situations, including those in which the agent selects other actions.
-
-For example, observations involving keys and doors of different colours may help distinguish a rule based on colour matching from a rule that recommends collecting any available key. Similarly, examples in which the agent does not collect a matching key because it is not directly in front of it may provide evidence that the relative position of the object is relevant. The learning problem therefore involves identifying combinations of symbolic features that explain the observed decisions across multiple contexts, rather than reproducing individual examples.
+The example specifies that the symbolic representation should support the action $\mathit{pickup(k1)}$ under the given environmental conditions. By itself, however, it does not explain which of those conditions are responsible for the decision. Several rules could account for the same observation, including rules that depend only on the presence of a key or on its position relative to the agent. Identifying a more general relationship requires considering examples collected in different situations, including those in which the agent selects other actions.
+% TODO change this according to the fact that we added key(k2)
+For example, observations involving keys and doors of different colours may help distinguish a rule based on colour matching from a rule that recommends collecting any available key. Similarly, examples in which the agent does not collect a matching key because it is not directly in front of it may provide evidence that the relative position of the object is relevant. The learning problem therefore involves identifying combinations of symbolic features that explain the observed decisions across multiple contexts, rather than reproducing individual examples. % mention that an inFront predicate could be added?
 
 \paragraph{Inducing logical policy approximations.}
 
@@ -181,13 +172,15 @@ Given a collection of execution traces, the corresponding learning examples are 
     =
     \langle B,S_M,E\rangle,
 \]
-following the formulation introduced in Section~\ref{sec:background-ilp}. Here, $E$ contains the CDPIs constructed from the observed state-action pairs, $B$ provides the background knowledge needed to interpret the symbolic representation, and $S_M$ defines the rules that may be included in the learned hypothesis.
+following the formulation introduced in Section~\ref{sec:background-ilp}. Here, $E$ contains the CDPIs constructed from the observed state-action pairs, $B$ provides the additional knowledge about the environment that might be relevant for the learning task (in Doorkey this could be, for example, the size of the grid, or the number of keys), and $S_M$ defines the rules that may be included in the learned hypothesis.
 
-The hypothesis space is restricted to action-selection rules whose heads belong to the symbolic action vocabulary $\mathcal{A}$ and whose bodies express conditions over environmental predicates from $\mathcal{F}$. The precise language bias depends on the domain and may constrain the predicates, variables, constants, and comparisons permitted in the learned rules. Background knowledge may additionally define auxiliary predicates, object types, and variable domains.
+The hypothesis space $S_M$ is restricted to action-selection rules whose heads belong to the symbolic action vocabulary $\mathcal{A}$ and whose bodies express conditions over environmental predicates from $\mathcal{F}$. The precise language bias depends on the domain and may constrain the predicates, variables, constants, and comparisons permitted in the learned rules. Background knowledge may additionally define auxiliary predicates, object types, and variable domains.
 
-For example, when learning the DoorKey policy, the hypothesis space may allow rules whose head is $\mathit{pickup}$ and whose bodies contain predicates such as $\mathit{key}(K)$, $\mathit{door}(D)$, $\mathit{samecolor}(K,D)$, and $\mathit{inFront}(K)$. A possible hypothesis is the rule introduced in Section~\ref{sec:learning-representations}, which recommends collecting a key when it matches the colour of a door and is directly in front of the agent.
+For example, when learning the DoorKey policy, the hypothesis space may allow rules whose head is $\mathit{pickup(K)}$ and whose bodies contain predicates such as the ones mentioned in the previous examples: $\mathit{key}(K)$, $\mathit{door}(D)$, $\mathit{samecolor}(K,D)$, and $\mathit{inFront}(K)$. 
 
-The learning procedure searches for a hypothesis $H\subseteq S_M$ that explains the examples when combined with the background knowledge and their respective contexts. Under the semantics of positive CDPIs, this requires that, for each example $e_i\in E$, there exists an answer set
+Once the task is defined, the learning procedure searches for a hypothesis $H\subseteq S_M$ that explains the examples when combined with the background knowledge and their respective contexts. 
+% TODO mention that we restrict to positive examples only since we learn from imperfect experience
+Under the semantics of positive CDPIs, this requires that, for each example $e_i\in E$, there exists an answer set
 \[
     I \in
     \mathit{AS}(B\cup H\cup C_i)
@@ -201,7 +194,7 @@ such that
 
 The induced hypothesis is therefore a collection of logical rules that accounts for the observed decisions through relationships expressed in the chosen symbolic vocabulary. Since several hypotheses may satisfy the same examples, inductive learning systems typically favour compact representations, for instance by minimising the number or complexity of the learned rules.
 
-The resulting program $H$ can be evaluated in new situations by combining it with the corresponding symbolic context and performing ASP reasoning. Unlike a collection of memorised state-action pairs, a hypothesis expressed through variables and relational predicates can apply to combinations of objects that were not encountered during learning. Its generalisation nevertheless depends on the relationships that the hypothesis space can express and on the evidence provided by the collected examples.
+The resulting program $H$ can be evaluated in new situations by combining it with the corresponding symbolic context and performing ASP reasoning. Unlike a collection of memorised state-action pairs, a hypothesis expressed through variables and relational predicates can possibly generalise to combinations of objects that were not encountered during learning. Its applicability nevertheless depends on the relationships that the hypothesis space can express and on the evidence provided by the collected examples.
 
 
 \paragraph{Learning from imperfect experience.}
@@ -210,14 +203,14 @@ A difficulty in constructing symbolic policy approximations from execution trace
 
 Consequently, different execution examples may associate the same symbolic context with incompatible action choices. In such cases, requiring a single hypothesis to satisfy every example may be impossible or may encourage overly specific rules that fail to capture meaningful behavioural regularities.
 
-Noise-tolerant inductive learning provides one way to address this problem. As discussed in Section~\ref{sec:background-ilasp}, weighted CDPIs associate examples with penalties for incorrect coverage, allowing the learning procedure to balance the complexity of the hypothesis against the cost of examples it does not explain. This makes it possible to learn approximate relationships from imperfect or inconsistent observations rather than requiring complete agreement with every recorded decision.
+Noise-tolerant inductive learning provides one way to address this problem. As discussed in Section~\ref{sec:background-ilasp}, weighted CDPIs associate examples with penalties for incorrect coverage, allowing the learning procedure to balance the complexity of the hypothesis against the cost of examples it does not explain. This makes it possible to learn approximate relationships from imperfect or inconsistent observations rather than requiring complete agreement with every recorded decision. %TODO cite both fastlas and Roko's paper about noise-tolerant learning of RM?
 
 The resulting hypothesis provides a logical approximation of the behaviour observed in the execution traces. Its ability to generalise beyond those observations depends on the expressiveness of the symbolic vocabulary, the available examples, and the restrictions imposed by the hypothesis space.
 
-The following sections build on this common inductive learning formulation to investigate different forms of symbolic policy acquisition. Section~\ref{sec:learning-temporal} considers the learning of temporally extended behaviours, while Section~\ref{sec:learning-online} examines how symbolic representations can be acquired and refined during reinforcement learning.
+The following sections build on this common inductive learning formulation to investigate different forms of symbolic policy acquisition. Section~\ref{sec:learning-temporal} considers the learning of temporally extended logical policy approximations, while Section~\ref{sec:learning-online} examines how these representations can be acquired and refined online during reinforcement learning training.
 
 
-
+% till here
 \section{Learning Temporally Extended Policies}
 \label{sec:learning-temporal}
 
@@ -227,9 +220,9 @@ Consider an agent navigating towards a distant object. Moving in a particular di
 
 This distinction is particularly relevant in partially observable environments, where the agent must make decisions using incomplete information about the underlying state. For instance, an agent navigating towards an object may initially select a direction based on its estimated position, then continue moving as its belief about the environment evolves. Representing the persistence of such behaviour can provide useful information about how decisions are related across successive timesteps.
 
-Meli et al.~\cite{meli2024guidance} investigated the acquisition of time-independent logical policy specifications from POMDP execution traces. Their approach uses Inductive Logic Programming to learn ASP rules that associate belief-state features with action preferences, which can subsequently be exploited as heuristics by online POMDP solvers. However, the learned rules are evaluated independently at each decision step and do not explicitly represent the temporal persistence of actions.
+Temporal abstraction has long been used to reduce the cost of reasoning over extended action sequences. In planning under uncertainty, He et al.~\cite{he2011efficient} investigate macro-actions as temporally extended action sequences that allow planning to proceed over longer horizons. Learning such sequences has also been explored: Lee et al.~\cite{lee2021magic} propose MAGIC, which learns a macro-action generator using feedback from online POMDP planning. In a related planning setting, Gabor et al.~\cite{gabor2019subgoal} introduce subgoal-based temporal abstraction for Monte Carlo Tree Search. These methods motivate the use of temporally extended decisions, but differ in their representations and learning objectives. In particular, they do not address the induction of explicit ASP rules specifying when a primitive action should start and when it should continue.
 
-The approach developed in \cite{veronese2025macro} extends this methodology by introducing a temporal dimension into the learned logical representations. Rather than learning only the conditions under which an action is appropriate, it distinguishes the conditions for initiating an action from those for continuing its execution. These relationships are represented through Event Calculus and learned inductively from execution traces, allowing the resulting theories to generate persistent symbolic macro-actions.
+The most direct foundation for the present approach is the learning of time-independent logical policy specifications by Meli et al.~\cite{meli2024guidance}. Their method derives ASP rules associating belief-state features with action preferences from POMDP execution traces, building on earlier work by Mazzi et al.~\cite{mazzi2023learning}. The learned rules can guide online POMDP solvers, but each recommendation is computed from the current belief representation without explicitly encoding persistence across decision steps. The approach developed in \cite{veronese2025macro} extends this inductive formulation through Event Calculus: initiation and continuation conditions are learned separately from traces, and the resulting theories can generate persistent symbolic macro-actions. The extension therefore concerns the temporal content of the learned logical representation, rather than the introduction of a new POMDP planning algorithm.
 
 \paragraph{Representing persistent actions.}
 
@@ -269,7 +262,7 @@ where $n$ is determined by the temporal conditions encoded in the learned theory
 
 Although the sequence contains repeated instances of the same action, its duration is not fixed independently of the environment. Instead, the logical theory determines whether the action should be initiated and maintained according to the symbolic information available at successive timesteps.
 
-\paragraph{Learning temporal action theories from execution traces.}
+\paragraph{Learning EC action theories from execution traces.}
 
 The temporal representation is learned by extending the inductive procedure described in Section~\ref{sec:learning-experience}. Rather than treating every state-action pair independently, the learning process identifies consecutive portions of execution traces in which the agent repeatedly selects the same action.
 
@@ -351,7 +344,7 @@ with
     \}.
 \]
 
-As in the state-dependent formulation, the inclusion sets identify the observed symbolic action, while the exclusion sets contain alternative symbolic actions. The difference lies in the predicates being learned: initiation examples describe when an action should start, whereas continuation examples describe when an already selected action should persist.
+As in the state-dependent formulation, the included sets identify the observed symbolic action, while the excluded sets contain alternative symbolic actions. The difference lies in the predicates being learned: initiation examples describe when an action should start, whereas continuation examples describe when an already selected action should persist.
 
 The temporal variable is omitted from these learning examples because each CDPI is associated with a specific timestep. It is introduced explicitly when the learned rules are evaluated as part of the temporal ASP theory.
 
@@ -427,7 +420,9 @@ The approaches discussed in the previous sections learn symbolic representations
 
 This motivates the acquisition of symbolic knowledge during reinforcement learning itself. Rather than treating policy learning and logical rule induction as separate processes, the agent's experience can be periodically used to construct new ILP tasks and update the symbolic representation. In this way, the logical rules are learned alongside the reinforcement learning policy, allowing the two representations to evolve throughout training.
 
-The approach introduced in \cite{veronese2025online} investigates this principle by integrating inductive learning of ASP rules into approximate Q-learning. Building on established methods for learning logical policy specifications from execution traces, it introduces a procedure in which symbolic hypotheses are repeatedly induced from experience collected during training. The resulting rules provide an evolving approximation of the agent's behaviour and can be exploited to influence subsequent decisions.
+It is useful to distinguish online planning with previously learned symbolic knowledge from the acquisition of that knowledge during reinforcement learning. For instance, the heuristics learned by Mazzi et al.~\cite{mazzi2023learning} and Meli et al.~\cite{meli2024guidance} are used by online POMDP solvers, but are induced from execution traces before their subsequent deployment. Other neuro-symbolic approaches learn logical structures as part of a broader learning process, although the object being learned differs. Furelos-Blanco et al.~\cite{furelosblanco2021induction} interleave reinforcement learning with the induction of a subgoal automaton, updating the automaton when new event traces reveal that the current structure is insufficient. Mitchener et al.~\cite{mitchener2022detect} learn an ASP meta-policy for selecting among pre-trained reinforcement learning options. These methods demonstrate different ways of coupling inductive symbolic learning with decision-making, but do not target the periodic re-induction of primitive action-selection rules from the changing experience of a simultaneously trained reinforcement learning agent.
+
+The approach introduced in \cite{veronese2025online} addresses this setting by integrating the induction of ASP policy approximations into approximate Q-learning. It reuses the established trace-to-ILP formulation but repeatedly reconstructs the learning examples from experience gathered during training, so that each new hypothesis reflects the evidence available at that stage. The resulting rules can influence subsequent decisions, while their acquisition remains coupled to the evolution of the reinforcement learning policy. The contribution is thus the organisation of symbolic acquisition within the training loop, not a new incremental ILP algorithm or a new logical representation language.
 
 \paragraph{Iterative acquisition of symbolic knowledge.}
 

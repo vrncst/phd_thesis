@@ -1,8 +1,15 @@
-@article{veronese2025online,
+@inproceedings{veronese2025online,
   author        = {Veronese, Celeste and Meli, Daniele and Farinelli, Alessandro},
   title         = {Online Inductive Learning from Answer Sets for Efficient Reinforcement Learning Exploration},
-  journal       = {arXiv preprint arXiv:2501.07445},
-  year          = {2025}
+  booktitle     = {Hybrid Models for Coupling Deductive and Inductive Reasoning: Third International Workshop, {HYDRA} 2024, Revised Selected Papers},
+  editor        = {Bruno, Pierangela and Calimeri, Francesco and Cauteruccio, Francesco and Terracina, Giorgio},
+  series        = {Communications in Computer and Information Science},
+  volume        = {2492},
+  pages         = {93--106},
+  publisher     = {Springer},
+  year          = {2025},
+  doi           = {10.1007/978-3-031-89366-7_7},
+  url           = {https://link.springer.com/chapter/10.1007/978-3-031-89366-7_7}
 }
 
 @inproceedings{veronese2025macro,
@@ -31,6 +38,7 @@
   author        = {Murari, Simone and Veronese, Celeste and Meli, Daniele},
   title         = {Sample-Efficient Neuro-Symbolic Proximal Policy Optimization},
   journal       = {arXiv preprint arXiv:2604.25534},
+  note          = {Presented at NeSy 2026},
   year          = {2026},
   url           = {https://arxiv.org/abs/2604.25534}
 }
@@ -39,20 +47,11 @@
   author        = {Veronese, Celeste and Zorzi, Edoardo and Meli, Daniele and Farinelli, Alessandro},
   title         = {Explaining Reinforcement Learning Agents via Inductive Logic Programming},
   journal       = {arXiv preprint arXiv:2607.13655},
-  year          = {2026}
+  year          = {2026},
+  url           = {https://arxiv.org/abs/2607.13655}
 }
 
 % Foundations added for the thesis draft; existing publication entries retained.
-@article{muggleton1991ilp,
-  author = {Muggleton, Stephen},
-  title = {Inductive Logic Programming},
-  journal = {New Generation Computing},
-  volume = {8},
-  pages = {295--318},
-  year = {1991},
-  url = {https://www.doc.ic.ac.uk/~shm/Papers/ilp.pdf}
-}
-
 @article{kowalski1986events,
   author = {Kowalski, Robert and Sergot, Marek},
   title = {A Logic-based Calculus of Events},
@@ -89,25 +88,6 @@
   journal = {arXiv preprint arXiv:1707.06347},
   year = {2017},
   url = {https://arxiv.org/abs/1707.06347}
-}
-
-@book{lifschitz2019asp,
-  author = {Lifschitz, Vladimir},
-  title = {Answer Set Programming},
-  publisher = {Springer},
-  year = {2019},
-  doi = {10.1007/978-3-030-24658-7}
-}
-
-@inproceedings{law2020fastlas,
-  author = {Law, Mark and Russo, Alessandra and Bertino, Elisa and Broda, Krysia and Lobo, Jorge},
-  title = {{FastLAS}: Scalable Inductive Logic Programming Incorporating Domain-Specific Optimisation Criteria},
-  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
-  volume = {34},
-  number = {3},
-  pages = {2877--2885},
-  year = {2020},
-  doi = {10.1609/aaai.v34i03.5678}
 }
 
 @article{law2023conflict,
@@ -644,7 +624,8 @@
     number  = {4},
     pages   = {295--318},
     year    = {1991},
-    doi     = {10.1007/BF03037089}
+    doi     = {10.1007/BF03037089},
+    url     = {https://www.doc.ic.ac.uk/~shm/Papers/ilp.pdf}
 }
 
 @article{cropper2022ilp,
@@ -849,4 +830,120 @@
   year      = {1989},
   publisher = {Springer},
   doi       = {10.1007/978-3-642-83397-7_2}
+}
+
+@inproceedings{mazzi2023learning,
+  author    = {Giulio Mazzi and Daniele Meli and Alberto Castellini and Alessandro Farinelli},
+  title     = {Learning Logic Specifications for Soft Policy Guidance in {POMCP}},
+  booktitle = {Proceedings of the 22nd International Conference on Autonomous Agents and Multiagent Systems (AAMAS)},
+  year      = {2023},
+  pages     = {373--381}
+}
+
+@article{he2011efficient,
+  author  = {Ruijie He and Emma Brunskill and Nicholas Roy},
+  title   = {Efficient Planning under Uncertainty with Macro-actions},
+  journal = {Journal of Artificial Intelligence Research},
+  volume  = {40},
+  pages   = {523--570},
+  year    = {2011}
+}
+
+@inproceedings{lee2021magic,
+  author    = {Yiyuan Lee and Panpan Cai and David Hsu},
+  title     = {{MAGIC}: Learning Macro-Actions for Online {POMDP} Planning},
+  booktitle = {Proceedings of Robotics: Science and Systems (RSS)},
+  year      = {2021},
+  doi       = {10.15607/RSS.2021.XVII.041}
+}
+
+@inproceedings{gabor2019subgoal,
+  author    = {Thomas Gabor and Jan Peter and Thomy Phan and Christian Meyer and Claudia Linnhoff-Popien},
+  title     = {Subgoal-Based Temporal Abstraction in Monte-Carlo Tree Search},
+  booktitle = {Proceedings of the 28th International Joint Conference on Artificial Intelligence (IJCAI)},
+  pages     = {5562--5568},
+  year      = {2019},
+  doi       = {10.24963/ijcai.2019/772}
+}
+
+@article{mitchener2022detect,
+  author  = {Ludovico Mitchener and David Tuckey and Matthew Crosby and Alessandra Russo},
+  title   = {Detect, Understand, Act: A Neuro-symbolic Hierarchical Reinforcement Learning Framework},
+  journal = {Machine Learning},
+  volume  = {111},
+  pages   = {1523--1549},
+  year    = {2022},
+  doi     = {10.1007/s10994-022-06142-7}
+}
+
+@inproceedings{icarte2019learning,
+  author    = {Toro Icarte, Rodrigo and Waldie, Ethan and Klassen, Toryn and Valenzano, Rick and Castro, Margarita and McIlraith, Sheila},
+  title     = {Learning Reward Machines for Partially Observable Reinforcement Learning},
+  booktitle = {Advances in Neural Information Processing Systems},
+  volume    = {32},
+  year      = {2019},
+  url       = {https://papers.nips.cc/paper_files/paper/2019/hash/532435c44bec236b471a47a88d63513d-Abstract.html}
+}
+
+@inproceedings{furelosblanco2023hierarchies,
+  author    = {Furelos-Blanco, Daniel and Law, Mark and Jonsson, Anders and Broda, Krysia and Russo, Alessandra},
+  title     = {Hierarchies of Reward Machines},
+  booktitle = {Proceedings of the 40th International Conference on Machine Learning},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {202},
+  pages     = {10494--10541},
+  year      = {2023},
+  publisher = {PMLR},
+  url       = {https://proceedings.mlr.press/v202/furelos-blanco23a.html}
+}
+
+
+@inproceedings{cheng2021heuristic,
+  author    = {Ching-An Cheng and Andrey Kolobov and Adith Swaminathan},
+  title     = {Heuristic-Guided Reinforcement Learning},
+  booktitle = {Advances in Neural Information Processing Systems},
+  volume    = {34},
+  pages     = {13550--13563},
+  year      = {2021}
+}
+
+
+@article{amir2019summarizing,
+  author  = {Amir, Ofra and Doshi-Velez, Finale and Sarne, David},
+  title   = {Summarizing Agent Strategies},
+  journal = {Autonomous Agents and Multi-Agent Systems},
+  volume  = {33},
+  number  = {5},
+  pages   = {628--644},
+  year    = {2019},
+  doi     = {10.1007/s10458-019-09418-w}
+}
+
+@article{sequeira2020interestingness,
+  author  = {Sequeira, Pedro and Gervasio, Melinda},
+  title   = {Interestingness Elements for Explainable Reinforcement Learning:
+             Understanding Agents' Capabilities and Limitations},
+  journal = {Artificial Intelligence},
+  volume  = {288},
+  pages   = {103367},
+  year    = {2020},
+  doi     = {10.1016/j.artint.2020.103367}
+}
+
+@inproceedings{boggess2025explanations,
+  author    = {Boggess, Kayla},
+  title     = {Explanations for Multi-Agent Reinforcement Learning},
+  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
+  volume    = {39},
+  pages     = {29245--29246},
+  year      = {2025}
+}
+
+@inproceedings{yang2023safe,
+  author = {Yang, Wen-Chi and Marra, Giuseppe and Rens, Gavin and De Raedt, Luc},
+  title = {Safe Reinforcement Learning via Probabilistic Logic Shields},
+  booktitle = {Proceedings of the Thirty-Second International Joint Conference on Artificial Intelligence},
+  year = {2023},
+  pages = {5739--5749},
+  doi = {10.24963/ijcai.2023/637}
 }

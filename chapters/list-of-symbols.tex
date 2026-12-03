@@ -1,0 +1,132 @@
+
+\cleardoublepage
+\chapter*{List of Symbols}
+\addcontentsline{toc}{chapter}{List of Symbols}
+
+\begin{longtable}{@{}p{0.28\textwidth}p{0.66\textwidth}@{}}
+
+\multicolumn{2}{@{}l}{\textbf{Reinforcement Learning}} \\[4pt]
+
+$S$ &
+MDP state space. \\
+
+$A$ &
+MDP action space. \\
+
+$O$ &
+Observation space. \\
+
+$T$ &
+State transition function or probability distribution. \\
+
+$R$ &
+Reward function. \\
+
+$\gamma$ &
+Discount factor. \\
+
+$\pi$ &
+Agent policy. \\
+
+$\pi(a \mid s)$ &
+Probability of selecting action $a$ in state $s$
+under policy $\pi$. \\
+
+$\pi_\theta(a \mid s)$ &
+Neural policy parameterised by $\theta$. \\
+
+$Q(s,a)$ &
+Action-value function. \\
+
+$Q_\theta(s,a)$ &
+Action-value function parameterised by $\theta$. \\
+
+$G_t$ &
+Discounted return from time step $t$. \\
+
+$b$ &
+Belief state, $b \in \Delta(S)$. \\[10pt]
+
+
+\multicolumn{2}{@{}l}{\textbf{Symbolic Representations}} \\[4pt]
+
+$\mathcal{F}$ &
+Vocabulary of symbolic environmental features. \\
+
+$\mathcal{A}$ &
+Vocabulary of symbolic actions. \\
+
+$\mathcal{H}(\cdot)$ &
+Herbrand base of a logical vocabulary or program. \\
+
+$\ell_{\mathcal{F}}$ &
+Labelling function mapping states, observations,
+or beliefs to symbolic feature descriptions. \\
+
+$\ell_{\mathcal{A}}$ &
+Surjective labelling function mapping MDP actions
+to symbolic actions. \\
+
+$B$ &
+ASP background knowledge. \\
+
+$P$ &
+ASP program. \\
+
+$AS(P)$ &
+Set of answer sets of ASP program $P$. \\[10pt]
+
+
+\multicolumn{2}{@{}l}{\textbf{Inductive Logic Programming}} \\[4pt]
+
+$\mathcal{T}$ &
+Inductive learning task. \\
+
+$S_M$ &
+Hypothesis search space defined by the mode declarations. \\
+
+$E$ &
+Set of ILP learning examples. \\
+
+$e_i$ &
+Individual ILP learning example. \\
+
+$e_i^{inc}$ &
+Atoms required to belong to an answer set
+covering example $e_i$. \\
+
+$e_i^{exc}$ &
+Atoms required not to belong to an answer set
+covering example $e_i$. \\
+
+$C_i$ &
+Symbolic context associated with example $e_i$. \\
+
+$H$ &
+Logical hypothesis induced through ILP. \\
+
+$AS_H(C)$ &
+Answer set obtained by evaluating hypothesis $H$
+with background knowledge $B$ and symbolic context $C$,
+when uniquely determined. \\[10pt]
+
+
+\multicolumn{2}{@{}l}{\textbf{Symbolic Policy Guidance}} \\[4pt]
+
+$\pi_{\mathrm{sym}}$ &
+Partial symbolic policy represented by logical rules. \\
+
+$AS_{\pi_{\mathrm{sym}}}(C)$ &
+Answer set obtained by evaluating symbolic policy
+$\pi_{\mathrm{sym}}$ with background knowledge $B$
+and symbolic context $C$, when uniquely determined. \\
+
+$A_{\mathrm{sym}}(s)$ &
+Set of MDP actions recommended by the symbolic policy
+in state $s$. \\
+
+$\rho$ &
+Confidence assigned to symbolic policy guidance
+in value-based RL. \\
+
+\end{longtable}
