@@ -19,7 +19,7 @@ The previous chapter investigated how logical representations of agent policies 
 
 The use of prior knowledge to accelerate reinforcement learning has been investigated through several forms of heuristic guidance. Cheng et al.~\cite{cheng2021heuristic}, for example, study how heuristics can improve learning efficiency by providing information about promising decisions. Other approaches exploit symbolic models to guide exploration, as in the work of Sreedharan and Katz~\cite{sreedharan2023optimistic}, where optimistic symbolic approximations of the environment are used to support planning and action selection. These methods demonstrate that prior knowledge can reduce the amount of experience needed to learn effective policies, although their effectiveness depends on the information available and on how it is incorporated into the learning process.
 
-A prominent direction in neuro-symbolic reinforcement learning uses formal task specifications to provide structure to the learning problem. Reward Machines represent reward functions through automata whose states capture progress towards task objectives, allowing reinforcement learning algorithms to exploit this additional information~\cite{icarte2022exploiting}. Related approaches investigate how such symbolic structures can be acquired from experience, as in the induction of subgoal automata proposed by Furelos-Blanco et al.~\cite{furelosblanco2021induction}. Rather than describing action preferences directly, these representations encode aspects of task progression that can be exploited during learning.
+A prominent direction in neurosymbolic reinforcement learning uses formal task specifications to provide structure to the learning problem. Reward Machines represent reward functions through automata whose states capture progress towards task objectives, allowing reinforcement learning algorithms to exploit this additional information~\cite{icarte2022exploiting}. Related approaches investigate how such symbolic structures can be acquired from experience, as in the induction of subgoal automata proposed by Furelos-Blanco et al.~\cite{furelosblanco2021induction}. Rather than describing action preferences directly, these representations encode aspects of task progression that can be exploited during learning.
 
 An alternative is to represent behavioural knowledge through logical rules associating environmental conditions with actions. Mazzi et al.~\cite{mazzi2023learning} and Meli et al.~\cite{meli2024guidance} investigate the acquisition of such rules from execution traces and their use as heuristics in online POMDP planning. The online learning approach presented in Section~\ref{sec:learning-online} extends this principle to reinforcement learning, periodically acquiring symbolic rules that can influence the agent's exploration~\cite{veronese2025online}. In these approaches, logical knowledge provides action recommendations without requiring a complete symbolic description of the task or an explicit model of its reward structure.
 
@@ -27,7 +27,7 @@ The methods developed in this chapter build on this form of action-level guidanc
 
 \paragraph{Symbolic action recommendations.}
 
-We adopt the symbolic policy representation introduced in Section~\ref{sec:learning-representations}. Let $\pi_{\mathrm{sym}}$ denote a partial symbolic policy expressed as a set of ASP rules associating environmental features with actions. The policy may be manually specified or obtained through inductive learning, as discussed in Chapter~\ref{ch:symbolic-learning}.
+We adopt the symbolic policy representation introduced in Section~\ref{sec:learning-representations}. Let $\pi_{\mathrm{sym}}$ denote a partial symbolic policy expressed as a set of ASP rules associating environmental features with actions. The policy may be manually specified or obtained through inductive learning, as discussed in Chapter~\ref{ch:learning}.
 
 Given an MDP state $s\in S$, the feature labelling function $\ell_{\mathcal{F}}$ provides its symbolic description. The corresponding ASP program combines this description with the symbolic policy and the background knowledge:
 \[
@@ -37,7 +37,7 @@ Given an MDP state $s\in S$, the feature labelling function $\ell_{\mathcal{F}}$
     \cup \ell_{\mathcal{F}}(s).
 \]
 
-Following the notation introduced in Chapter~\ref{ch:symbolic-learning}, we denote by
+Following the notation introduced in Chapter~\ref{ch:learning}, we denote by
 $AS_{\pi_{\mathrm{sym}}}(\ell_{\mathcal{F}}(s))$
 the answer set obtained by evaluating this program. As in the policy representations considered previously, we assume that the program has a unique answer set for the given context.
 
@@ -93,7 +93,7 @@ Previous approaches have investigated related forms of guidance. Meli et al.~\ci
 
 The online learning approach presented in Section~\ref{sec:learning-online} also incorporates symbolic recommendations into the exploration phase of approximate Q-learning~\cite{veronese2025online}. Since the underlying principle of confidence-weighted exploration is shared with SR-DQN, we describe it in this section alongside the additional integration into exploitation introduced in \cite{veronese2026transfer}. The main distinction is that the online approach periodically updates the symbolic policy during training, whereas SR-DQN transfers a previously acquired policy to more challenging task configurations.
 
-SR-DQN assumes that a partial symbolic policy $\pi_{\mathrm{sym}}$ is available before training begins. This policy may be learned from executions in a simpler configuration of the task, as discussed in Chapter~\ref{ch:symbolic-learning}, and subsequently transferred to a more challenging environment. At each decision step, symbolic reasoning produces the set $A_{\mathrm{sym}}(s)$ of recommended actions, following the construction in Section~\ref{sec:guidance-partial}. These recommendations are then used alongside the values estimated by the Q-network.
+SR-DQN assumes that a partial symbolic policy $\pi_{\mathrm{sym}}$ is available before training begins. This policy may be learned from executions in a simpler configuration of the task, as discussed in Chapter~\ref{ch:learning}, and subsequently transferred to a more challenging environment. At each decision step, symbolic reasoning produces the set $A_{\mathrm{sym}}(s)$ of recommended actions, following the construction in Section~\ref{sec:guidance-partial}. These recommendations are then used alongside the values estimated by the Q-network.
 
 \paragraph{Symbolically guided exploration.}
 
@@ -477,7 +477,7 @@ We first examine the results of SR-DQN~\cite{veronese2026transfer}, which incorp
 
 \paragraph{Experimental setting.}
 
-The evaluation considers three domains introduced in Section~\ref{sec:background-domains}: DoorKey, OfficeWorld, and WaterWorld. These environments allow us to vary task complexity by increasing the size of the environment, the number of relevant objects, or the length of the sequence of subgoals required for success.
+The evaluation considers three domains introduced in Section~\ref{sec:experimental-domains}: DoorKey, OfficeWorld, and WaterWorld. These environments allow us to vary task complexity by increasing the size of the environment, the number of relevant objects, or the length of the sequence of subgoals required for success.
 
 In DoorKey, the agent must collect a key matching the colour of a locked door, open the door, and reach the goal. Increasing the grid size extends the navigation horizon, while introducing additional keys requires the agent to identify the correct object. In OfficeWorld, task complexity increases when the agent must complete additional delivery or room-visitation objectives. WaterWorld introduces a different setting, in which a moving agent must interact with coloured objects in a prescribed order. More challenging configurations require longer sequences of interactions.
 

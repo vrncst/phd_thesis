@@ -170,6 +170,46 @@
       \verb 10.1609/AAAI.V32I1.11797
       \endverb
     \endentry
+    \entry{ardon2025form}{inproceedings}{}{}
+      \name{author}{4}{}{%
+        {{hash=a0247d6d1b35335da6998c64993950fe}{%
+           family={Ardon},
+           familyi={A\bibinitperiod},
+           given={Leo},
+           giveni={L\bibinitperiod}}}%
+        {{hash=bb66ebf545bd73fb69def1189b563e40}{%
+           family={Furelos-Blanco},
+           familyi={F\bibinithyphendelim B\bibinitperiod},
+           given={Daniel},
+           giveni={D\bibinitperiod}}}%
+        {{hash=d8a65feca22a97dfb2fba99f496874ef}{%
+           family={Parać},
+           familyi={P\bibinitperiod},
+           given={Roko},
+           giveni={R\bibinitperiod}}}%
+        {{hash=9aaf1fdc987fd59f123077bfb569fc7f}{%
+           family={Russo},
+           familyi={R\bibinitperiod},
+           given={Alessandra},
+           giveni={A\bibinitperiod}}}%
+      }
+      \strng{namehash}{b2bf908b3b10a7ba2959ce7e780877b8}
+      \strng{fullhash}{7d66bed58734f0c6d0ded7db27ebe524}
+      \strng{fullhashraw}{7d66bed58734f0c6d0ded7db27ebe524}
+      \strng{bibnamehash}{b2bf908b3b10a7ba2959ce7e780877b8}
+      \strng{authorbibnamehash}{b2bf908b3b10a7ba2959ce7e780877b8}
+      \strng{authornamehash}{b2bf908b3b10a7ba2959ce7e780877b8}
+      \strng{authorfullhash}{7d66bed58734f0c6d0ded7db27ebe524}
+      \strng{authorfullhashraw}{7d66bed58734f0c6d0ded7db27ebe524}
+      \field{labelalpha}{Ard+25}
+      \field{sortinit}{A}
+      \field{sortinithash}{2f401846e2029bad6b3ecc16d50031e2}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{Proceedings of the 24th International Conference on Autonomous Agents and Multiagent Systems}
+      \field{title}{{FORM}: Learning Expressive and Transferable First-Order Logic Reward Machines}
+      \field{year}{2025}
+    \endentry
     \entry{busoniu2008comprehensive}{article}{}{}
       \name{author}{3}{}{%
         {{hash=3519c8ebd64718a7f67dfc98c175a743}{%
@@ -2248,6 +2288,59 @@
       \endverb
       \verb{url}
       \verb https://datasets-benchmarks-proceedings.neurips.cc/paper/2021/hash/a8baa56554f96369ab93e4f3bb068c22-Abstract-round1.html
+      \endverb
+    \endentry
+    \entry{parac2024learning}{inproceedings}{}{}
+      \name{author}{6}{}{%
+        {{hash=d8a65feca22a97dfb2fba99f496874ef}{%
+           family={Parać},
+           familyi={P\bibinitperiod},
+           given={Roko},
+           giveni={R\bibinitperiod}}}%
+        {{hash=6d99450c321b24bce79dca67bc9d4d79}{%
+           family={Nodari},
+           familyi={N\bibinitperiod},
+           given={Lorenzo},
+           giveni={L\bibinitperiod}}}%
+        {{hash=a0247d6d1b35335da6998c64993950fe}{%
+           family={Ardon},
+           familyi={A\bibinitperiod},
+           given={Leo},
+           giveni={L\bibinitperiod}}}%
+        {{hash=bb66ebf545bd73fb69def1189b563e40}{%
+           family={Furelos-Blanco},
+           familyi={F\bibinithyphendelim B\bibinitperiod},
+           given={Daniel},
+           giveni={D\bibinitperiod}}}%
+        {{hash=4ea1e479bc88d938e4e7d4afd141841a}{%
+           family={Cerutti},
+           familyi={C\bibinitperiod},
+           given={Federico},
+           giveni={F\bibinitperiod}}}%
+        {{hash=9aaf1fdc987fd59f123077bfb569fc7f}{%
+           family={Russo},
+           familyi={R\bibinitperiod},
+           given={Alessandra},
+           giveni={A\bibinitperiod}}}%
+      }
+      \strng{namehash}{b6981e620af4fa6024bf56798bdfa1ce}
+      \strng{fullhash}{737556f6fcee49d578d0dba8336327f5}
+      \strng{fullhashraw}{737556f6fcee49d578d0dba8336327f5}
+      \strng{bibnamehash}{b6981e620af4fa6024bf56798bdfa1ce}
+      \strng{authorbibnamehash}{b6981e620af4fa6024bf56798bdfa1ce}
+      \strng{authornamehash}{b6981e620af4fa6024bf56798bdfa1ce}
+      \strng{authorfullhash}{737556f6fcee49d578d0dba8336327f5}
+      \strng{authorfullhashraw}{737556f6fcee49d578d0dba8336327f5}
+      \field{labelalpha}{Par+24}
+      \field{sortinit}{P}
+      \field{sortinithash}{ff3bcf24f47321b42cb156c2cc8a8422}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{Proceedings of the 21st International Conference on Principles of Knowledge Representation and Reasoning}
+      \field{title}{Learning Robust Reward Machines from Noisy Labels}
+      \field{year}{2024}
+      \verb{doi}
+      \verb 10.24963/kr.2024/85
       \endverb
     \endentry
     \entry{sutton2018reinforcement}{book}{}{}

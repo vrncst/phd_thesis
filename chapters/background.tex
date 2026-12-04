@@ -1,6 +1,6 @@
 \chapter{Fundamentals}\label{ch:background}
 
-This chapter introduces the background and state of the art needed for the rest of the thesis. It first reviews reinforcement learning, including value-based and policy-based methods, partial observability, and multi-agent settings. It then describes the experimental domains used in the thesis, which also provide examples for later chapters. The remaining sections review neuro-symbolic reinforcement learning, the answer set programming and inductive logic programming foundations used to represent and learn policies, and approaches to explaining reinforcement learning agents.
+This chapter introduces the background and state of the art needed for the rest of the thesis. It first reviews reinforcement learning, including value-based and policy-based methods, partial observability, and multi-agent settings. It then describes the experimental domains used in the thesis, which also provide examples for later chapters. The remaining sections review neurosymbolic reinforcement learning, the answer set programming and inductive logic programming foundations used to represent and learn policies, and approaches to explaining reinforcement learning agents.
 
 \section{Reinforcement Learning}
 \label{sec:background-rl}
@@ -269,12 +269,12 @@ This section introduces the main experimental domains considered throughout the 
     Unlike RWARE, where agents cooperate towards a shared objective, Simple Adversary introduces competition between agents with different roles and information. The behaviour of each agent influences the situation encountered by the others, making successful decision-making dependent on their interactions. The environment consequently provides an example of a multi-agent task in which cooperation and competition coexist.
 
 
-\section{Neuro-Symbolic Reinforcement Learning}
+\section{Neurosymbolic Reinforcement Learning}
 \label{sec:background-nesy}
 
-Neuro-symbolic Artificial Intelligence (NeSy AI) investigates the integration of neural learning with symbolic knowledge representation and reasoning, combining the ability to learn complex patterns from data with the ability to represent and reason over explicit knowledge \cite{garcez2019neuralsymbolic,besold2021survey,garcez2023thirdwave}. Different architectures integrate neural and symbolic components at different stages of learning and reasoning, as illustrated by the taxonomy proposed by Kautz \cite{kautz2022third}.
+Neurosymbolic Artificial Intelligence (NeSy AI) investigates the integration of neural learning with symbolic knowledge representation and reasoning, combining the ability to learn complex patterns from data with the ability to represent and reason over explicit knowledge \cite{garcez2019neuralsymbolic,besold2021survey,garcez2023thirdwave}. Different architectures integrate neural and symbolic components at different stages of learning and reasoning, as illustrated by the taxonomy proposed by Kautz \cite{kautz2022third}.
 
-Neuro-Symbolic Reinforcement Learning (NeSy RL) extends these ideas to sequential decision-making \cite{acharya2024neurosymbolic}. Deep RL can learn policies and value functions in complex environments without requiring explicitly programmed strategies. However, the knowledge acquired during training is generally encoded implicitly in neural network parameters, making it difficult to inspect, modify, or reuse independently of the learned model. Symbolic representations can express this knowledge in terms of general conditions that apply across different task configurations.
+Neurosymbolic Reinforcement Learning (NeSy RL) extends these ideas to sequential decision-making \cite{acharya2024neurosymbolic}. Deep RL can learn policies and value functions in complex environments without requiring explicitly programmed strategies. However, the knowledge acquired during training is generally encoded implicitly in neural network parameters, making it difficult to inspect, modify, or reuse independently of the learned model. Symbolic representations can express this knowledge in terms of general conditions that apply across different task configurations.
 
 \subsection{Symbolic Representations in RL}
 
@@ -396,8 +396,8 @@ Since multiple hypotheses may explain the same examples, ILP systems generally e
 The hypothesis space plays a central role in determining both the expressiveness and computational complexity of the learning problem. A restrictive language bias may prevent the learner from expressing relationships needed to explain the observations, whereas an overly expressive search space may contain a large number of candidate hypotheses, increasing the computational cost of learning.
 
 Consider again the DoorKey example, where the learner must determine which keys and doors have matching colours. Suppose that all positive examples involve blue keys and blue doors. A hypothesis requiring both objects to be blue, a hypothesis requiring their colours to match, and a hypothesis ignoring colour entirely may all explain these examples. Positive examples involving other colours can rule out the first hypothesis, while negative examples involving objects of different colours can rule out the third. Provided that the language bias allows colour equality to be expressed, the examples can thus help identify the general relationship introduced in Section~\ref{sec:background-asp}. This illustrates how the examples and hypothesis space jointly determine which regularities can be learned.
-
-
+ 
+ 
 \subsection{Learning Answer Set Programs from Examples}
 \label{sec:background-ilasp}
 Unlike classical ILP, learning under answer set semantics must account for the possibility that a program has multiple answer sets and that examples specify only some of the atoms in an intended interpretation. The ILASP framework addresses this problem by learning ASP hypotheses from examples that impose conditions on their answer sets \cite{law2014inductive,law2016iterative}.
