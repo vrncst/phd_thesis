@@ -1,47 +1,34 @@
 \chapter{Integrating Symbolic Knowledge into Deep Reinforcement Learning}
 \label{ch:symbolic-guidance}
 
-The previous chapter investigated how logical representations of agent policies can be acquired from experience. Once available, these representations can also be used to guide reinforcement learning in new situations. In particular, rules learned from simpler task instances may capture relationships between environmental features and actions that remain useful in more challenging configurations. Transferring this knowledge can provide an agent with action preferences before it has collected sufficient experience to learn them independently.
+The previous chapter investigated how logical policy representations can be learned from agent experience. Rules learned in simpler task configurations may express action preferences that remain useful in more challenging environments. Transferring these rules allows an agent to exploit previously acquired knowledge without transferring the original policy.
 
-However, incorporating logical knowledge into reinforcement learning introduces a fundamental difficulty. A partial symbolic policy may provide recommendations only in certain situations, and these recommendations are not necessarily accurate or optimal. Treating them as strict constraints could prevent the agent from exploring alternative actions and discovering better strategies. The challenge is therefore to exploit the available symbolic knowledge without replacing the neural policy or unnecessarily restricting its ability to learn from interaction with the environment.
+This chapter investigates how partial symbolic policies can be integrated into deep reinforcement learning to improve sample efficiency. Since the available rules may be incomplete or inaccurate, their recommendations are treated as preferences rather than constraints on action selection. The proposed methods incorporate these preferences directly into the learning algorithm, without modifying the reward function, and allow the influence of symbolic knowledge to be controlled during training.
 
-This chapter investigates mechanisms for integrating partial logical policies directly into deep reinforcement learning algorithms. Symbolic reasoning is used to identify recommended actions from the current environmental conditions, and these recommendations are incorporated as preferences during training. Rather than modifying the environment's reward function, the proposed approaches influence action selection or policy optimisation while allowing the relative contribution of symbolic knowledge to be controlled.
-
-We first consider value-based reinforcement learning, focusing on Deep Q-Networks (DQN). In this setting, symbolic recommendations are integrated into both exploration and exploitation, respectively by modifying action-selection probabilities and rescaling action values. We then investigate policy-based reinforcement learning through Proximal Policy Optimization (PPO). Since PPO directly represents a probability distribution over actions, we consider two alternative mechanisms: modifying the distribution used for action sampling and introducing an auxiliary objective based on a symbolic reference policy.
-
-The approaches are evaluated by transferring partial logical knowledge acquired in simpler environments to more challenging task instances, including settings with sparse rewards, longer decision horizons, and multiple subgoals. The experiments examine their effects on sample efficiency and learning performance, as well as their robustness to incomplete or imperfect symbolic knowledge.
-
+We first consider value-based reinforcement learning, integrating symbolic recommendations into both the exploration and exploitation phases of DQN. We then investigate two integrations with PPO, which incorporate symbolic guidance into action sampling and policy optimisation, respectively. The experimental evaluation examines the effectiveness of these mechanisms when transferring symbolic knowledge to tasks with longer decision horizons and additional subgoals, as well as their sensitivity to the quality and influence of the available knowledge.
 
 \section{Symbolic Knowledge as Partial Policy Guidance}
 \label{sec:guidance-partial}
 
-The previous chapter investigated how logical representations of agent policies can be acquired from experience. Beyond describing the behaviour of an agent, these representations can provide knowledge that is useful for learning new policies. In particular, rules learned from simpler task instances may capture relationships between environmental conditions and actions that remain relevant when the environment becomes more complex. Transferring these relationships allows a reinforcement learning agent to exploit previously acquired knowledge without requiring access to the original policy or its training data.
+Several approaches have investigated the use of prior knowledge to improve the sample efficiency of reinforcement learning. Cheng et al.~\cite{cheng2021heuristic} propose a method that exploits heuristic value functions to guide policy learning, while Sreedharan and Katz~\cite{sreedharan2023optimistic} use optimistic symbolic models of the environment to guide exploration through planning.
 
-The use of prior knowledge to accelerate reinforcement learning has been investigated through several forms of heuristic guidance. Cheng et al.~\cite{cheng2021heuristic}, for example, study how heuristics can improve learning efficiency by providing information about promising decisions. Other approaches exploit symbolic models to guide exploration, as in the work of Sreedharan and Katz~\cite{sreedharan2023optimistic}, where optimistic symbolic approximations of the environment are used to support planning and action selection. These methods demonstrate that prior knowledge can reduce the amount of experience needed to learn effective policies, although their effectiveness depends on the information available and on how it is incorporated into the learning process.
+In neurosymbolic RL, prior knowledge is often expressed through symbolic representations of the task structure. Reward Machines represent reward functions through automata whose states capture progress towards task objectives, allowing RL algorithms to exploit this structure during learning~\cite{icarte2022exploiting}. Such representations can also be acquired from experience, as in the induction of subgoal automata proposed by Furelos-Blanco et al.~\cite{furelosblanco2021induction}. Other approaches use temporal logic specifications to express additional requirements on agent behaviour~\cite{de2019foundations}, or exploit abstract symbolic plans through reward shaping. In particular, M\"uller et al.~\cite{muller2025using} investigate how incomplete and incorrect plans can be used to improve sample efficiency in tasks with sparse rewards and long decision horizons.
 
-A prominent direction in neurosymbolic reinforcement learning uses formal task specifications to provide structure to the learning problem. Reward Machines represent reward functions through automata whose states capture progress towards task objectives, allowing reinforcement learning algorithms to exploit this additional information~\cite{icarte2022exploiting}. Related approaches investigate how such symbolic structures can be acquired from experience, as in the induction of subgoal automata proposed by Furelos-Blanco et al.~\cite{furelosblanco2021induction}. Rather than describing action preferences directly, these representations encode aspects of task progression that can be exploited during learning.
+Symbolic knowledge can also be exploited at the level of action selection. Kokel et al.~\cite{kokel2023reprel} combine relational planning with RL, using a symbolic planner to decompose tasks into subtasks solved by RL agents. Hazra and De Raedt~\cite{hazra2023deep} integrate relational representations with deep RL to learn interpretable and reusable policies. More closely related to the policy representations considered in this thesis, Mazzi et al.~\cite{mazzi2023learning} and Meli et al.~\cite{meli2024guidance} learn logical action-selection rules from execution traces and use them as heuristics in online POMDP planning. The approach presented in Section~\ref{sec:learning-online} extends the use of such rules to guide exploration during reinforcement learning~\cite{veronese2025online}.
 
-An alternative is to represent behavioural knowledge through logical rules associating environmental conditions with actions. Mazzi et al.~\cite{mazzi2023learning} and Meli et al.~\cite{meli2024guidance} investigate the acquisition of such rules from execution traces and their use as heuristics in online POMDP planning. The online learning approach presented in Section~\ref{sec:learning-online} extends this principle to reinforcement learning, periodically acquiring symbolic rules that can influence the agent's exploration~\cite{veronese2025online}. In these approaches, logical knowledge provides action recommendations without requiring a complete symbolic description of the task or an explicit model of its reward structure.
-
-The methods developed in this chapter build on this form of action-level guidance. We investigate how partial symbolic policies can be incorporated into deep reinforcement learning algorithms, allowing previously acquired logical knowledge to influence the decisions of a neural agent. Unlike approaches that modify the reward function, the proposed integrations act directly on action selection or policy optimisation. This makes it possible to exploit symbolic recommendations without changing the task's reward specification.
+The methods developed in this chapter exploit partial symbolic policies independently of how they have been obtained. Unlike approaches based on reward shaping or symbolic task decomposition, we incorporate logical action preferences directly into action selection and policy optimisation, without modifying the reward function or requiring a symbolic description of the entire task.
 
 \paragraph{Symbolic action recommendations.}
 
-We adopt the symbolic policy representation introduced in Section~\ref{sec:learning-representations}. Let $\pi_{\mathrm{sym}}$ denote a partial symbolic policy expressed as a set of ASP rules associating environmental features with actions. The policy may be manually specified or obtained through inductive learning, as discussed in Chapter~\ref{ch:learning}.
+We adopt the symbolic policy representation introduced in Section~\ref{sec:learning-representations}, denoting by $\pi_{\mathrm{sym}}$ a partial symbolic policy expressed as a set of ASP rules. The policy may be manually specified or obtained through inductive learning, as discussed in Chapter~\ref{ch:learning}.
 
-Given an MDP state $s\in S$, the feature labelling function $\ell_{\mathcal{F}}$ provides its symbolic description. The corresponding ASP program combines this description with the symbolic policy and the background knowledge:
+Given an MDP state $s\in S$, symbolic reasoning is performed over the ASP program
 \[
     P_{\pi_{\mathrm{sym}}}(s)
     =
-    B \cup \pi_{\mathrm{sym}}
-    \cup \ell_{\mathcal{F}}(s).
+    B \cup \pi_{\mathrm{sym}} \cup \ell_{\mathcal{F}}(s),
 \]
-
-Following the notation introduced in Chapter~\ref{ch:learning}, we denote by
-$AS_{\pi_{\mathrm{sym}}}(\ell_{\mathcal{F}}(s))$
-the answer set obtained by evaluating this program. As in the policy representations considered previously, we assume that the program has a unique answer set for the given context.
-
-The answer set contains the symbolic actions supported by the logical policy under the current environmental conditions. These actions can be translated back into the MDP action space through the action labelling function $\ell_{\mathcal{A}}$, yielding the set of recommended actions
+where $B$ is the background knowledge and $\ell_{\mathcal{F}}(s)$ provides the symbolic description of the current state. Assuming that the program has a unique answer set, denoted by $AS_{\pi_{\mathrm{sym}}}(\ell_{\mathcal{F}}(s))$, we define the set of recommended MDP actions as
 \[
     A_{\mathrm{sym}}(s)
     =
@@ -54,52 +41,35 @@ The answer set contains the symbolic actions supported by the logical policy und
     \right\}.
 \]
 
-The resulting set represents the information supplied by the symbolic policy to the reinforcement learning algorithm. It identifies actions supported by the available logical knowledge, independently of how those recommendations are subsequently used.
+Recall that the action labelling function $\ell_{\mathcal{A}}$ is surjective but not necessarily injective. If a symbolic action is derived, all MDP actions mapped to the corresponding atom are included in $A_{\mathrm{sym}}(s)$.
 
-Recall that $\ell_{\mathcal{A}}$ is assumed to be surjective, but not necessarily injective. Consequently, a symbolic action may correspond to multiple MDP actions, all of which are included in $A_{\mathrm{sym}}(s)$. This allows the guidance mechanism to operate on symbolic action descriptions without requiring a distinct logical predicate for every executable action.
+For example, consider the DoorKey representation introduced in Section~\ref{sec:learning-representations}. When a key matching the colour of a door is directly in front of the agent, the logical rule derives the atom $\mathit{pickup}$, and the corresponding MDP action $\mathtt{pickup}$ is included in $A_{\mathrm{sym}}(s)$.
 
-For example, consider the DoorKey representation introduced in Section~\ref{sec:learning-representations}. When the symbolic context satisfies the conditions of the rule recommending $\mathit{pickup}$, ASP reasoning derives the corresponding action atom. The MDP action $\mathtt{pickup}$ therefore belongs to $A_{\mathrm{sym}}(s)$. In other states, the same rule may not apply, and the symbolic policy may provide no recommendation for that action.
-
-The construction is also applicable to partially observable environments. In such settings, the symbolic context can be obtained from the agent's observations or beliefs, provided that the corresponding labelling function is available. The reasoning procedure remains unchanged: the symbolic description of the information available to the agent determines which action recommendations can be derived.
+In partially observable environments, the same construction applies using the symbolic description of the agent's observation or belief state instead of the underlying MDP state. The resulting set of recommended actions provides a common interface between the symbolic policy and the reinforcement learning algorithm, independently of the mechanism used to incorporate these recommendations.
 
 \paragraph{Guidance from incomplete and imperfect knowledge.}
 
-The symbolic policy is not required to define an action for every possible state. Depending on the current context, $A_{\mathrm{sym}}(s)$ may contain one or several actions, or it may be empty when none of the rules applies. Moreover, membership in $A_{\mathrm{sym}}(s)$ does not imply that an action is optimal. The underlying rules may have been learned from limited experience, or they may omit environmental conditions that are relevant to the decision.
+The symbolic policy is not required to provide recommendations in every state, and membership in $A_{\mathrm{sym}}(s)$ does not imply that an action is optimal. The rules may have been learned from limited experience or may omit environmental features relevant to action selection. This is particularly important when transferring symbolic policies between task configurations, since recommendations that are appropriate in simpler environments may become suboptimal in the presence of additional objects or subgoals.
 
-These limitations are especially important when symbolic policies are transferred between task configurations. A rule learned in a small environment may express a useful general relationship, such as moving towards a relevant object or avoiding an obstacle. However, applying the same recommendation in a larger environment may not always lead to the best action, particularly when additional objects or subgoals introduce interactions that were absent from the original task.
+We therefore treat symbolic recommendations as \emph{soft guidance}, favouring the recommended actions without excluding alternatives. The proposed integration mechanisms allow the influence of symbolic knowledge to be controlled during training. In particular, this influence can be progressively reduced as the neural agent acquires experience in the target environment, limiting its dependence on potentially inaccurate recommendations.
 
-For this reason, we treat symbolic knowledge as \emph{soft guidance}, rather than as a set of constraints that the agent must satisfy. The logical policy provides preferences over actions, but does not remove other actions from the MDP action space. The reinforcement learning algorithm can therefore continue exploring alternatives and adapting its behaviour according to the rewards observed in the target environment.
-
-The relative influence of the symbolic policy can be controlled through parameters reflecting the confidence assigned to its recommendations. In particular, guidance may be more influential during the early stages of training, when the neural agent has limited experience, and reduced as its own estimates become more informative. This allows the learner to exploit useful prior knowledge without remaining permanently dependent on potentially inaccurate recommendations.
-
-The distinction between symbolic recommendations and the learned neural policy is central to this formulation. The symbolic component provides a set of actions supported by logical reasoning, while the reinforcement learning component determines their relative values or probabilities based on experience. These sources of information need not agree, and the integration mechanism determines how their contributions are balanced.
-
-In value-based reinforcement learning, symbolic recommendations can be incorporated by modifying the probabilities used during exploration or by adjusting the action preferences derived from estimated Q-values. In policy-based reinforcement learning, they can instead influence the distribution from which actions are sampled or contribute to the objective used to update the policy.
-
-Although these mechanisms operate on different components of the learning algorithm, they all exploit the same underlying information, represented by $A_{\mathrm{sym}}(s)$. The symbolic policy does not need to assign numerical values or probabilities to actions, and its rules can be reused across different reinforcement learning architectures without changing their logical representation.
-
-The following sections investigate these integrations in detail. Section~\ref{sec:guidance-value} considers symbolic guidance in DQN, distinguishing its effects on exploration and exploitation. Section~\ref{sec:guidance-policy} extends action-level guidance to PPO, considering both modifications to the action sampling distribution and the introduction of a symbolic contribution to policy optimisation.
-
+The symbolic policy provides action recommendations without assigning numerical values or probabilities to them. The same logical representation can therefore be exploited by different RL algorithms. Section~\ref{sec:guidance-value} investigates how these recommendations can guide exploration and exploitation in DQN, while Section~\ref{sec:guidance-policy} considers their integration into action sampling and policy optimisation in PPO.
 
 
 \section{Symbolic Guidance in Value-Based Reinforcement Learning}
 \label{sec:guidance-value}
 
-Value-based reinforcement learning algorithms select actions according to estimates of their expected return. In Deep Q-Networks (DQN), these estimates are produced by a neural network $Q_\theta(s,a)$, whose parameters are updated from experience collected through interaction with the environment. Although the network can learn complex relationships between states and actions, acquiring sufficiently accurate value estimates may require extensive exploration, particularly in environments with sparse rewards and long sequences of subgoals.
+In value-based reinforcement learning, action selection relies on estimates of the expected return associated with each action. In DQN, these estimates are produced by a neural network $Q_\theta(s,a)$ and may initially be unreliable, particularly in environments with sparse rewards and long decision horizons. Partial symbolic policies can provide useful action preferences before accurate value estimates have been acquired. The approach introduced in~\cite{veronese2026transfer}, referred to as Symbolic Reasoning DQN (SR-DQN), exploits these preferences during both exploration and exploitation.
 
-Partial symbolic policies can provide useful action preferences before these estimates become reliable. If a logical rule recommends an action in a given state, this information can be used to influence the agent's decisions without requiring the corresponding action value to be known. The approach introduced in \cite{veronese2026transfer}, referred to as Symbolic Reasoning DQN (SR-DQN), exploits this principle by integrating symbolic recommendations into both the exploration and exploitation phases of DQN.
+SR-DQN assumes that a partial symbolic policy $\pi_{\mathrm{sym}}$ is available before training begins. This policy may, for instance, be learned from execution traces collected in a simpler task configuration and subsequently transferred to a more challenging environment. At each decision step, symbolic reasoning produces the set $A_{\mathrm{sym}}(s)$ of recommended actions, as defined in Section~\ref{sec:guidance-partial}. These recommendations are used to bias action sampling during exploration and to rescale the estimated Q-values during exploitation.
 
-Previous approaches have investigated related forms of guidance. Meli et al.~\cite{meli2024guidance} use logical specifications to influence action selection in POMDP planning, while Sreedharan and Katz~\cite{sreedharan2023optimistic} exploit symbolic model estimates to guide reinforcement learning through planning and optimistic value initialisation.
-
-The online learning approach presented in Section~\ref{sec:learning-online} also incorporates symbolic recommendations into the exploration phase of approximate Q-learning~\cite{veronese2025online}. Since the underlying principle of confidence-weighted exploration is shared with SR-DQN, we describe it in this section alongside the additional integration into exploitation introduced in \cite{veronese2026transfer}. The main distinction is that the online approach periodically updates the symbolic policy during training, whereas SR-DQN transfers a previously acquired policy to more challenging task configurations.
-
-SR-DQN assumes that a partial symbolic policy $\pi_{\mathrm{sym}}$ is available before training begins. This policy may be learned from executions in a simpler configuration of the task, as discussed in Chapter~\ref{ch:learning}, and subsequently transferred to a more challenging environment. At each decision step, symbolic reasoning produces the set $A_{\mathrm{sym}}(s)$ of recommended actions, following the construction in Section~\ref{sec:guidance-partial}. These recommendations are then used alongside the values estimated by the Q-network.
+The online learning approach presented in Section~\ref{sec:learning-online} also incorporates symbolic recommendations into the exploration phase of approximate Q-learning~\cite{veronese2025online}. Since the two approaches share the same mechanism for guiding exploration, we describe it here for both methods. They differ in how the symbolic policy is acquired and maintained: the online approach periodically revises its rules during training, whereas SR-DQN exploits a fixed symbolic policy acquired before training in the target environment.
 
 \paragraph{Symbolically guided exploration.}
 
-DQN commonly employs an $\epsilon$-greedy action-selection strategy. At each time step, the agent selects a random action with probability $\epsilon$ and an action maximising the estimated Q-value with probability $1-\epsilon$. In standard DQN, exploration samples uniformly from the available actions, without exploiting prior information about which decisions may be more promising.
+DQN commonly employs an $\epsilon$-greedy action-selection strategy, sampling a uniformly random action with probability $\epsilon$ and selecting an action maximising the estimated Q-value with probability $1-\epsilon$. Symbolically guided exploration replaces uniform sampling with a probability distribution that favours actions recommended by the symbolic policy.
 
-Symbolically guided exploration replaces uniform sampling with a distribution that favours actions recommended by the logical policy. Given the current state $s$, the agent computes $A_{\mathrm{sym}}(s)$ through ASP reasoning. If this set is nonempty, actions are assigned weights according to
+Given the current state $s$, ASP reasoning produces the set $A_{\mathrm{sym}}(s)$ of recommended actions, as defined in Section~\ref{sec:guidance-partial}. If this set is nonempty, each action is assigned a weight
 \begin{equation}
     w(s,a)=
     \begin{cases}
@@ -110,9 +80,7 @@ Symbolically guided exploration replaces uniform sampling with a distribution th
     \end{cases}
     \label{eq:sr-dqn-weights}
 \end{equation}
-where $\rho\in(0,1)$ represents the confidence assigned to the symbolic recommendations.
-
-These weights define the exploration distribution
+where $\rho\in(0,1)$ represents the confidence assigned to the available symbolic knowledge. The weights are normalised to obtain the exploration distribution
 \begin{equation}
     p_{\mathrm{expl}}(a\mid s)
     =
@@ -121,28 +89,34 @@ These weights define the exploration distribution
     \label{eq:sr-dqn-exploration}
 \end{equation}
 
-For $\rho>0.5$, actions recommended by the symbolic policy receive greater weight than other actions. The agent is therefore more likely to explore decisions supported by the available logical knowledge, while actions outside $A_{\mathrm{sym}}(s)$ retain nonzero probability.
+For $\rho>0.5$, each recommended action is assigned a higher probability than each non-recommended action, while all actions retain a nonzero probability of being selected. Setting $\rho=0.5$ recovers uniform sampling. Note that $\rho$ controls the relative weights of individual actions rather than the total probability assigned to $A_{\mathrm{sym}}(s)$, which also depends on the number of recommended actions.
 
-The parameter $\rho$ controls the relative weight of individual actions, rather than directly specifying the total probability assigned to $A_{\mathrm{sym}}(s)$. The latter also depends on the number of recommended and non-recommended actions.
+\begin{algorithm}[t]
+    \caption{SR-Exploration}
+    \label{alg:sr_exp}
+    \begin{algorithmic}[1]
+        \Require Action space $A$, labelling functions $\ell_{\mathcal{F}}$, $\ell_{\mathcal{A}}$, background knowledge $B$, symbolic policy $\pi_{\mathrm{sym}}$, current state $s$, confidence $\rho$
+        \State $AS\gets$ \textbf{ComputeAnswerSet}$(B\cup\pi_{\mathrm{sym}}\cup\ell_{\mathcal{F}}(s))$
+        \State $A_{\mathrm{sym}}(s)\gets\{a\in A\mid\ell_{\mathcal{A}}(a)\in AS\}$
+        \If{$A_{\mathrm{sym}}(s)\neq\emptyset$}
+            \State Sample $a\sim$ \textbf{WeightProb}$(A,A_{\mathrm{sym}}(s),\rho)$
+        \Else
+            \State Uniformly sample $a\in A$
+        \EndIf
+        \State \Return $a$
+    \end{algorithmic}
+\end{algorithm}
 
-The role of $\rho$ differs slightly between the two approaches considered here. In the online learning method of \cite{veronese2025online}, confidence is estimated during training from the average discounted return of the retained high-performing episodes, normalised with respect to the overall training performance. The confidence assigned to symbolic guidance can therefore change as new experience is collected and the logical hypothesis is updated. In SR-DQN, instead, $\rho$ is a fixed parameter specifying the confidence assigned to the transferred symbolic policy. This reflects the different learning settings: the online method continually revises its symbolic knowledge, while SR-DQN exploits knowledge acquired before training in the target environment.
+Algorithm~\ref{alg:sr_exp}, adapted from~\cite{veronese2026transfer}, summarises the symbolically guided exploration procedure. The function \textbf{WeightProb} constructs the probability distribution defined in Equation~\ref{eq:sr-dqn-exploration}. When the symbolic policy provides no recommendation for the current state, the algorithm falls back to uniform sampling, as in standard DQN.
 
-When $A_{\mathrm{sym}}(s)$ is empty, the agent falls back to uniform random exploration, as in standard DQN. The logical policy is therefore not required to provide recommendations for every state. Moreover, because the exploration distribution assigns positive probability to every action, symbolic guidance does not prevent the agent from exploring alternatives to those suggested by the logical policy.
 
 \paragraph{Symbolically guided exploitation.}
 
-The second mechanism incorporates symbolic recommendations into the exploitation phase. In standard DQN, the agent selects the action with the highest estimated Q-value:
-\[
-    a^*
-    =
-    \arg\max_{a\in A}Q_\theta(s,a).
-\]
+The second integration mechanism incorporates symbolic recommendations into the exploitation phase. In standard DQN, the agent selects an action maximising the estimated Q-value. However, these estimates may be inaccurate, particularly during the early stages of training, when the agent has collected limited experience.
 
-However, early in training, the Q-network may assign inaccurate values to actions that have rarely been executed or whose long-term consequences are difficult to estimate. This is particularly problematic in sparse-reward environments, where informative transitions may be encountered infrequently.
+SR-DQN addresses this limitation by rescaling the estimated Q-values according to the available symbolic recommendations. In the original formulation~\cite{veronese2026transfer}, each Q-value is multiplied by a factor depending on the current exploration rate and the symbolic weight assigned to the corresponding action. However, when Q-values are negative, a larger multiplicative factor decreases their value, potentially penalising rather than favouring recommended actions.
 
-SR-DQN addresses this limitation by adjusting the estimated Q-values according to the available symbolic recommendations. In the original formulation~\cite{veronese2026transfer}, each Q-value is multiplied by a factor depending on the current exploration rate and the symbolic weight assigned to the corresponding action. However, directly multiplying Q-values by factors greater than one can have undesirable effects when the estimates are negative: increasing the factor makes a negative value smaller, potentially penalising rather than favouring a symbolically recommended action.
-
-To avoid this behaviour, we adopt a refined rescaling that first shifts the Q-values by a common state-dependent offset. Specifically, we define
+To avoid this behaviour, we introduce a common state-dependent offset
 \begin{equation}
     c(s)
     =
@@ -153,13 +127,7 @@ To avoid this behaviour, we adopt a refined rescaling that first shifts the Q-va
     +\delta,
     \label{eq:sr-dqn-offset}
 \end{equation}
-where $\delta>0$ is a small positive constant. The offset ensures that all shifted action values are strictly positive:
-\[
-    Q_\theta(s,a)+c(s)>0,
-    \qquad \forall a\in A.
-\]
-
-The symbolically rescaled values are then defined as
+where $\delta>0$ is a small positive constant ensuring that $Q_\theta(s,a)+c(s)>0$ for every $a\in A$. The symbolically rescaled Q-values are then defined as
 \begin{equation}
     Q_\theta^{\mathrm{sym}}(s,a)
     =
@@ -167,9 +135,7 @@ The symbolically rescaled values are then defined as
     \left(Q_\theta(s,a)+c(s)\right),
     \label{eq:sr-dqn-rescaling}
 \end{equation}
-where $w(s,a)$ is the weight defined in Equation~\ref{eq:sr-dqn-weights} and $\epsilon$ is the current exploration parameter.
-
-The action selected during exploitation is
+where $w(s,a)$ is the symbolic weight defined in Equation~\ref{eq:sr-dqn-weights} and $\epsilon$ is the current exploration rate. The action selected during exploitation is
 \begin{equation}
     a^*
     =
@@ -178,81 +144,140 @@ The action selected during exploitation is
     \label{eq:sr-dqn-exploitation}
 \end{equation}
 
-Since the shifted Q-values are positive, assigning a larger symbolic weight to an action increases its rescaled value independently of the sign of the original estimate. For $\rho>0.5$, symbolically recommended actions therefore receive a larger multiplicative factor than other actions.
+Since the shifted Q-values are strictly positive, for $\rho>0.5$ and $\epsilon>0$ the rescaling assigns a larger multiplicative factor to recommended actions, independently of the sign of their original Q-values. Nevertheless, a non-recommended action may still be selected if its estimated Q-value is sufficiently high.
 
-This does not mean that a recommended action is necessarily selected. The decision still depends on the values estimated by the Q-network, and an action with a sufficiently higher estimated return may remain preferable even when it is not supported by the symbolic policy.
+\begin{algorithm}[t]
+    \caption{SR-Exploitation}
+    \label{alg:sr_qvals}
+    \begin{algorithmic}[1]
+        \Require Action space $A$, labelling functions $\ell_{\mathcal{F}}$, $\ell_{\mathcal{A}}$, background knowledge $B$, symbolic policy $\pi_{\mathrm{sym}}$, Q-network $Q_\theta$, current state $s$, exploration rate $\epsilon$, confidence $\rho$, constant $\delta$
+        \State $\mathrm{Qvals}\gets (Q_\theta(s,a))_{a\in A}$
+        \State $AS\gets$ \textbf{ComputeAnswerSet}$(B\cup\pi_{\mathrm{sym}}\cup\ell_{\mathcal{F}}(s))$
+        \State $A_{\mathrm{sym}}(s)\gets\{a\in A\mid\ell_{\mathcal{A}}(a)\in AS\}$
+        \If{$A_{\mathrm{sym}}(s)\neq\emptyset$}
+            \State $\mathrm{Qvals}_{\mathrm{sym}}\gets$ \textbf{RescaleQvals}$(\mathrm{Qvals},A_{\mathrm{sym}}(s),\rho,\epsilon,\delta)$
+            \State $a^*\gets\arg\max_{a\in A}\mathrm{Qvals}_{\mathrm{sym}}[a]$
+        \Else
+            \State $a^*\gets\arg\max_{a\in A}\mathrm{Qvals}[a]$
+        \EndIf
+        \State \Return $a^*$
+    \end{algorithmic}
+\end{algorithm}
 
-The offset also preserves the original ordering of the Q-values before symbolic rescaling, since the same quantity is added to every action value. Consequently, when $\epsilon=0$, the exploitation rule is equivalent to standard DQN:
+Algorithm~\ref{alg:sr_qvals}, adapted from~\cite{veronese2026transfer}, summarises the symbolically guided exploitation procedure. The function \textbf{RescaleQvals} computes the offset and rescales the Q-values according to Equations~\ref{eq:sr-dqn-offset} and~\ref{eq:sr-dqn-rescaling}. When $A_{\mathrm{sym}}(s)$ is empty, the algorithm falls back to standard greedy action selection. Similarly, when $\epsilon=0$, the exploitation rule is equivalent to that of standard DQN, since adding a common offset preserves the ordering of the original Q-values:
 \[
-    \arg\max_{a\in A}
-    Q_\theta^{\mathrm{sym}}(s,a)
+    \arg\max_{a\in A}Q_\theta^{\mathrm{sym}}(s,a)
     =
-    \arg\max_{a\in A}
-    Q_\theta(s,a).
+    \arg\max_{a\in A}Q_\theta(s,a).
 \]
 
-The offset is computed independently at each state, and the rescaling is applied only during action selection. The original Q-values are retained for temporal-difference learning, so the Q-network updates and the Bellman targets remain unchanged.
+The rescaling is applied exclusively during action selection. The original Q-values are retained for temporal-difference learning, leaving the Bellman targets and the Q-network update procedure unchanged.
 
-When $A_{\mathrm{sym}}(s)$ is empty, exploitation also follows the original DQN decision rule, without applying symbolic rescaling.
-
-The two guidance mechanisms serve complementary purposes. Symbolically guided exploration increases the probability of collecting experience associated with recommended actions, while guided exploitation influences decisions based on the current value estimates. The latter allows symbolic knowledge to affect action selection even when the agent is not performing random exploration.
+The two integration mechanisms are complementary: symbolically guided exploration biases the sampling of exploratory actions, while symbolically guided exploitation allows the available knowledge to influence decisions based on the current value estimates.
 
 \paragraph{Balancing symbolic guidance and neural learning.}
 
-The relative influence of symbolic knowledge is controlled through the exploration parameter $\epsilon$ and the confidence parameter $\rho$. In standard DQN, $\epsilon$ determines how frequently the agent explores rather than selecting the action with the highest estimated value. SR-DQN additionally uses the same parameter to control the magnitude of the Q-value rescaling during exploitation.
+The influence of symbolic knowledge in SR-DQN is controlled by two parameters: the exploration rate $\epsilon$ and the confidence parameter $\rho$. While $\rho$ determines the relative weights assigned to recommended and non-recommended actions, $\epsilon$ controls both the frequency of symbolically guided exploration and the magnitude of Q-value rescaling during exploitation.
 
-The exploration rate follows a decreasing schedule, starting from an initial value $\epsilon_i$ and approaching a lower bound $\epsilon_f$. The parameter $\epsilon_r$ specifies the fraction of training over which this decrease takes place. Consequently, symbolic knowledge has a stronger influence during the early stages of training, when the agent has limited experience, and a weaker influence as learning progresses.
+Following~\cite{veronese2026transfer}, the exploration rate decreases linearly from an initial value $\epsilon_i$ to a lower bound $\epsilon_f$. Given a training budget of $E$ episodes, the exploration rate after completing $e$ episodes is defined as
+\begin{equation}
+    \epsilon(e)
+    =
+    \max\left\{
+        \epsilon_f,
+        \epsilon_i -
+        \frac{e}{\epsilon_r E}
+        (\epsilon_i-\epsilon_f)
+    \right\},
+    \label{eq:sr-dqn-decay}
+\end{equation}
+where $\epsilon_r\in(0,1]$ specifies the fraction of training over which the decrease takes place. This schedule gives greater influence to symbolic knowledge during the early stages of training, when the Q-network has acquired limited experience, and progressively reduces its contribution as learning proceeds.
 
-This reduction affects the two integration mechanisms differently. During exploration, the confidence parameter $\rho$ determines the distribution over actions, while the decreasing exploration rate reduces how frequently this distribution is used. During exploitation, the term $\epsilon\,w(s,a)$ directly controls the magnitude of the adjustment to the estimated Q-values.
+During exploration, decreasing $\epsilon$ reduces the frequency with which the symbolically guided distribution is used, without modifying the distribution itself. During exploitation, it directly reduces the magnitude of the Q-value rescaling. If $\epsilon_f=0$, action selection eventually relies exclusively on the values estimated by the Q-network. Otherwise, a degree of symbolic guidance is retained throughout training.
 
-As $\epsilon$ decreases, the rescaled values approach the shifted Q-values:
-\[
-    Q_\theta^{\mathrm{sym}}(s,a)
-    \longrightarrow
-    Q_\theta(s,a)+c(s)
-    \qquad\text{as }\epsilon\longrightarrow 0.
-\]
+The confidence parameter $\rho$ determines the strength of the symbolic preferences independently of the exploration schedule. Values of $\rho$ close to one assign greater importance to symbolic recommendations, whereas values approaching $0.5$ reduce the distinction between recommended and non-recommended actions. The choice of $\rho$ is particularly relevant when the symbolic policy is incomplete or has been learned in a different task configuration.
 
-Since the offset is shared by all actions, this limiting case produces the same action selection as standard DQN. If the exploration schedule retains a positive lower bound $\epsilon_f$, the symbolic contribution does not disappear entirely, but its magnitude is reduced relative to the beginning of training.
+\begin{algorithm}[t]
+    \caption{SR-DQN training loop}
+    \label{alg:sr_dqn}
+    \begin{algorithmic}[1]
+        \Require Environment, labelling functions $\ell_{\mathcal{F}}$, $\ell_{\mathcal{A}}$, background knowledge $B$, symbolic policy $\pi_{\mathrm{sym}}$
+        \Require Maximum episodes $E$, maximum steps per episode $T$, exploration parameters $\epsilon_i$, $\epsilon_f$, $\epsilon_r$, confidence $\rho$, constant $\delta$
+        \State Initialise replay buffer $M$ and Q-network $Q_\theta$
+        \State $\epsilon\gets\epsilon_i$
+        \For{episode $e=1,\ldots,E$}
+            \State Observe initial state $s$
+            \For{step $t=1,\ldots,T$}
+                \State Uniformly sample $x\sim\mathcal{U}(0,1)$
+                \If{$x<\epsilon$}
+                    \State $a\gets$ \textbf{SR-Exploration}$(s,\rho)$
+                \Else
+                    \State $a\gets$ \textbf{SR-Exploitation}$(s,Q_\theta,\epsilon,\rho,\delta)$
+                \EndIf
+                \State Execute $a$ and observe reward $r$ and next state $s'$
+                \State Store transition $(s,a,r,s')$ in $M$
+                \State $\theta\gets$ \textbf{DQNUpdate}$(\theta,M)$
+                \State $s\gets s'$
+                \If{$s$ is terminal}
+                    \State \textbf{break}
+                \EndIf
+            \EndFor
+            \State Update $\epsilon$ according to Equation~\ref{eq:sr-dqn-decay}
+        \EndFor
+    \end{algorithmic}
+\end{algorithm}
 
-The confidence parameter $\rho$ provides a separate means of controlling the balance between symbolic recommendations and learned action values. A relatively high value favours actions supported by the logical policy, while values closer to $0.5$ reduce the distinction between recommended and non-recommended actions. This is relevant when the symbolic knowledge has been learned from limited experience or transferred between environments whose optimal policies may differ.
+Algorithm~\ref{alg:sr_dqn}, adapted from~\cite{veronese2026transfer}, shows how SR-Exploration (Algorithm~\ref{alg:sr_exp}) and SR-Exploitation (Algorithm~\ref{alg:sr_qvals}) are incorporated into the DQN training loop. Both procedures use the same symbolic policy, background knowledge and labelling functions, which remain fixed throughout training.
 
-The use of a common positive offset makes the direction of the symbolic preference independent of the sign of the estimated Q-values. However, the magnitude of the effect still depends on their relative values and on the chosen offset. In particular, changing the scale of the shifted values can affect the balance between the neural estimates and symbolic recommendations.
-
-These mechanisms are intended to exploit the symbolic policy when its recommendations are most useful, without imposing permanent restrictions on the actions available to the learner. Nevertheless, soft guidance does not by itself establish convergence guarantees for DQN with neural function approximation. The method retains the original value-learning updates, but changes the distribution of experience collected during training.
+The proposed integrations modify the behaviour policy used to collect experience without altering the reward function or the value-learning updates of DQN. Although symbolic guidance does not exclude alternative actions, retaining the original learning updates does not in itself establish convergence guarantees for DQN with neural function approximation.
 
 \paragraph{Computational considerations.}
 
-The integration of symbolic reasoning requires evaluating $\pi_{\mathrm{sym}}$ at each decision step to obtain $A_{\mathrm{sym}}(s)$. The computational cost therefore depends on the complexity of the logical rules and their grounding with respect to the current symbolic context.
+At each decision step, SR-DQN evaluates the symbolic policy $\pi_{\mathrm{sym}}$ to obtain the set of recommended actions $A_{\mathrm{sym}}(s)$. Unlike the online learning approach presented in Section~\ref{sec:learning-online}, SR-DQN employs a fixed symbolic policy and therefore does not require repeated calls to an ILP system during training.
 
-In SR-DQN, the symbolic policy is fixed during training and consists of a relatively small set of normal ASP rules. Unlike the online learning method presented in Section~\ref{sec:learning-online}, SR-DQN does not repeatedly invoke an ILP system to update its symbolic knowledge. Its additional computational cost arises primarily from grounding the current environmental features and reasoning over the available rules.
+Following the complexity analysis presented in~\cite{veronese2026transfer}, we consider the cost of grounding and evaluating the rules in $\pi_{\mathrm{sym}}$. Grounding is often the most computationally expensive phase of ASP reasoning~\cite{gebser2019multishot}. Let $r\in\pi_{\mathrm{sym}}$ be a normal ASP rule containing $v_r$ variables ranging over a finite domain of $N$ constants, and let $g(r,\ell_{\mathcal{F}}(s))$ denote the set of its ground instances in the current symbolic context. The number of possible ground instances is bounded by $\mathcal{O}(N^{v_r})$.
 
-The action-selection modifications themselves are inexpensive. Guided exploration requires assigning and normalising action weights, while guided exploitation requires computing the state-dependent offset and rescaling the Q-values produced by the network. These operations are linear in the number of available actions and do not modify the original DQN training procedure, including experience replay and value-function updates.
+For action-selection rules whose bodies can be evaluated directly against the symbolic context, verifying whether a ground rule applies requires checking the truth of each literal in its body. The computational cost of evaluating all ground rule instances can therefore be expressed as
+\begin{equation}
+    T_{\mathrm{ASP}}(\ell_{\mathcal{F}}(s),\pi_{\mathrm{sym}})
+    =
+    \mathcal{O}\left(
+        \sum_{r\in\pi_{\mathrm{sym}}}
+        |g(r,\ell_{\mathcal{F}}(s))|
+        \cdot |\mathcal{B}_r|
+    \right),
+    \label{eq:sr-dqn-asp-complexity}
+\end{equation}
+where $|\mathcal{B}_r|$ denotes the number of literals in the body of rule $r$.
 
-The resulting framework provides a direct way to reuse partial logical policies in value-based deep reinforcement learning. The symbolic knowledge does not need to specify a complete solution to the target task, and its recommendations can be exploited in both exploration and exploitation. Section~\ref{sec:guidance-evaluation} evaluates the effectiveness of these mechanisms when transferring knowledge from simpler environments to more challenging configurations, including their relative contributions to learning performance and their sensitivity to the confidence and exploration parameters.
+In the considered domains, each rule refers to a small subset of environmental features, such as objects within the agent's field of view, limiting the number of relevant ground instances. Furthermore, since $\pi_{\mathrm{sym}}$ remains fixed throughout training, its grounding can be computed before training when the domain of constants is known in advance. This avoids repeated grounding at each decision step, although the initial grounding cost and the size of the resulting program remain dependent on the number of possible variable instantiations.
 
+Once the recommended actions have been identified, both the construction of the exploration distribution and the rescaling of Q-values require $\mathcal{O}(|A|)$ operations. Under the above assumptions, the additional computational cost per decision step is therefore
+\[
+    \mathcal{O}\left(
+        \sum_{r\in\pi_{\mathrm{sym}}}
+        |g(r,\ell_{\mathcal{F}}(s))|
+        \cdot |\mathcal{B}_r|
+        + |A|
+    \right),
+\]
+excluding the cost of constructing the symbolic context through $\ell_{\mathcal{F}}$. Neither integration mechanism introduces additional operations into the value-learning procedure. The computational overhead of symbolic guidance is evaluated empirically in Section~\ref{sec:guidance-evaluation}.
 
 
 \section{Symbolic Guidance in Policy-Based Reinforcement Learning}
 \label{sec:guidance-policy}
 
-The integration mechanisms presented in the previous section exploit the separation between exploration and exploitation in value-based reinforcement learning. However, this distinction does not directly apply to policy-based algorithms, which learn a probability distribution over actions rather than selecting decisions from estimated action values. Incorporating symbolic recommendations into these methods therefore requires a different approach.
+Unlike DQN, policy-based reinforcement learning algorithms such as Proximal Policy Optimization (PPO)~\cite{schulman2017ppo} select actions by sampling from a parameterised policy $\pi_\theta(a\mid s)$. Exploration is therefore inherent in the stochastic policy rather than implemented through a separate action-selection mechanism. The symbolic guidance strategies introduced for DQN cannot be directly applied to PPO, but the available action recommendations can be exploited during either action sampling or policy optimisation.
 
-Proximal Policy Optimization (PPO)~\cite{schulman2017ppo} is a policy-gradient algorithm that optimises a parameterised stochastic policy $\pi_\theta(a\mid s)$. The policy determines the probability of selecting each action, and its parameters are updated using trajectories collected during training. PPO employs a clipped surrogate objective to limit the magnitude of policy updates, improving training stability. Nevertheless, acquiring informative trajectories remains challenging in environments with sparse rewards and long sequences of subgoals, where the agent may rarely encounter successful behaviour through its initial policy.
+The approach proposed in~\cite{murari2026ppo} investigates two integrations of symbolic knowledge into PPO. The first, H-PPO-Product, biases the action probability distribution towards actions recommended by the symbolic policy. The second, H-PPO-SymLoss, introduces an auxiliary term into the PPO objective based on a symbolic reference policy.
 
-Partial symbolic policies offer a source of action preferences that can be exploited without modifying the reward function. The challenge is to incorporate these preferences into a stochastic policy while preserving the agent's ability to learn from experience. Unlike DQN, PPO does not provide a separate random exploration phase in which symbolic recommendations can simply replace uniform action sampling.
+H-PPO-SymLoss is related to approaches that incorporate symbolic knowledge into neural optimisation objectives. In particular, Xu et al.~\cite{xu2018semantic} introduce semantic loss to encourage neural predictions to satisfy logical constraints. Rather than measuring the probability of satisfying a logical formula, H-PPO-SymLoss incorporates symbolic action preferences into an advantage-weighted surrogate objective.
 
-The approach proposed in \cite{murari2026ppo} extends action-level symbolic guidance to PPO through two complementary methods. H-PPO-Product modifies the probability distribution used to select actions during training, whereas H-PPO-SymLoss incorporates symbolic knowledge into the policy optimisation objective. Both methods exploit the same partial symbolic policy but differ in how that knowledge influences learning.
-
-These integrations build on the principle of incorporating logical action preferences directly into reinforcement learning, as investigated for POMDP planning in \cite{meli2024guidance} and for value-based methods in \cite{veronese2026transfer}. The second method is also related to approaches that incorporate symbolic knowledge into neural optimisation objectives. In particular, Xu et al.~\cite{xu2018semantic} introduce semantic loss as a differentiable means of encouraging neural predictions to satisfy logical constraints. H-PPO-SymLoss follows the broader idea of influencing neural learning through a symbolic objective, but uses an advantage-weighted PPO surrogate rather than a semantic loss measuring the probability of satisfying a logical formula.
-
-As in Section~\ref{sec:guidance-value}, we assume that a partial symbolic policy $\pi_{\mathrm{sym}}$ is available before training begins. Given a state $s$, ASP reasoning produces the set $A_{\mathrm{sym}}(s)$ of recommended actions according to the formulation in Section~\ref{sec:guidance-partial}. The symbolic policy remains fixed during training, while the neural policy is updated from experience collected in the target environment.
+As in Section~\ref{sec:guidance-value}, we assume that a partial symbolic policy $\pi_{\mathrm{sym}}$ is available before training begins and remains fixed throughout training. Given the current state $s$, both methods exploit the set $A_{\mathrm{sym}}(s)$ of recommended actions obtained through ASP reasoning, as defined in Section~\ref{sec:guidance-partial}.
 
 \paragraph{Guidance through action sampling.}
 
-The first integration, H-PPO-Product, modifies the distribution from which actions are sampled during training. Rather than replacing the neural policy with symbolic recommendations, the method combines the probabilities produced by the policy network with weights derived from the symbolic policy.
-
-Given the current state $s$ and the set of recommended actions $A_{\mathrm{sym}}(s)$, we define the multiplicative weight
+The first integration, H-PPO-Product, incorporates symbolic guidance into action sampling by reweighting the probabilities produced by the neural policy. Given the current state $s$ and the set of recommended actions $A_{\mathrm{sym}}(s)$, we define the multiplicative weight
 \begin{equation}
     m_t(s,a)
     =
@@ -264,9 +289,7 @@ Given the current state $s$ and the set of recommended actions $A_{\mathrm{sym}}
     \end{cases}
     \label{eq:hppo-product-weights}
 \end{equation}
-where $\lambda\in(0,1]$ controls the strength of symbolic guidance and $\beta_t$ is a coefficient that decreases during training.
-
-The weights are combined with the neural policy to obtain a new action distribution:
+where $\lambda\in(0,1]$ represents the confidence assigned to the symbolic knowledge and $\beta_t$ controls its influence at training step $t$. The guided policy is obtained by multiplying the probabilities produced by the neural policy by their corresponding weights and normalising the resulting distribution:
 \begin{equation}
     \widetilde{\pi}_{\theta,t}(a\mid s)
     =
@@ -279,9 +302,7 @@ The weights are combined with the neural policy to obtain a new action distribut
     \label{eq:hppo-product-policy}
 \end{equation}
 
-The resulting distribution assigns greater relative probability to actions recommended by the symbolic policy. Importantly, this adjustment depends on the probabilities originally assigned by the neural network. Symbolic recommendations therefore modify the preferences of the current policy rather than defining an independent distribution over actions.
-
-For any recommended action $a$ and non-recommended action $a'$, assuming both have nonzero probability under the neural policy, their relative probabilities satisfy
+For any recommended action $a$ and non-recommended action $a'$ with nonzero probability under the neural policy, we have
 \[
     \frac{
         \widetilde{\pi}_{\theta,t}(a\mid s)
@@ -296,17 +317,9 @@ For any recommended action $a$ and non-recommended action $a'$, assuming both ha
         \pi_\theta(a'\mid s)
     }.
 \]
-The symbolic component thus increases the relative preference for recommended actions without assigning them a fixed probability or necessarily making them the most likely decisions.
+For $\beta_t>0$, the reweighting increases the relative preference for recommended actions without necessarily making them the most probable ones. Moreover, all actions with positive probability under the neural policy retain positive probability under the guided policy. When $A_{\mathrm{sym}}(s)=\emptyset$ or $A_{\mathrm{sym}}(s)=A$, all actions receive the same weight and the resulting distribution coincides with the original neural policy.
 
-The agent samples its next action from the modified distribution:
-\[
-    a_t\sim
-    \widetilde{\pi}_{\theta,t}(\cdot\mid s_t).
-\]
-
-During trajectory collection, the method records the log-probability of the selected action under the guided distribution, together with the corresponding entropy and value estimate. These quantities are then used by PPO during policy optimisation. In particular, the probability associated with a sampled action must correspond to the distribution from which it was collected.
-
-The strength of symbolic guidance decreases during training. Following the linear schedule employed in \cite{murari2026ppo}, we write
+As in SR-DQN, the influence of symbolic knowledge is progressively reduced during training. Following~\cite{murari2026ppo}, the guidance coefficient decreases according to a linear schedule
 \begin{equation}
     \beta_t
     =
@@ -316,27 +329,47 @@ The strength of symbolic guidance decreases during training. Following the linea
     \right\},
     \label{eq:hppo-product-decay}
 \end{equation}
-where $\beta_i$ is the initial guidance coefficient, $\beta_f$ its lower bound, and $\kappa_\beta$ determines the decay rate.
-
-When $\beta_t$ approaches zero, the multiplicative weights approach one and the guided distribution approaches the original neural policy:
+where $\beta_i$ is the initial guidance coefficient, $\beta_f$ its lower bound, and $\kappa_\beta$ the decay rate. As $\beta_t$ approaches zero, the multiplicative weights approach one and the guided policy recovers the original neural policy:
 \[
     \lim_{\beta_t\to 0}
     \widetilde{\pi}_{\theta,t}(a\mid s)
     =
     \pi_\theta(a\mid s).
 \]
+The decay schedule allows the agent to exploit symbolic recommendations during the early stages of training while progressively relying more on the policy learned through interaction with the environment.
 
-This allows symbolic knowledge to have a stronger influence during the early stages of training, when the neural policy has limited information about the environment, while progressively reducing its contribution as learning proceeds.
+\begin{algorithm}[t]
+    \caption{H-PPO-Product: Guided action sampling}
+    \label{alg:hppo-product}
+    \begin{algorithmic}[1]
+        \Require Current state $s_t$, policy network $\pi_\theta$, value network $V_\phi$, training step $t$
+        \Require Action space $A$, recommended actions $A_{\mathrm{sym}}(s_t)$, confidence $\lambda$
+        \Require Guidance parameters $\beta_i$, $\kappa_\beta$, $\beta_f$
+        \State $\pi_\theta(\cdot\mid s_t)\gets$ \textbf{PolicyNetwork}$(s_t;\theta)$
+        \State $\beta_t\gets\max\{\beta_i-\kappa_\beta t,\beta_f\}$
+        \For{$a\in A$}
+            \State $m_t(s_t,a)\gets 1$
+            \If{$a\in A_{\mathrm{sym}}(s_t)$}
+                \State $m_t(s_t,a)\gets 1+\lambda\beta_t$
+            \EndIf
+        \EndFor
+        \State $\widetilde{\pi}_{\theta,t}(\cdot\mid s_t)\gets$ \textbf{Normalise}$(\pi_\theta(\cdot\mid s_t)m_t(s_t,\cdot))$
+        \State Sample $a_t\sim\widetilde{\pi}_{\theta,t}(\cdot\mid s_t)$
+        \State $l_t\gets\log\widetilde{\pi}_{\theta,t}(a_t\mid s_t)$
+        \State $H_t\gets$ \textbf{Entropy}$(\widetilde{\pi}_{\theta,t}(\cdot\mid s_t))$
+        \State $V_t\gets V_\phi(s_t)$
+        \State \Return $a_t,l_t,H_t,V_t$
+    \end{algorithmic}
+\end{algorithm}
 
-The method also accommodates incomplete symbolic policies. When $A_{\mathrm{sym}}(s)=\emptyset$, every action receives weight one, so Equation~\ref{eq:hppo-product-policy} reduces to the original neural policy. Similarly, when the symbolic policy recommends every available action, the reweighting does not change their relative probabilities.
+Algorithm~\ref{alg:hppo-product}, adapted from~\cite{murari2026ppo}, summarises the guided action sampling procedure. The action is sampled from the reweighted distribution, which is also used to compute the corresponding log-probability and entropy. The value estimate is obtained from the original value network without symbolic modification.
 
-Unlike methods that restrict action selection to those satisfying a symbolic specification, H-PPO-Product does not exclude non-recommended actions. Provided that the original policy assigns them positive probability, they retain positive probability under the modified distribution. This is important when transferring imperfect symbolic knowledge, since the agent can still discover actions that were not recommended by the rules learned in the source environment.
+H-PPO-Product thus exploits symbolic knowledge to bias the collection of experience during training, without introducing an additional term into the PPO objective. By increasing the relative probability of recommended actions, the method facilitates the exploration of trajectories consistent with the available symbolic knowledge, while preserving the possibility of discovering alternative behaviours.
 
-The main effect of H-PPO-Product is therefore on the experience collected during training. By increasing the probability of recommended actions, the method encourages the agent to explore trajectories that are consistent with the available symbolic knowledge. PPO then updates the neural policy using the returns and advantages estimated from these trajectories.
 
 \paragraph{Guidance through policy optimisation.}
 
-The second integration, H-PPO-SymLoss, introduces symbolic guidance directly into the policy optimisation objective. Instead of modifying the action sampling distribution, the method constructs a reference policy from the logical recommendations and uses it to define an auxiliary term in the PPO loss.
+The second integration, H-PPO-SymLoss, incorporates symbolic knowledge into the policy optimisation objective rather than modifying the distribution used to sample actions. The method constructs a reference policy from the symbolic recommendations and uses it to define an auxiliary term in the PPO loss.
 
 Given a nonempty set $A_{\mathrm{sym}}(s)$, each action is assigned a symbolic weight
 \begin{equation}
@@ -350,26 +383,21 @@ Given a nonempty set $A_{\mathrm{sym}}(s)$, each action is assigned a symbolic w
     \end{cases}
     \label{eq:hppo-symbolic-weights}
 \end{equation}
-where $\eta\in(0,1)$ controls the preference expressed by the symbolic policy. In particular, choosing $\eta>0.5$ assigns greater weight to recommended actions.
-
-Normalising these weights produces the symbolic reference policy
+where $\eta\in(0,1)$ represents the confidence assigned to the symbolic knowledge. Normalising these weights yields the symbolic reference policy
 \begin{equation}
     \pi_{\mathrm{ref}}(a\mid s)
     =
     \frac{
         w_{\mathrm{sym}}(s,a)
     }{
-        \displaystyle\sum_{a'\in A}
-        w_{\mathrm{sym}}(s,a')
+        \displaystyle\sum_{a'\in A}w_{\mathrm{sym}}(s,a')
     }.
     \label{eq:hppo-reference-policy}
 \end{equation}
 
-Unlike the distribution used by H-PPO-Product, $\pi_{\mathrm{ref}}$ does not depend on the probabilities produced by the neural policy. It represents a preference distribution constructed directly from the logical recommendations, assigning the same probability to actions belonging to the same group.
+For $\eta>0.5$, the reference policy assigns higher probabilities to recommended actions while retaining nonzero probability for all actions. Unlike the guided distribution constructed by H-PPO-Product, $\pi_{\mathrm{ref}}$ is defined independently of the neural policy.
 
-Because $\eta\in(0,1)$, all actions have nonzero probability under the reference distribution. The symbolic policy therefore provides a preference rather than a strict constraint on the actions that may be selected.
-
-To incorporate this information into policy optimisation, H-PPO-SymLoss introduces a probability ratio between the current neural policy and the symbolic reference policy:
+H-PPO-SymLoss exploits the reference policy by introducing the probability ratio
 \begin{equation}
     r_t^{\mathrm{sym}}(\theta)
     =
@@ -380,118 +408,141 @@ To incorporate this information into policy optimisation, H-PPO-SymLoss introduc
     }.
     \label{eq:hppo-symbolic-ratio}
 \end{equation}
+While the probability ratio in standard PPO compares the current policy with the policy used to collect experience, Equation~\ref{eq:hppo-symbolic-ratio} compares the current policy with the symbolic reference policy.
 
-This ratio differs from the importance ratio used by standard PPO, whose denominator is the policy that generated the training trajectories. Here, the reference distribution is derived from symbolic knowledge and provides an additional point of comparison during optimisation.
-
-The symbolic auxiliary objective follows the clipped structure of the PPO surrogate. For each training sample, we define
+Following the clipped structure of the PPO surrogate objective, we define the contribution of each training sample to the symbolic objective as
 \begin{equation}
-L_{\mathrm{sym},t}(\theta)
-=
-\begin{cases}
-\displaystyle
-\min\left(
-    r_t^{\mathrm{sym}}(\theta)\hat{A}_t,\,
-    \operatorname{clip}\left(
-        r_t^{\mathrm{sym}}(\theta),
-        1-\epsilon_{\mathrm{clip}},
-        1+\epsilon_{\mathrm{clip}}
-    \right)\hat{A}_t
-\right),
-& \text{if } A_{\mathrm{sym}}(s_t)\neq\emptyset,\\[8pt]
-0,
-& \text{otherwise},
-\end{cases}
-\label{eq:hppo-symbolic-sample-loss}
+    L_{\mathrm{sym},t}(\theta)
+    =
+    \begin{cases}
+        \min\left(
+            r_t^{\mathrm{sym}}(\theta)\hat{A}_t,\,
+            \operatorname{clip}\left(
+                r_t^{\mathrm{sym}}(\theta),
+                1-\epsilon_{\mathrm{clip}},
+                1+\epsilon_{\mathrm{clip}}
+            \right)\hat{A}_t
+        \right),
+        & \text{if } A_{\mathrm{sym}}(s_t)\neq\emptyset,\\[8pt]
+        0,
+        & \text{otherwise},
+    \end{cases}
+    \label{eq:hppo-symbolic-sample-loss}
 \end{equation}
-where $\hat{A}_t$ is the estimated advantage and $\epsilon_{\mathrm{clip}}$ is the PPO clipping coefficient.
-
-The complete symbolic objective is then
+where $\hat{A}_t$ is the advantage estimate and $\epsilon_{\mathrm{clip}}$ is the PPO clipping coefficient. The symbolic auxiliary objective is then obtained as
 \begin{equation}
     L_{\mathrm{sym}}(\theta)
     =
-    \mathbb{E}_t
-    \left[L_{\mathrm{sym},t}(\theta)\right].
+    \mathbb{E}_t\left[L_{\mathrm{sym},t}(\theta)\right].
     \label{eq:hppo-symbolic-objective}
 \end{equation}
 
-The auxiliary objective uses the same advantage estimates as standard PPO, but evaluates the current policy relative to the symbolic reference distribution. Consequently, its effect depends on both the logical action preferences and the estimated advantage of the sampled actions.
+The symbolic objective uses the same advantage estimates as standard PPO. Its contribution to policy optimisation therefore depends on both the symbolic action preferences and the estimated advantages of the sampled actions. Rather than directly minimising a distance between $\pi_\theta$ and $\pi_{\mathrm{ref}}$, the objective incorporates symbolic preferences into an advantage-weighted policy update. When no symbolic recommendation is available, the corresponding sample contributes only to the original PPO loss.
 
-In particular, this objective should not be interpreted as simply minimising a distance between $\pi_\theta$ and $\pi_{\mathrm{ref}}$. Unlike a conventional distribution-matching loss, its contribution depends on the sign and magnitude of $\hat{A}_t$, and the clipping operation limits the effect of large probability ratios. Symbolic knowledge therefore influences the policy update through the advantage-weighted optimisation objective rather than imposing direct agreement with the reference distribution.
-
-The symbolic objective is evaluated only for states in which the logical policy provides at least one recommendation. When $A_{\mathrm{sym}}(s_t)=\emptyset$, the corresponding sample contributes nothing to the auxiliary loss, and its contribution to policy optimisation is determined solely by the standard PPO objective.
-
-The complete training loss combines the original PPO loss with the symbolic auxiliary term:
+The complete loss to be minimised is defined as
 \begin{equation}
     L(\theta)
     =
     L_{\mathrm{PPO}}(\theta)
     -
-    \Theta_t L_{\mathrm{sym}}(\theta),
+    \Theta_k L_{\mathrm{sym}}(\theta),
     \label{eq:hppo-combined-loss}
 \end{equation}
-where $\Theta_t\geq 0$ controls the contribution of symbolic guidance.
+where $L_{\mathrm{PPO}}$ includes the clipped policy objective, the value-function loss and the entropy bonus, and $\Theta_k\geq 0$ controls the contribution of the symbolic objective at training step $k$.
 
-Recall that $L_{\mathrm{PPO}}$ includes the clipped policy objective, the value-function loss, and the entropy bonus, as introduced in Section~\ref{sec:background-rl}. The additional term modifies policy optimisation without replacing the original PPO objective.
-
-The coefficient $\Theta_t$ may remain fixed or decrease during training. The latter approach is particularly relevant when transferring symbolic policies that may be inaccurate in the target environment. In the experiments of \cite{murari2026ppo}, a linear decay is considered:
-\[
-    \Theta_t
+The coefficient $\Theta_k$ can be kept constant or progressively decreased during training. Following~\cite{murari2026ppo}, we consider a linear decay schedule
+\begin{equation}
+    \Theta_k
     =
     \max\left\{
-        \Theta_i-\kappa_\Theta t,
+        \Theta_i-\kappa_\Theta k,
         \Theta_f
     \right\},
-\]
-where $\Theta_i$ and $\Theta_f$ denote the initial and final coefficients, respectively.
+    \label{eq:hppo-symloss-decay}
+\end{equation}
+where $\Theta_i$ is the initial coefficient, $\Theta_f$ its lower bound, and $\kappa_\Theta$ the decay rate. As $\Theta_k$ decreases, the contribution of the symbolic objective is reduced. For $\Theta_k=0$, Equation~\ref{eq:hppo-combined-loss} recovers the original PPO loss.
 
-As $\Theta_t$ decreases, the symbolic contribution to the optimisation objective becomes weaker. When $\Theta_t=0$, the combined loss reduces to standard PPO, allowing the learned policy to be optimised without further influence from the symbolic reference distribution.
+\begin{algorithm}[t]
+    \caption{H-PPO-SymLoss: Policy optimisation}
+    \label{alg:hppo-symloss}
+    \begin{algorithmic}[1]
+        \Require Batch of transitions $\mathcal{D}$, current policy $\pi_\theta$, old policy $\pi_{\theta_{\mathrm{old}}}$, value network $V_\phi$
+        \Require Recommended actions $A_{\mathrm{sym}}(s_t)$ for each sampled state, confidence $\eta$, clipping coefficient $\epsilon_{\mathrm{clip}}$
+        \Require Training step $k$, symbolic coefficient $\Theta$ or decay parameters $\Theta_i$, $\kappa_\Theta$, $\Theta_f$, learning rate $\alpha$
+        \State $\{\hat{A}_t\}_t\gets$ \textbf{ComputeGAE}$(\mathcal{D},V_\phi)$
+        \State $\Theta_k\gets\max\{\Theta_i-\kappa_\Theta k,\Theta_f\}$ or $\Theta$
+        \For{each sample $(s_t,a_t,r_t,s_{t+1})\in\mathcal{D}$}
+            \State $r_t(\theta)\gets\frac{\pi_\theta(a_t\mid s_t)}{\pi_{\theta_{\mathrm{old}}}(a_t\mid s_t)}$
+            \State $L_{\mathrm{clip},t}(\theta)\gets\min(r_t(\theta)\hat{A}_t,\operatorname{clip}(r_t(\theta),1-\epsilon_{\mathrm{clip}},1+\epsilon_{\mathrm{clip}})\hat{A}_t)$
+            \If{$A_{\mathrm{sym}}(s_t)\neq\emptyset$}
+                \State $w_{\mathrm{sym}}(s_t,\cdot)\gets$ \textbf{SymbolicWeights}$(A,A_{\mathrm{sym}}(s_t),\eta)$
+                \State $\pi_{\mathrm{ref}}(\cdot\mid s_t)\gets$ \textbf{Normalise}$(w_{\mathrm{sym}}(s_t,\cdot))$
+                \State $r_t^{\mathrm{sym}}(\theta)\gets\frac{\pi_\theta(a_t\mid s_t)}{\pi_{\mathrm{ref}}(a_t\mid s_t)}$
+                \State $L_{\mathrm{sym},t}(\theta)\gets\min(r_t^{\mathrm{sym}}(\theta)\hat{A}_t,\operatorname{clip}(r_t^{\mathrm{sym}}(\theta),1-\epsilon_{\mathrm{clip}},1+\epsilon_{\mathrm{clip}})\hat{A}_t)$
+            \Else
+                \State $L_{\mathrm{sym},t}(\theta)\gets 0$
+            \EndIf
+        \EndFor
+        \State $L^{\mathrm{CLIP}}(\theta)\gets\mathbb{E}_t[L_{\mathrm{clip},t}(\theta)]$
+        \State $L_{\mathrm{sym}}(\theta)\gets\mathbb{E}_t[L_{\mathrm{sym},t}(\theta)]$
+        \State $L(\theta)\gets L_{\mathrm{PPO}}(\theta)-\Theta_k L_{\mathrm{sym}}(\theta)$
+        \State $\theta\gets\theta-\alpha\nabla_\theta L(\theta)$
+    \end{algorithmic}
+\end{algorithm}
 
-Unlike H-PPO-Product, H-PPO-SymLoss does not modify the distribution used to sample actions during rollout collection. Its effect is introduced when updating the neural policy, after the experience has been collected. The symbolic component therefore provides an additional training signal rather than directly increasing the probability of sampling recommended actions at the current decision step.
+Algorithm~\ref{alg:hppo-symloss}, adapted from~\cite{murari2026ppo}, summarises the policy optimisation procedure. The function \textbf{SymbolicWeights} assigns action weights according to Equation~\ref{eq:hppo-symbolic-weights}. The standard PPO objective and the symbolic auxiliary objective are computed using the same batch of experience and advantage estimates.
+
+Unlike H-PPO-Product, H-PPO-SymLoss collects experience by sampling directly from $\pi_\theta$. Symbolic knowledge influences the subsequent policy updates through the auxiliary objective, without directly modifying action selection during trajectory collection.
 
 \paragraph{Comparison of the integration mechanisms.}
 
-Although both methods exploit the same partial symbolic policy, they influence PPO training in different ways.
+The main difference between H-PPO-Product and H-PPO-SymLoss concerns the stage at which symbolic knowledge influences learning. H-PPO-Product modifies the behaviour policy, increasing the probability of collecting experience associated with symbolically recommended actions. This can be particularly useful in environments where informative trajectories are difficult to discover through unguided exploration. H-PPO-SymLoss instead exploits symbolic knowledge during policy optimisation, with its contribution depending on the estimated advantages of the actions sampled by the neural policy.
 
-H-PPO-Product modifies the behaviour policy during trajectory collection, making actions supported by the logical rules more likely to be sampled. This can be particularly useful when informative trajectories are difficult to discover through unguided exploration. The resulting experience is then used to update the neural policy through PPO.
+In both methods, confidence in the symbolic knowledge is represented separately from the strength of its contribution during training. In H-PPO-Product, $\lambda$ determines the multiplicative preference assigned to recommended actions, while $\beta_t$ controls its evolution during training. In H-PPO-SymLoss, $\eta$ determines the probabilities assigned by the symbolic reference policy, while $\Theta_k$ controls the contribution of the auxiliary objective to the policy update. The decay schedules allow both methods to progressively reduce their reliance on potentially inaccurate symbolic knowledge.
 
-H-PPO-SymLoss instead modifies the optimisation objective. The policy initially collects experience according to its own action distribution, and symbolic knowledge influences the subsequent parameter updates through the auxiliary surrogate. Its effectiveness therefore depends partly on the experience already available to the learner and on the advantage estimates associated with the sampled actions.
+From a computational perspective, both methods require evaluating the symbolic policy to obtain $A_{\mathrm{sym}}(s)$. The complexity of symbolic reasoning follows the analysis presented in Section~\ref{sec:guidance-value}. Once the recommended actions have been identified, reweighting the neural policy in H-PPO-Product and constructing the symbolic reference distribution in H-PPO-SymLoss both require $\mathcal{O}(|A|)$ operations per state. H-PPO-SymLoss additionally requires computing the auxiliary objective and its gradient during policy optimisation.
 
-The two methods also differ in how they represent confidence in the symbolic policy. In H-PPO-Product, the parameter $\lambda$ determines the multiplicative preference assigned to recommended actions, while $\beta_t$ controls its evolution during training. In H-PPO-SymLoss, the parameter $\eta$ defines the symbolic reference distribution, whereas $\Theta_t$ determines how strongly the auxiliary objective contributes to optimisation.
-
-Both integrations allow the influence of symbolic knowledge to decrease during training. This is particularly relevant when transferring rules learned in simpler environments, since their recommendations may become less appropriate as the agent encounters more complex configurations and learns a better policy from experience.
-
-Both methods also preserve the behaviour of the underlying PPO algorithm when the symbolic policy provides no recommendation. In H-PPO-Product, all multiplicative weights are equal to one, leaving the action distribution unchanged. In H-PPO-SymLoss, states for which $A_{\mathrm{sym}}(s)=\emptyset$ contribute nothing to the auxiliary objective. Thus, neither method introduces symbolic guidance when no logical rule applies.
-
-From a computational perspective, both methods require evaluating the symbolic policy to determine $A_{\mathrm{sym}}(s)$. Since the logical rules are fixed during training, neither approach requires repeated inductive learning. The additional operations consist of reweighting and normalising action probabilities in H-PPO-Product, or constructing a reference distribution and evaluating an auxiliary loss in H-PPO-SymLoss. Their computational cost depends on the size of the action space and the complexity of symbolic reasoning.
-
-The proposed integrations extend the use of partial logical policies beyond value-based algorithms by exploiting the structure of stochastic policy optimisation. Rather than deriving new rewards or requiring a complete symbolic solution, they incorporate logical action preferences at two different stages of PPO training. Section~\ref{sec:guidance-evaluation} investigates how these differences affect sample efficiency, learning performance, and robustness when symbolic knowledge is transferred to more challenging task configurations.
-
+Section~\ref{sec:guidance-evaluation} investigates how the different integration mechanisms affect learning performance when transferring partial symbolic policies to more challenging task configurations.
 
 
 \section{Experimental Evaluation and Discussion}
 \label{sec:guidance-evaluation}
 
-The methods presented in this chapter investigate whether partial symbolic policies learned in simpler environments can improve the training of deep reinforcement learning agents in more challenging task configurations. Their evaluation focuses on two aspects: whether symbolic guidance improves sample efficiency and final policy performance, and how its effectiveness depends on the way logical recommendations are integrated into the learning algorithm.
+The experimental evaluation investigates whether partial symbolic policies acquired in simpler environments can improve sample efficiency and policy performance in more challenging task configurations. We also examine the contribution of the individual integration mechanisms and the sensitivity of learning performance to the parameters controlling symbolic guidance.
 
-We first examine the results of SR-DQN~\cite{veronese2026transfer}, which incorporates symbolic recommendations into the exploration and exploitation phases of value-based learning. We then consider the two PPO integrations introduced in \cite{murari2026ppo}, which influence action sampling and policy optimisation, respectively. Although the methods are evaluated with different underlying algorithms, their results provide complementary evidence about the usefulness and limitations of partial symbolic guidance.
+We first evaluate SR-DQN~\cite{veronese2026transfer}, analysing the effects of incorporating symbolic knowledge into exploration and exploitation. We then evaluate H-PPO-Product and H-PPO-SymLoss~\cite{murari2026ppo}, investigating the effects of symbolic guidance on action sampling and policy optimisation. Each method is evaluated against its corresponding neural baseline and alternative approaches to integrating symbolic knowledge into reinforcement learning.
 
 \paragraph{Experimental setting.}
 
-The evaluation considers three domains introduced in Section~\ref{sec:experimental-domains}: DoorKey, OfficeWorld, and WaterWorld. These environments allow us to vary task complexity by increasing the size of the environment, the number of relevant objects, or the length of the sequence of subgoals required for success.
+The experimental evaluation considers three of the domains introduced in Section~\ref{sec:experimental-domains}: DoorKey and OfficeWorld for SR-DQN, and DoorKey, OfficeWorld and WaterWorld for the PPO-based methods. These domains allow us to investigate different sources of task complexity. In DoorKey, increasing the grid size and the number of keys extends the navigation horizon and increases the complexity of object selection. In OfficeWorld and WaterWorld, more challenging tasks require the completion of additional subgoals.
 
-In DoorKey, the agent must collect a key matching the colour of a locked door, open the door, and reach the goal. Increasing the grid size extends the navigation horizon, while introducing additional keys requires the agent to identify the correct object. In OfficeWorld, task complexity increases when the agent must complete additional delivery or room-visitation objectives. WaterWorld introduces a different setting, in which a moving agent must interact with coloured objects in a prescribed order. More challenging configurations require longer sequences of interactions.
+In the knowledge transfer experiments, symbolic policies acquired in simpler task configurations are reused without modification in more challenging ones. Consequently, the available rules may provide useful recommendations for completing individual subgoals without specifying a complete policy for the target task. This setting allows us to evaluate the effectiveness of symbolic guidance in the presence of incomplete and potentially suboptimal knowledge.
 
-The symbolic policies are obtained from simpler task configurations and reused to provide action recommendations during training. They are not necessarily complete policies for the target environments. In particular, rules learned for a task involving a short sequence of subgoals may continue to provide useful recommendations when that sequence is extended, without specifying how to complete every additional subgoal.
+We compare the proposed methods against two types of baselines:
+\begin{itemize}
+    \item \textbf{Standard DRL:} the original DQN and PPO algorithms, trained without symbolic guidance.
+    \item \textbf{Reward Machine-based DRL:} DQN and PPO augmented with reward shaping based on Reward Machines (RMs)~\cite{icarte2022exploiting}. These baselines exploit symbolic knowledge by modifying the reward signal rather than directly influencing action selection or policy optimisation.
+\end{itemize}
 
-The experiments compare the proposed methods against their respective standard deep reinforcement learning algorithms and Reward Machine (RM) baselines~\cite{icarte2022exploiting}. For each family of algorithms, the main hyperparameters are selected on simpler task instances and reused in more challenging configurations. This allows the evaluation to examine whether symbolic knowledge can improve learning without requiring the underlying neural algorithm to be retuned for each increase in task complexity.
+For both families of algorithms, the main hyperparameters are tuned on simpler task configurations and retained in the more challenging ones. Training budgets and, in the PPO experiments, the number of parallel environments are adjusted to accommodate the increasing task complexity. This experimental protocol allows us to assess the benefits of transferring symbolic knowledge without independently retuning the main learning hyperparameters for each target configuration.
 
 \paragraph{Symbolic guidance in value-based reinforcement learning.}
 
-The SR-DQN experiments are conducted in DoorKey and OfficeWorld, comparing the proposed method against standard DQN and DQN augmented with Reward Machines. The evaluation considers both the performance of the complete algorithm and the separate contributions of symbolically guided exploration and exploitation.
+The evaluation of SR-DQN~\cite{veronese2026transfer} considers the DoorKey and OfficeWorld domains, comparing the proposed approach against standard DQN and DQN augmented with Reward Machines (RM-DQN)~\cite{icarte2018reward}. For RM-DQN, different rewards associated with transitions between RM states are evaluated in the simpler task configurations, retaining the best-performing values for the subsequent experiments.
 
-In OfficeWorld, symbolic rules learned for the simpler DeliverCoffee and PatrolAB tasks are reused to guide learning in DeliverCoffeeAndMail and PatrolABC, respectively. The transferred rules describe useful decisions for completing parts of the more complex tasks, but do not provide complete solutions to the additional objectives.
+For SR-DQN, we set $\epsilon_f=\epsilon_r=0.3$ in DoorKey and $\epsilon_f=0.05$, $\epsilon_r=0.1$ in OfficeWorld. Since the symbolic policies are acquired from previous works and no estimate of their accuracy is available, we empirically set the confidence parameter to $\rho=0.8$ in both domains. Learning performance is measured in terms of discounted return, reporting the mean and standard deviation over five random seeds. For RM-DQN, the additional rewards introduced by reward shaping are excluded from the reported returns to ensure a fair comparison.
 
-Figure~\ref{fig:sr-dqn-officeworld} reports the learning curves for these two configurations. SR-DQN achieves higher average returns than both baselines by the end of training, with lower variability than standard DQN. The improvements are particularly relevant because the symbolic policies do not explicitly encode the entire sequence of subgoals required by the target tasks. Instead, they help the agent acquire experience associated with useful intermediate behaviours, while the Q-network learns how to complete the remaining objectives.
+\medskip
+\noindent\textbf{OfficeWorld.}
+The OfficeWorld experiments investigate knowledge transfer across tasks with increasing numbers of subgoals. We employ the symbolic policies learned by Furelos-Blanco et al.~\cite{furelos2021induction} for the DeliverCoffee and PatrolAB tasks and reuse them in DeliverCoffeeAndMail and PatrolABC, respectively.
+
+The policy for DeliverCoffee recommends moving towards the coffee location until the coffee is collected, and subsequently towards the office, while avoiding decorative plants. Similarly, the policy for PatrolAB recommends visiting room A followed by room B. These policies express navigation directives of the form $\mathtt{goto(X)}$, which are translated into recommendations over primitive actions through additional ASP rules relating the position of the target location to the agent's available movements. For instance, the rule
+\[
+    \mathtt{left \; :- \; goto(X), on\_left(X).}
+\]
+recommends moving left when the target location lies in that direction. The transferred policies do not contain explicit recommendations for collecting the mail or visiting room C.
+
+Figure~\ref{fig:sr-dqn-officeworld} reports the learning curves for the two target tasks. In both configurations, SR-DQN achieves higher average returns than the baselines by the end of training, with lower variability than standard DQN. RM-DQN exhibits slower learning and lower final average returns. These results indicate that action-level guidance can improve learning even when the transferred symbolic policy covers only a subset of the subgoals required by the target task.
 
 \begin{figure}[tbp]
     \centering
@@ -501,15 +552,17 @@ Figure~\ref{fig:sr-dqn-officeworld} reports the learning curves for these two co
         \textit{SR-DQN: OfficeWorld learning curves}\\[6pt]
         DeliverCoffeeAndMail and PatrolABC
     }}
-    \caption{Performance of SR-DQN, DQN, and RM-DQN in the
-    OfficeWorld DeliverCoffeeAndMail and PatrolABC tasks.
-    Adapted from \cite{veronese2026transfer}.}
+    \caption{Performance of SR-DQN, DQN, and RM-DQN in the OfficeWorld DeliverCoffeeAndMail (left) and PatrolABC (right) tasks. Adapted from~\cite{veronese2026transfer}.}
     \label{fig:sr-dqn-officeworld}
 \end{figure}
 
-The DoorKey experiments investigate transfer across environments with increasing grid sizes and numbers of keys. The symbolic policy is derived from a simpler configuration with a single key and door, following the relational representation proposed by Hazra and De Raedt~\cite{hazra2023deep}. The same knowledge is subsequently used in larger environments, where the agent may encounter several keys of different colours.
+\medskip
+\noindent\textbf{DoorKey.}
+The DoorKey experiments investigate knowledge transfer across environments with increasing grid sizes and numbers of objects. We adopt the symbolic policy learned by Hazra and De Raedt~\cite{hazra2023deep} in a $5\times5$ environment containing a single key and door. The policy consists of three rules recommending that the agent collect a key matching the colour of the door, open the locked door when carrying the corresponding key, and move towards the goal once the door has been unlocked.
 
-Figure~\ref{fig:sr-dqn-doorkey-simple} presents the results in the $8\times8$ single-key configuration used to tune the underlying DQN algorithm. All methods reach high performance in this relatively simple setting. The more challenging configurations therefore provide a more informative test of whether symbolic guidance helps when the task becomes difficult to solve through ordinary exploration.
+The same symbolic policy is reused in randomly generated $8\times8$ and $16\times16$ environments containing different numbers of keys. Increasing the grid size extends the navigation horizon, while introducing additional keys requires the agent to identify the key matching the colour of the door. None of these larger configurations were considered when learning the original symbolic policy.
+
+Figure~\ref{fig:sr-dqn-doorkey-simple} presents the results in the $8\times8$ single-key configuration used for hyperparameter tuning. All methods achieve optimal performance in this setting. The selected hyperparameters are subsequently retained when training agents in the more challenging configurations.
 
 \begin{figure}[tbp]
     \centering
@@ -519,15 +572,11 @@ Figure~\ref{fig:sr-dqn-doorkey-simple} presents the results in the $8\times8$ si
         \textit{SR-DQN: DoorKey learning curves}\\[6pt]
         $8\times8$ grid, one key
     }}
-    \caption{Training performance in the $8\times8$ single-key
-    DoorKey configuration used for hyperparameter tuning.
-    Adapted from \cite{veronese2026transfer}.}
+    \caption{Training performance in the $8\times8$ single-key DoorKey configuration used for hyperparameter tuning. Adapted from~\cite{veronese2026transfer}.}
     \label{fig:sr-dqn-doorkey-simple}
 \end{figure}
 
-As shown in Figure~\ref{fig:sr-dqn-doorkey-complex}, increasing the number of keys or the grid size substantially increases the difficulty of the task for standard DQN and RM-DQN. SR-DQN achieves higher average returns across the evaluated challenging configurations, demonstrating that the transferred rules remain useful even when the target environment differs from the one in which they were originally learned.
-
-These improvements do not imply that symbolic guidance completely resolves the scalability problem. The original evaluation excludes the $16\times16$ configuration with four keys because all tested methods achieve similarly low performance. Nevertheless, the results show that a partial relational policy can provide useful guidance across changes in both the spatial configuration and the number of objects.
+Figure~\ref{fig:sr-dqn-doorkey-complex} reports the results in $8\times8$ environments with two and four keys and $16\times16$ environments with one and two keys. SR-DQN achieves higher average returns than both baselines across these configurations, showing that the transferred relational rules remain useful when increasing both the grid size and the number of objects. However, in the $16\times16$ configuration with four keys, all tested methods achieve similarly low performance. The results for this configuration are therefore omitted from the figure.
 
 \begin{figure}[tbp]
     \centering
@@ -535,21 +584,18 @@ These improvements do not imply that symbolic guidance completely resolves the s
     \fbox{\parbox[c][6cm][c]{0.92\linewidth}{
         \centering
         \textit{SR-DQN: DoorKey scalability results}\\[6pt]
-        $8\times8$ and $16\times16$ grids\\
-        Different numbers of keys
+        $8\times8$ grid, two and four keys\\
+        $16\times16$ grid, one and two keys
     }}
-    \caption{Performance of SR-DQN and the baselines in
-    increasingly challenging DoorKey configurations,
-    varying grid size and number of keys.
-    Adapted from \cite{veronese2026transfer}.}
+    \caption{Performance of SR-DQN and the baselines in increasingly challenging DoorKey configurations, varying the grid size and number of keys. Adapted from~\cite{veronese2026transfer}.}
     \label{fig:sr-dqn-doorkey-complex}
 \end{figure}
 
-To understand which component contributes most to these improvements, the SR-DQN evaluation includes an ablation study in the $8\times8$ DoorKey environment with four keys. The two integration mechanisms are evaluated independently by enabling only symbolic exploration or only symbolic exploitation.
+\medskip
+\noindent\textbf{Ablation study.}
+To investigate the individual contributions of symbolically guided exploration and exploitation, we perform an ablation study in the $8\times8$ DoorKey environment with four keys. We consider two variants of SR-DQN: one in which symbolic guidance is applied exclusively during exploration, retaining the original greedy exploitation rule, and one in which guidance is applied exclusively during exploitation, retaining uniform random exploration.
 
-Figure~\ref{fig:sr-dqn-ablation} shows that both components improve performance over standard DQN, but their contributions differ. Symbolically guided exploration produces an advantage during the initial stages of training, when useful actions are difficult to discover through uniform sampling. Symbolically guided exploitation has a stronger effect on overall performance, achieving results close to those of the complete SR-DQN algorithm.
-
-This suggests that the ability to incorporate symbolic recommendations into decisions based on the learned Q-values is particularly important in the evaluated setting. Symbolic guidance is not useful only for collecting experience: it can also influence the agent's decisions while the value estimates are still inaccurate.
+As shown in Figure~\ref{fig:sr-dqn-ablation}, both variants outperform standard DQN. Symbolically guided exploration leads to faster improvement in the average return during the initial stages of training, whereas symbolically guided exploitation achieves overall performance close to that of the complete SR-DQN algorithm. These results highlight the importance of incorporating symbolic recommendations into decisions based on the current Q-value estimates, rather than exploiting symbolic knowledge exclusively during exploration.
 
 \begin{figure}[tbp]
     \centering
@@ -560,18 +606,13 @@ This suggests that the ability to incorporate symbolic recommendations into deci
         Full SR-DQN, guided exploration,\\
         guided exploitation, and DQN
     }}
-    \caption{Ablation study of symbolically guided
-    exploration and exploitation in the $8\times8$
-    DoorKey environment with four keys.
-    Adapted from \cite{veronese2026transfer}.}
+    \caption{Ablation study of symbolically guided exploration and exploitation in the $8\times8$ DoorKey environment with four keys. Adapted from~\cite{veronese2026transfer}.}
     \label{fig:sr-dqn-ablation}
 \end{figure}
 
-The performance of SR-DQN also depends on the strength and duration of symbolic guidance. Figure~\ref{fig:sr-dqn-parameters} reports the sensitivity analysis for the exploration schedule and the confidence parameter $\rho$.
+We further investigate the sensitivity of SR-DQN to the exploration schedule and the confidence assigned to the symbolic policy. Figure~\ref{fig:sr-dqn-parameters} (top) reports the performance obtained with different values of $\epsilon_f$ and $\epsilon_r$, starting from the same initial exploration rate $\epsilon_i=1$. Decreasing either parameter reduces the influence of symbolic guidance during training and results in lower average returns in the evaluated configurations. Conversely, excessively high values of $\epsilon_f$ lead to less stable learning. This parameter affects both the frequency of exploration and the magnitude of symbolic guidance during exploitation.
 
-Reducing the influence of symbolic guidance too quickly leads to worse learning performance, suggesting that the neural agent benefits from receiving action recommendations for a sufficiently large portion of training. However, maintaining an excessively high influence can also reduce performance, particularly when the transferred policy is imperfect.
-
-A similar trade-off emerges for $\rho$. Values that are too low provide insufficient guidance, while values close to one place excessive trust in the symbolic recommendations. Intermediate confidence values produce better results in the evaluated DoorKey configuration, indicating that effective transfer requires balancing prior knowledge with the agent's ability to discover alternative behaviours.
+Figure~\ref{fig:sr-dqn-parameters} (bottom) reports the performance obtained with different values of $\rho$. Both low confidence values ($\rho\leq0.5$) and excessively high values ($\rho$ close to one) result in worse performance. In the former case, the symbolic recommendations are either not favoured or actively discouraged. In the latter, the agent relies too heavily on recommendations whose accuracy may be limited in the target environment. The results indicate that effective knowledge transfer requires balancing symbolic preferences with the knowledge acquired by the neural agent.
 
 \begin{figure}[tbp]
     \centering
@@ -582,26 +623,50 @@ A similar trade-off emerges for $\rho$. Values that are too low provide insuffic
         Exploration decay parameters\\
         Confidence parameter $\rho$
     }}
-    \caption{Sensitivity of SR-DQN to the exploration
-    schedule and symbolic confidence parameter in the
-    $8\times8$ DoorKey environment with four keys.
-    Adapted from \cite{veronese2026transfer}.}
+    \caption{Sensitivity of SR-DQN to the exploration parameters $\epsilon_f$ and $\epsilon_r$ (top) and the symbolic confidence parameter $\rho$ (bottom) in the $8\times8$ DoorKey environment with four keys. Adapted from~\cite{veronese2026transfer}.}
     \label{fig:sr-dqn-parameters}
 \end{figure}
 
-Finally, the evaluation measures the computational overhead introduced by symbolic reasoning. Across the reported DoorKey and OfficeWorld tasks, SR-DQN increases execution time by approximately $1.3\%$ to $5\%$ relative to standard DQN. This indicates that, for the relatively compact logical policies considered in the experiments, evaluating symbolic recommendations adds a modest cost compared with neural training.
+\medskip
+\noindent\textbf{Computational overhead.}
+Table~\ref{tab:sr-dqn-execution-times} reports the training budgets and execution times of standard DQN and SR-DQN across the evaluated configurations. Despite the additional ASP reasoning performed at each decision step, the increase in execution time ranges from $1.3\%$ to $5\%$. These results complement the complexity analysis presented in Section~\ref{sec:guidance-value}, showing that the computational cost of evaluating the relatively compact symbolic policies considered in these experiments is modest compared with the cost of neural training.
+
+\begin{table}[tbp]
+    \centering
+    \small
+    \begin{tabular}{llrrrr}
+        \toprule
+        \textbf{Domain} & \textbf{Configuration} & \textbf{Steps} & \textbf{DQN} & \textbf{SR-DQN} & \textbf{Increase} \\
+        \midrule
+        DoorKey & $8\times8$, 1 key    & 3M   & 1h 20m   & 1h 24m & 5.00\% \\
+                & $8\times8$, 2 keys   & 5M   & 2h 10m   & 2h 15m & 3.85\% \\
+                & $8\times8$, 4 keys   & 5M   & 2h 10m   & 2h 15m & 3.85\% \\
+                & $16\times16$, 1 key  & 10M  & 2h 46m   & 2h 54m & 4.82\% \\
+                & $16\times16$, 2 keys & 10M  & 2h 46m   & 2h 54m & 4.82\% \\
+        \midrule
+        OfficeWorld & CoffeeAndMail   & 250k & 38m 30s  & 39m    & 1.30\% \\
+                    & PatrolABC       & 250k & 40m      & 41m    & 2.50\% \\
+        \bottomrule
+    \end{tabular}
+    \caption{Training budgets and execution times of DQN and SR-DQN across the evaluated task configurations. The last column reports the relative increase in execution time introduced by symbolic guidance. Adapted from~\cite{veronese2026transfer}.}
+    \label{tab:sr-dqn-execution-times}
+\end{table}
 
 \paragraph{Symbolic guidance in policy-based reinforcement learning.}
 
-The PPO experiments extend the evaluation to DoorKey, OfficeWorld, and WaterWorld, comparing H-PPO-Product and H-PPO-SymLoss against standard PPO and a Reward Machine baseline~\cite{murari2026ppo}. The two integrations employ the same type of partial symbolic knowledge, but incorporate it at different stages of learning.
+The evaluation of H-PPO-Product and H-PPO-SymLoss~\cite{murari2026ppo} considers the DoorKey, OfficeWorld and WaterWorld domains, comparing the proposed methods against standard PPO and PPO augmented with Reward Machines (RM-PPO). In the latter baseline, reward shaping combines bonuses and penalties based on whether the selected actions are recommended by the symbolic policy with additional rewards and penalties associated with progress and regression through the corresponding RM states. As in the SR-DQN experiments, these additional rewards are excluded from the reported returns.
 
-In DoorKey, the symbolic policy is obtained in the $8\times8$ single-key setting and reused in configurations with additional keys and larger grids. Figure~\ref{fig:hppo-doorkey} reports the results for six combinations of grid size and number of keys.
+The main PPO hyperparameters are selected on the simpler task configurations and retained across the more challenging ones. Training budgets and the number of parallel environments are adjusted to accommodate increasing task complexity. The complete hyperparameter configurations and implementation details are reported in Appendix~\ref{app:implementation-details}.
 
-Both integrations improve performance over the baselines in several configurations, but H-PPO-Product becomes particularly effective as the task complexity increases. Its advantage is evident in the early stages of training, where modifying the action sampling distribution helps the agent discover successful trajectories more quickly.
+For both neuro-symbolic methods, the main experiments employ a decreasing guidance schedule, with $\beta_f=0$ for H-PPO-Product and $\Theta_i=1$, $\Theta_f=0$ for H-PPO-SymLoss. The influence of the symbolic policy therefore vanishes as training progresses. The effects of alternative guidance schedules are investigated in the ablation study.
 
-The difference becomes more pronounced in the $16\times16$ environments. In the most challenging configuration, with four keys, H-PPO-Product is the only evaluated method that approaches optimal performance. This result suggests that modifying the behaviour policy can be especially valuable when reaching the goal requires a long sequence of decisions that unguided exploration is unlikely to discover.
+\medskip
+\noindent\textbf{DoorKey.}
+The DoorKey experiments employ the same relational representation and symbolic policy considered in the SR-DQN evaluation, based on the work of Hazra and De Raedt~\cite{hazra2023deep}. The $8\times8$ single-key configuration is used for hyperparameter tuning, while the remaining configurations evaluate the effectiveness of symbolic guidance with increasing grid sizes and numbers of keys.
 
-H-PPO-SymLoss also improves learning in several DoorKey configurations, but its effect is generally less pronounced than that of H-PPO-Product in the most difficult tasks. Since the symbolic auxiliary objective operates on collected experience, it cannot directly increase the probability of encountering successful trajectories before those trajectories have been discovered.
+Figure~\ref{fig:hppo-doorkey} reports the results for the six considered configurations. In the $8\times8$ environments, all methods rapidly achieve high returns when only one key is present, although RM-PPO exhibits greater variability. As the number of keys increases, both neuro-symbolic methods improve learning performance. H-PPO-Product achieves faster growth in the average return during the initial stages of training, while H-PPO-SymLoss reaches similarly high returns more slowly. In contrast, RM-PPO fails to obtain positive returns in the four-key configurations.
+
+The advantages of symbolically guided action sampling become more pronounced in the $16\times16$ environments, where the agent must navigate longer distances before reaching the goal. In the most challenging configuration, containing four keys, H-PPO-Product is the only evaluated method that approaches optimal performance. This result highlights the importance of guiding trajectory collection in environments where successful behaviours are difficult to discover through unguided exploration.
 
 \begin{figure}[tbp]
     \centering
@@ -612,20 +677,19 @@ H-PPO-SymLoss also improves learning in several DoorKey configurations, but its 
         $8\times8$ and $16\times16$ grids\\
         One, two, and four keys
     }}
-    \caption{Performance of H-PPO-Product and
-    H-PPO-SymLoss against PPO and the RM baseline
-    across six DoorKey configurations.
-    Adapted from \cite{murari2026ppo}.}
+    \caption{Performance of H-PPO-Product and H-PPO-SymLoss against PPO and RM-PPO across six DoorKey configurations. Adapted from~\cite{murari2026ppo}.}
     \label{fig:hppo-doorkey}
 \end{figure}
 
-The OfficeWorld results reveal a different relationship between the two integration mechanisms. Figure~\ref{fig:hppo-officeworld} reports performance on DeliverCoffee, PatrolAB, DeliverCoffeeAndMail, and PatrolABC.
+\medskip
+\noindent\textbf{OfficeWorld.}
+The OfficeWorld experiments consider four tasks: DeliverCoffee, DeliverCoffeeAndMail, PatrolAB and PatrolABC. As in the SR-DQN experiments, the symbolic policy for DeliverCoffee is reused in DeliverCoffeeAndMail, providing recommendations for collecting coffee and reaching the office but not for collecting mail. For the room-visitation tasks, separate symbolic policies are employed: the policy for PatrolAB contains recommendations for visiting rooms A and B, while the policy for PatrolABC also includes guidance for visiting room C.
 
-In the simpler tasks, H-PPO-Product generally achieves faster initial learning, reflecting the benefit of biasing action sampling toward the available symbolic recommendations. However, the relative performance changes in the more challenging configurations.
+Figure~\ref{fig:hppo-officeworld} shows that H-PPO-Product achieves faster initial learning in the simpler configurations. H-PPO-SymLoss improves more slowly, but eventually achieves the highest average return in PatrolAB.
 
-In DeliverCoffeeAndMail and PatrolABC, H-PPO-SymLoss reaches the highest final returns, despite learning more slowly during the early stages. H-PPO-Product initially improves faster but eventually reaches a lower performance level. These results suggest that, once informative trajectories are available, the additional symbolic objective can help the neural policy learn more effectively from them.
+In DeliverCoffeeAndMail and PatrolABC, H-PPO-Product initially achieves faster learning but subsequently stabilises at a lower average return. H-PPO-SymLoss instead continues to improve, ultimately outperforming all other methods. In DeliverCoffeeAndMail, for instance, the average return of H-PPO-Product stabilises slightly above $0.65$, while H-PPO-SymLoss achieves higher final returns.
 
-The OfficeWorld experiments also illustrate the distinction between transferring a partial policy and providing rules tailored to a particular task. In DeliverCoffeeAndMail, the symbolic rules are inherited from the simpler DeliverCoffee task and therefore cover only part of the target objective. For PatrolABC, the evaluation uses a symbolic policy that also includes guidance for visiting room C. The reported results should therefore be interpreted as evidence for the usefulness of action-level symbolic guidance, rather than as uniformly testing transfer from a smaller task in every configuration.
+These results suggest that, when the experience collected by the neural policy is sufficiently informative, incorporating symbolic knowledge into the optimisation objective can be more effective than modifying the action sampling distribution. Unlike the DoorKey experiments, in which exploration appears to be the main difficulty, the OfficeWorld results highlight the benefits of exploiting symbolic preferences during policy optimisation.
 
 \begin{figure}[tbp]
     \centering
@@ -633,23 +697,24 @@ The OfficeWorld experiments also illustrate the distinction between transferring
     \fbox{\parbox[c][5.5cm][c]{0.92\linewidth}{
         \centering
         \textit{H-PPO: OfficeWorld results}\\[6pt]
-        DeliverCoffee and DeliverCoffeeAndMail\\
-        PatrolAB and PatrolABC
+        DeliverCoffee and PatrolAB\\
+        DeliverCoffeeAndMail and PatrolABC
     }}
-    \caption{Performance of H-PPO-Product and
-    H-PPO-SymLoss against PPO and the RM baseline
-    across the OfficeWorld tasks.
-    Adapted from \cite{murari2026ppo}.}
+    \caption{Performance of H-PPO-Product and H-PPO-SymLoss against PPO and RM-PPO across the OfficeWorld tasks. Adapted from~\cite{murari2026ppo}.}
     \label{fig:hppo-officeworld}
 \end{figure}
 
-WaterWorld provides an additional test of transfer to longer sequences of subgoals. The symbolic policy is learned in the RedGreen task and reused in RedGreenAndBlueCyan and RedGreenAndBlueCyanAndMagentaYellow. In these more complex tasks, the transferred rules provide recommendations for the initial red--green sequence but do not specify the additional interactions.
+\medskip
+\noindent\textbf{WaterWorld.}
+The WaterWorld experiments investigate knowledge transfer across tasks involving increasing numbers of ordered interactions. The symbolic policy for RedGreen consists of two rules: one recommending that the agent reach a red ball until the corresponding interaction occurs, and another recommending that it reach a green ball afterwards. These rules express high-level navigation directives of the form $\mathtt{touch(C)}$, where $\mathtt{C}$ denotes the colour of the target object.
 
-Figure~\ref{fig:hppo-waterworld} shows that all methods can learn the initial RedGreen task, but their performance diverges as the required sequence becomes longer. H-PPO-Product achieves the highest returns in the more challenging configurations, while H-PPO-SymLoss struggles to improve upon standard PPO.
+The same policy is reused in RedGreenAndBlueCyan and RedGreenAndBlueCyanAndMagentaYellow. The additional colour sequences can be interleaved, provided that the ordering within each sequence is respected. The transferred symbolic policy therefore provides guidance for only a subset of the interactions required to complete the target tasks.
 
-This difference is particularly evident in the longest task, where successful trajectories require completing several ordered interactions. H-PPO-Product benefits from increasing the probability of actions associated with the initial subgoals, helping the agent reach later stages of the task. By contrast, the auxiliary objective of H-PPO-SymLoss provides limited benefit when the necessary successful experience is rarely collected.
+Figure~\ref{fig:hppo-waterworld} shows that all methods successfully learn the RedGreen task, which is used for hyperparameter tuning. In RedGreenAndBlueCyan, H-PPO-Product achieves the highest average return, reaching approximately $0.6$. RM-PPO also improves upon standard PPO, whereas H-PPO-SymLoss performs worse than the neural baseline.
 
-The WaterWorld results therefore reinforce the distinction observed in DoorKey: guidance applied during action sampling can be more effective than guidance applied only during optimisation when exploration is the main obstacle to learning.
+The differences become more pronounced in RedGreenAndBlueCyanAndMagentaYellow, where H-PPO-Product is the only method that achieves substantially higher returns. By guiding the agent towards the subgoals covered by the symbolic policy, H-PPO-Product facilitates the collection of experience relevant to completing the remaining subgoals, even though the transferred rules do not explicitly address them.
+
+Together with the DoorKey results, these experiments indicate that incorporating symbolic knowledge directly into action sampling is particularly effective in tasks where discovering successful trajectories constitutes the main obstacle to learning.
 
 \begin{figure}[tbp]
     \centering
@@ -661,30 +726,28 @@ The WaterWorld results therefore reinforce the distinction observed in DoorKey: 
         RedGreenAndBlueCyan\\
         RedGreenAndBlueCyanAndMagentaYellow
     }}
-    \caption{Performance of H-PPO-Product and
-    H-PPO-SymLoss against PPO and the RM baseline
-    across WaterWorld tasks with increasingly long
-    sequences of subgoals.
-    Adapted from \cite{murari2026ppo}.}
+    \caption{Performance of H-PPO-Product and H-PPO-SymLoss against PPO and RM-PPO across WaterWorld tasks with increasing numbers of subgoals. Adapted from~\cite{murari2026ppo}.}
     \label{fig:hppo-waterworld}
 \end{figure}
 
-The PPO evaluation also investigates the sensitivity of the two methods to the strength of symbolic guidance. For H-PPO-SymLoss, maintaining a large constant coefficient for the auxiliary objective can interfere with learning, whereas a decreasing coefficient generally provides a more effective balance. This is consistent with the need to reduce the influence of a potentially imperfect symbolic policy as the neural agent acquires experience.
+\medskip
+\noindent\textbf{Ablation study.}
+The evaluation further investigates the sensitivity of the two integration mechanisms to the parameters controlling the influence of symbolic knowledge during training.
 
-For H-PPO-Product, retaining a small amount of symbolic guidance throughout training can improve stability and final performance in some of the more challenging configurations. However, the differences are relatively limited in several tasks, and a nonzero final guidance coefficient is not uniformly beneficial. The main experiments therefore use a schedule that reduces the sampling bias to zero.
+For H-PPO-SymLoss, we compare the decreasing schedule introduced in Equation~\ref{eq:hppo-symloss-decay} with constant coefficients $\Theta\in\{0.25,0.5,0.75,1.0\}$. Maintaining a high constant coefficient often interferes with learning, particularly in tasks requiring extensive exploration. Lower constant coefficients reduce this effect but also limit the contribution of the symbolic objective. The decreasing schedule generally provides a more effective balance between exploiting symbolic knowledge and learning from experience.
+
+For H-PPO-Product, we investigate the effect of retaining symbolic guidance throughout training by considering three final values of the guidance coefficient, $\beta_f\in\{0,0.2,0.4\}$, while keeping the decay schedule unchanged. In the simpler configurations, the choice of $\beta_f$ has little impact on learning performance. In the more challenging configurations, particularly the larger DoorKey environments, PatrolABC and the longest WaterWorld task, retaining a nonzero coefficient can improve stability and final returns. Conversely, in DeliverCoffee, higher values of $\beta_f$ can slightly reduce final performance.
+
+Since the differences between the considered values of $\beta_f$ are limited in most configurations, we adopt $\beta_f=0$ in the main experiments. The complete ablation results are reported in Appendix~\ref{app:additional-results}.
 
 \paragraph{Discussion.}
 
-Taken together, the experiments show that partial symbolic policies can improve deep reinforcement learning even when they do not describe a complete solution to the target task. The most significant benefits arise when the symbolic rules encode useful intermediate decisions that would otherwise be difficult for the neural agent to discover through interaction alone.
+The experimental results show that partial symbolic policies can improve sample efficiency and final policy performance without providing a complete solution to the target task. In DoorKey, relational rules remain useful when increasing the grid size and the number of objects, while in OfficeWorld and WaterWorld, policies learned for simpler tasks provide guidance for completing a subset of the subgoals required by more complex tasks. These results highlight the potential of logical policy representations for knowledge transfer, even when the available rules are incomplete or suboptimal in the target environment.
 
-An important observation is that the usefulness of symbolic knowledge does not require it to remain accurate throughout the entire task. In OfficeWorld and WaterWorld, rules learned for simpler subgoals continue to provide valuable guidance when the task is extended. In DoorKey, relational rules can also be reused when the environment contains additional objects or larger spatial configurations. The symbolic policies therefore provide reusable action preferences rather than complete solutions for every target environment.
+The effectiveness of symbolic guidance depends on how it is integrated into the learning algorithm. The SR-DQN ablation study shows that exploiting symbolic recommendations during greedy action selection can provide substantial benefits beyond those obtained through guided exploration alone. The PPO experiments further illustrate the importance of distinguishing between guidance during action selection and guidance during policy optimisation. H-PPO-Product is particularly effective in DoorKey and WaterWorld, where discovering successful trajectories becomes increasingly difficult as task complexity increases. H-PPO-SymLoss achieves better final performance in the more challenging OfficeWorld tasks, despite providing smaller improvements during the early stages of training. These results suggest that the choice of integration mechanism should account for the relative difficulty of collecting informative experience and learning an effective policy from it.
 
-The experiments also highlight the importance of the integration mechanism. In SR-DQN, symbolic exploitation contributes substantially to the observed improvements, showing that action recommendations can remain useful beyond the exploration phase. For PPO, the distinction is more pronounced: H-PPO-Product is particularly effective when the main difficulty is discovering informative trajectories, while H-PPO-SymLoss can improve final performance when sufficient experience is already available.
+The ablation studies also highlight the importance of controlling the influence of symbolic knowledge throughout training. Excessive confidence in potentially inaccurate recommendations can negatively affect learning, while insufficient guidance limits the benefits of knowledge transfer. The proposed mechanisms address this trade-off by allowing symbolic preferences to influence learning without excluding alternative actions and by progressively reducing their contribution as training proceeds.
 
-These results should not be interpreted as establishing that one integration mechanism is universally preferable. Their relative effectiveness depends on the environment and on the role that symbolic guidance plays in the learning process. In long-horizon tasks with very sparse rewards, influencing action sampling can help the agent encounter successful behaviours. When useful trajectories are already being collected, incorporating symbolic knowledge into the optimisation objective may provide a stronger learning signal.
+The proposed approaches nevertheless have some limitations. Their effectiveness depends on the availability of symbolic abstractions that capture features relevant to action selection, as well as suitable mappings between symbolic and MDP representations. The construction of these abstractions and mappings is assumed rather than addressed by the proposed integration mechanisms. Moreover, the effectiveness of knowledge transfer depends on which aspects of the source policy remain relevant in the target environment. The empirical improvements observed in the evaluated domains do not establish generalisation or convergence guarantees.
 
-The strength of symbolic guidance is another important factor. Since the transferred policies may be incomplete or inaccurate, assigning excessive confidence to their recommendations can prevent the learner from discovering better alternatives. Conversely, reducing their influence too quickly can prevent the agent from benefiting from the available knowledge. Both the SR-DQN and PPO experiments support the use of mechanisms that balance symbolic recommendations with experience-driven neural learning.
-
-The improvements observed here concern sample efficiency and policy performance within the evaluated task configurations. They do not establish guarantees that a learned symbolic policy will remain useful under arbitrary changes to the environment, nor do they establish convergence guarantees for the underlying deep reinforcement learning algorithms. The methods also depend on the availability of suitable symbolic abstractions and action mappings, whose construction is assumed rather than learned as part of the integration procedures.
-
-Nevertheless, the results support the central motivation of this chapter: logical policy representations need not replace neural policies to be useful. Rules learned from experience can capture aspects of successful behaviour that remain applicable across different task configurations. By exploiting these rules as partial guidance, deep reinforcement learning agents can benefit from previously acquired knowledge while continuing to learn policies adapted to the target environment.
+Overall, the results demonstrate that logical policy representations can be exploited without replacing the neural component of a reinforcement learning agent. By retaining the original reward function and incorporating symbolic knowledge into action selection or policy optimisation, the proposed methods allow agents to benefit from previously acquired behavioural knowledge while continuing to learn policies adapted to the target environment.

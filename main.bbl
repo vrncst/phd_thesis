@@ -170,6 +170,47 @@
       \verb 10.1609/AAAI.V32I1.11797
       \endverb
     \endentry
+    \entry{amparore2021trust}{article}{}{}
+      \name{author}{3}{}{%
+        {{hash=5411bf33689da44bec1cbd16a61e6389}{%
+           family={Amparore},
+           familyi={A\bibinitperiod},
+           given={Elvio},
+           giveni={E\bibinitperiod}}}%
+        {{hash=746fc911ce64d3e750152e882744a097}{%
+           family={Perotti},
+           familyi={P\bibinitperiod},
+           given={Alan},
+           giveni={A\bibinitperiod}}}%
+        {{hash=4b08f8d3a1299b07ba8ab4365cdce484}{%
+           family={Bajardi},
+           familyi={B\bibinitperiod},
+           given={Paolo},
+           giveni={P\bibinitperiod}}}%
+      }
+      \strng{namehash}{d336302df8418cce0f6ed4bd87662db3}
+      \strng{fullhash}{d336302df8418cce0f6ed4bd87662db3}
+      \strng{fullhashraw}{d336302df8418cce0f6ed4bd87662db3}
+      \strng{bibnamehash}{d336302df8418cce0f6ed4bd87662db3}
+      \strng{authorbibnamehash}{d336302df8418cce0f6ed4bd87662db3}
+      \strng{authornamehash}{d336302df8418cce0f6ed4bd87662db3}
+      \strng{authorfullhash}{d336302df8418cce0f6ed4bd87662db3}
+      \strng{authorfullhashraw}{d336302df8418cce0f6ed4bd87662db3}
+      \field{labelalpha}{APB21}
+      \field{sortinit}{A}
+      \field{sortinithash}{2f401846e2029bad6b3ecc16d50031e2}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{PeerJ Computer Science}
+      \field{title}{To Trust or Not to Trust an Explanation: Using {LEAF} to Evaluate Local Linear {XAI} Methods}
+      \field{volume}{7}
+      \field{year}{2021}
+      \field{pages}{e479}
+      \range{pages}{-1}
+      \verb{doi}
+      \verb 10.7717/peerj-cs.479
+      \endverb
+    \endentry
     \entry{ardon2025form}{inproceedings}{}{}
       \name{author}{4}{}{%
         {{hash=a0247d6d1b35335da6998c64993950fe}{%
@@ -606,6 +647,49 @@
       \verb 10.1023/A:1007694015589
       \endverb
     \endentry
+    \entry{de2019foundations}{inproceedings}{}{}
+      \name{author}{4}{}{%
+        {{hash=3074394a1a088516f86d74efe34c898b}{%
+           family={De\bibnamedelima Giacomo},
+           familyi={D\bibinitperiod\bibinitdelim G\bibinitperiod},
+           given={Giuseppe},
+           giveni={G\bibinitperiod}}}%
+        {{hash=92cb33df4d317b024fde85d000a29b9b}{%
+           family={Iocchi},
+           familyi={I\bibinitperiod},
+           given={Luca},
+           giveni={L\bibinitperiod}}}%
+        {{hash=538872307d86d3fd86538156daf8b404}{%
+           family={Favorito},
+           familyi={F\bibinitperiod},
+           given={Marco},
+           giveni={M\bibinitperiod}}}%
+        {{hash=41c1a2ad4502e0db645a5294788a79dc}{%
+           family={Patrizi},
+           familyi={P\bibinitperiod},
+           given={Fabio},
+           giveni={F\bibinitperiod}}}%
+      }
+      \strng{namehash}{6e0ccf9a6f0954b59c2ece91b485bbdf}
+      \strng{fullhash}{05125741f26005d2712197ae2618358c}
+      \strng{fullhashraw}{05125741f26005d2712197ae2618358c}
+      \strng{bibnamehash}{6e0ccf9a6f0954b59c2ece91b485bbdf}
+      \strng{authorbibnamehash}{6e0ccf9a6f0954b59c2ece91b485bbdf}
+      \strng{authornamehash}{6e0ccf9a6f0954b59c2ece91b485bbdf}
+      \strng{authorfullhash}{05125741f26005d2712197ae2618358c}
+      \strng{authorfullhashraw}{05125741f26005d2712197ae2618358c}
+      \field{labelalpha}{De +19}
+      \field{sortinit}{D}
+      \field{sortinithash}{6f385f66841fb5e82009dc833c761848}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{Proceedings of the International Conference on Automated Planning and Scheduling}
+      \field{title}{Foundations for Restraining Bolts: Reinforcement Learning with {LTLf/LDLf} Restraining Specifications}
+      \field{volume}{29}
+      \field{year}{2019}
+      \field{pages}{128\bibrangedash 136}
+      \range{pages}{9}
+    \endentry
     \entry{denero2010teaching}{inproceedings}{}{}
       \name{author}{2}{}{%
         {{hash=3d6fcd6f6481be0afb55620ef0d2ca97}{%
@@ -903,6 +987,56 @@
       \endverb
       \verb{url}
       \verb https://arxiv.org/abs/1609.05518
+      \endverb
+    \endentry
+    \entry{gebser2019multishot}{article}{}{}
+      \name{author}{4}{}{%
+        {{hash=a296fbe902a96f2ceebb7398463f3e13}{%
+           family={Gebser},
+           familyi={G\bibinitperiod},
+           given={Martin},
+           giveni={M\bibinitperiod}}}%
+        {{hash=75758236531a52ffc97ef10f8b482f05}{%
+           family={Kaminski},
+           familyi={K\bibinitperiod},
+           given={Roland},
+           giveni={R\bibinitperiod}}}%
+        {{hash=3fe0253f0b3212a4109e50143a91fede}{%
+           family={Kaufmann},
+           familyi={K\bibinitperiod},
+           given={Benjamin},
+           giveni={B\bibinitperiod}}}%
+        {{hash=3c55d70c19bd5f5a654a6ad7ae64450c}{%
+           family={Schaub},
+           familyi={S\bibinitperiod},
+           given={Torsten},
+           giveni={T\bibinitperiod}}}%
+      }
+      \list{publisher}{1}{%
+        {Cambridge University Press}%
+      }
+      \strng{namehash}{980252df49c9c725a120aee1519288fc}
+      \strng{fullhash}{6ff2ecbb0dace9a796d510f578f069a3}
+      \strng{fullhashraw}{6ff2ecbb0dace9a796d510f578f069a3}
+      \strng{bibnamehash}{980252df49c9c725a120aee1519288fc}
+      \strng{authorbibnamehash}{980252df49c9c725a120aee1519288fc}
+      \strng{authornamehash}{980252df49c9c725a120aee1519288fc}
+      \strng{authorfullhash}{6ff2ecbb0dace9a796d510f578f069a3}
+      \strng{authorfullhashraw}{6ff2ecbb0dace9a796d510f578f069a3}
+      \field{labelalpha}{Geb+19}
+      \field{sortinit}{G}
+      \field{sortinithash}{32d67eca0634bf53703493fb1090a2e8}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Theory and Practice of Logic Programming}
+      \field{number}{1}
+      \field{title}{Multi-shot {ASP} solving with clingo}
+      \field{volume}{19}
+      \field{year}{2019}
+      \field{pages}{27\bibrangedash 82}
+      \range{pages}{56}
+      \verb{doi}
+      \verb 10.1017/S1471068418000054
       \endverb
     \endentry
     \entry{garcez2023thirdwave}{article}{}{}
@@ -1296,6 +1430,53 @@
       \verb{doi}
       \verb 10.1016/S0004-3702(98)00023-X
       \endverb
+    \endentry
+    \entry{kokel2023reprel}{article}{}{}
+      \name{author}{4}{}{%
+        {{hash=b4e1fd0bd29c8420d2562a3eda53668a}{%
+           family={Kokel},
+           familyi={K\bibinitperiod},
+           given={Harsha},
+           giveni={H\bibinitperiod}}}%
+        {{hash=2d2cf08773e378fed9f7f13dee2188b6}{%
+           family={Natarajan},
+           familyi={N\bibinitperiod},
+           given={Sriraam},
+           giveni={S\bibinitperiod}}}%
+        {{hash=c8addc8f1d3acf0213ef98aadb8f59a6}{%
+           family={Ravindran},
+           familyi={R\bibinitperiod},
+           given={Balaraman},
+           giveni={B\bibinitperiod}}}%
+        {{hash=3a4ddda596180e30e863d614a08141f2}{%
+           family={Tadepalli},
+           familyi={T\bibinitperiod},
+           given={Prasad},
+           giveni={P\bibinitperiod}}}%
+      }
+      \list{publisher}{1}{%
+        {Springer}%
+      }
+      \strng{namehash}{149b5043a383d299c35a2dc8803b1657}
+      \strng{fullhash}{f3c89c19652a8ab0d2641c26582a4afe}
+      \strng{fullhashraw}{f3c89c19652a8ab0d2641c26582a4afe}
+      \strng{bibnamehash}{149b5043a383d299c35a2dc8803b1657}
+      \strng{authorbibnamehash}{149b5043a383d299c35a2dc8803b1657}
+      \strng{authornamehash}{149b5043a383d299c35a2dc8803b1657}
+      \strng{authorfullhash}{f3c89c19652a8ab0d2641c26582a4afe}
+      \strng{authorfullhashraw}{f3c89c19652a8ab0d2641c26582a4afe}
+      \field{labelalpha}{Kok+23}
+      \field{sortinit}{K}
+      \field{sortinithash}{c02bf6bff1c488450c352b40f5d853ab}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Neural Computing and Applications}
+      \field{number}{23}
+      \field{title}{{RePReL}: A unified framework for integrating relational planning and reinforcement learning for effective abstraction in discrete and continuous domains}
+      \field{volume}{35}
+      \field{year}{2023}
+      \field{pages}{16877\bibrangedash 16892}
+      \range{pages}{16}
     \endentry
     \entry{kowalski1986events}{article}{}{}
       \name{author}{2}{}{%
@@ -1782,6 +1963,51 @@
       \field{pages}{373\bibrangedash 381}
       \range{pages}{9}
     \endentry
+    \entry{muller2025using}{article}{}{}
+      \name{author}{3}{}{%
+        {{hash=9c736342bbade8795b79b7bf602d7684}{%
+           family={Müller},
+           familyi={M\bibinitperiod},
+           given={Henrik},
+           giveni={H\bibinitperiod}}}%
+        {{hash=a563a18ee2fd3399b1187f91b3ee8347}{%
+           family={Berg},
+           familyi={B\bibinitperiod},
+           given={Lukas},
+           giveni={L\bibinitperiod}}}%
+        {{hash=752e7b3c05f8277152ea44286065a69f}{%
+           family={Kudenko},
+           familyi={K\bibinitperiod},
+           given={Daniel},
+           giveni={D\bibinitperiod}}}%
+      }
+      \list{publisher}{1}{%
+        {Springer}%
+      }
+      \strng{namehash}{16946250eaee06db00447106f931c8a7}
+      \strng{fullhash}{16946250eaee06db00447106f931c8a7}
+      \strng{fullhashraw}{16946250eaee06db00447106f931c8a7}
+      \strng{bibnamehash}{16946250eaee06db00447106f931c8a7}
+      \strng{authorbibnamehash}{16946250eaee06db00447106f931c8a7}
+      \strng{authornamehash}{16946250eaee06db00447106f931c8a7}
+      \strng{authorfullhash}{16946250eaee06db00447106f931c8a7}
+      \strng{authorfullhashraw}{16946250eaee06db00447106f931c8a7}
+      \field{labelalpha}{MBK25}
+      \field{sortinit}{M}
+      \field{sortinithash}{4625c616857f13d17ce56f7d4f97d451}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Neural Computing and Applications}
+      \field{number}{23}
+      \field{title}{Using incomplete and incorrect plans to shape reinforcement learning in long-sequence sparse-reward tasks}
+      \field{volume}{37}
+      \field{year}{2025}
+      \field{pages}{18851\bibrangedash 18866}
+      \range{pages}{16}
+      \verb{doi}
+      \verb 10.1007/s00521-024-10615-2
+      \endverb
+    \endentry
     \entry{meli2024guidance}{article}{}{}
       \name{author}{3}{}{%
         {{hash=fde2c1bd09b1c1bf560f2a2c2637a175}{%
@@ -2241,6 +2467,80 @@
       \endverb
       \verb{url}
       \verb https://arxiv.org/abs/2604.25534
+      \endverb
+    \endentry
+    \entry{nauta2023anecdotal}{article}{}{}
+      \name{author}{9}{}{%
+        {{hash=e5165e7ac743cd4b61e7c5de59c457cd}{%
+           family={Nauta},
+           familyi={N\bibinitperiod},
+           given={Meike},
+           giveni={M\bibinitperiod}}}%
+        {{hash=3818c2792ac0d20eb081441827f64940}{%
+           family={Trienes},
+           familyi={T\bibinitperiod},
+           given={Jan},
+           giveni={J\bibinitperiod}}}%
+        {{hash=b3f4813fb35b68ee6fb912196020110f}{%
+           family={Pathak},
+           familyi={P\bibinitperiod},
+           given={Shreyasi},
+           giveni={S\bibinitperiod}}}%
+        {{hash=679b6a5cce17b74a2d0f7ad0e8b29cfd}{%
+           family={Nguyen},
+           familyi={N\bibinitperiod},
+           given={Elisa},
+           giveni={E\bibinitperiod}}}%
+        {{hash=b158cdc99035061273cc9e518cd98b66}{%
+           family={Peters},
+           familyi={P\bibinitperiod},
+           given={Michelle},
+           giveni={M\bibinitperiod}}}%
+        {{hash=34ff097ab3032d296a2d96701298e503}{%
+           family={Schmitt},
+           familyi={S\bibinitperiod},
+           given={Yasmin},
+           giveni={Y\bibinitperiod}}}%
+        {{hash=7c97f1438add156f7966e6feb2262b36}{%
+           family={Schlötterer},
+           familyi={S\bibinitperiod},
+           given={Jörg},
+           giveni={J\bibinitperiod}}}%
+        {{hash=b656093642c603568636864c63bd5ead}{%
+           family={Keulen},
+           familyi={K\bibinitperiod},
+           given={Maurice},
+           giveni={M\bibinitperiod},
+           prefix={van},
+           prefixi={v\bibinitperiod}}}%
+        {{hash=03c422f056a8e52b7f131d01ef415f41}{%
+           family={Seifert},
+           familyi={S\bibinitperiod},
+           given={Christin},
+           giveni={C\bibinitperiod}}}%
+      }
+      \strng{namehash}{cc91e2387aa44d7fc8625e4b882fab79}
+      \strng{fullhash}{2cb4f64c47fe2153dd9103b5c5f4e57a}
+      \strng{fullhashraw}{2cb4f64c47fe2153dd9103b5c5f4e57a}
+      \strng{bibnamehash}{cc91e2387aa44d7fc8625e4b882fab79}
+      \strng{authorbibnamehash}{cc91e2387aa44d7fc8625e4b882fab79}
+      \strng{authornamehash}{cc91e2387aa44d7fc8625e4b882fab79}
+      \strng{authorfullhash}{2cb4f64c47fe2153dd9103b5c5f4e57a}
+      \strng{authorfullhashraw}{2cb4f64c47fe2153dd9103b5c5f4e57a}
+      \field{labelalpha}{Nau+23}
+      \field{sortinit}{N}
+      \field{sortinithash}{22369a73d5f88983a108b63f07f37084}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{ACM Computing Surveys}
+      \field{number}{13s}
+      \field{title}{From Anecdotal Evidence to Quantitative Evaluation Methods: A Systematic Review on Evaluating Explainable {AI}}
+      \field{volume}{55}
+      \field{year}{2023}
+      \field{pages}{1\bibrangedash 42}
+      \range{pages}{42}
+      \verb{doi}
+      \verb 10.1145/3583558
       \endverb
     \endentry
     \entry{papoudakis2021benchmarking}{inproceedings}{}{}
@@ -3335,6 +3635,8 @@
       \endverb
     \endentry
   \enddatalist
+  \missing{furelos2021induction}
+  \missing{icarte2018reward}
   \missing{kautz2022third}
 \endrefsection
 \endinput

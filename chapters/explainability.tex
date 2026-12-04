@@ -1,182 +1,205 @@
-\chapter{Explaining Reinforcement Learning through Symbolic Policy Representations}\label{ch:explainability}
+\chapter{Explaining Reinforcement Learning through Symbolic Policy Representations}
+\label{ch:explainability}
 
+The previous chapters investigated how symbolic policy representations can be learned from experience and exploited to improve reinforcement learning. This chapter considers a different use of these representations: explaining and analysing the behaviour of RL agents without modifying their underlying policies.
+
+Logical policy approximations obtained through Inductive Logic Programming (ILP) describe the conditions associated with the actions selected by an agent. Although the resulting rules can be inspected directly, their interpretability alone provides limited information about how accurately they represent the original policy, which aspects of the agent's behaviour they capture, and how this behaviour evolves during training.
+
+This chapter presents the framework introduced in~\cite{veronese2026explaining}, which defines a set of quantitative metrics for evaluating logical policy approximations. These metrics are employed to investigate action-specific learning dynamics, the relevance of symbolic features, and the similarities and differences between policies. Their application is investigated in single-agent and multi-agent reinforcement learning settings, including the evaluation of logical approximations across different task configurations.
 
 \section{Quantifying Policy Explainability}
 \label{sec:explanation-metrics}
 
-Explainable Reinforcement Learning (XRL) aims to make the behaviour of learned agents more understandable. Existing approaches include feature-attribution methods, visual explanations, policy summaries, and interpretable approximations of learned decision-making strategies. These methods provide different perspectives on an agent's behaviour, but assessing the quality and usefulness of their explanations remains challenging.
+Several approaches to Explainable Reinforcement Learning (XRL) aim to provide interpretable representations of learned policies. These include the extraction of decision trees~\cite{bastani2018verifiable}, programmatic policy representations~\cite{verma2018programmatically}, and symbolic rules learned through ILP~\cite{hazra2023deep}. Other approaches summarise agent behaviour by identifying representative states or trajectories~\cite{amir2019summarizing,sequeira2020interestingness}. While these methods provide different ways of inspecting learned policies, the systematic evaluation of the resulting explanations remains an open problem.
 
-An important distinction is that between the interpretability of an explanation and its correspondence with the policy being explained. A compact logical representation may be easy to inspect, but this does not necessarily mean that it accurately captures the agent's decisions. Conversely, a representation that closely reproduces observed behaviour may still be difficult to interpret if it contains many rules or relies on complex combinations of features.
+An important distinction is that between the interpretability of a representation and its fidelity to the original policy. A compact logical representation may be easy to inspect without accurately describing the agent's decisions. Conversely, a representation that closely reproduces observed behaviour may contain numerous rules or complex combinations of features, making it difficult to interpret. The availability of an interpretable policy representation therefore does not, by itself, establish the quality of the explanation.
 
-The evaluation of explanations in reinforcement learning has often relied on user-centred criteria, including comprehensibility, fidelity, and the usefulness of explanations for understanding agent decisions. Such evaluations remain important, but they can be complemented by quantitative measures that do not depend on a particular user or application. Moreover, conventional measures of fidelity or feature importance do not necessarily reveal how different parts of a policy evolve during training or how the policies of multiple agents relate to one another.
+The evaluation of explanations has traditionally considered properties such as comprehensibility, fidelity, completeness and stability. Recent frameworks, such as LEAF~\cite{amparore2021trust} and Co-12~\cite{nauta2023anecdotal}, have investigated more systematic approaches to evaluating these properties. However, quantitative evaluation in XRL introduces additional requirements related to the sequential nature of decision-making and the evolution of policies during training. For instance, agents achieving similar returns may follow different strategies, and different parts of a policy may stabilise at different stages of learning. In multi-agent settings, understanding the training process also requires examining the relationships between the policies of interacting agents.
 
-The approach introduced in \cite{veronese2026explaining} addresses these questions by defining four metrics for logical policy approximations: activation rate, feature coverage, syntactic distance, and semantic distance. The first two evaluate properties of an individual symbolic representation, while the latter two compare different representations. Together, they provide complementary information about the decisions captured by the learned rules and the structure and behaviour of the corresponding policies.
+To address these aspects, we introduce four quantitative metrics for logical policy approximations~\cite{veronese2026explaining}: activation rate, feature coverage, syntactic distance and semantic distance. Activation rate measures the correspondence between logical rules and observed action choices, while feature coverage quantifies the occurrence of symbolic features in the learned rules. Syntactic and semantic distances compare logical approximations in terms of their structure and the conclusions they derive, respectively. These metrics can be computed for individual actions or entire policy representations, supporting a more fine-grained analysis of agent behaviour than that provided by aggregate performance measures alone.
 
 \paragraph{Extracting logical explanations from execution traces.}
 
-The starting point is a policy $\pi$ learned by an RL agent, which we treat as a black-box decision-making model. We assume that the agent can be evaluated to collect execution traces containing the states it encounters and the actions it selects.
+Given a policy $\pi$ learned by an RL agent, our objective is to obtain a logical approximation of its behaviour without requiring access to the internal structure of the policy. To this end, we collect a set of execution traces $\mathcal{T}=\{\tau_1,\ldots,\tau_N\}$, where each trace $\tau_i$ consists of a sequence of state-action pairs.
 
-Given a collection of execution traces
+Following the methodology presented in Section~\ref{sec:learning-experience}, we employ the symbolic feature and action vocabularies $\mathcal{F}$ and $\mathcal{A}$ and the corresponding labelling functions $\ell_{\mathcal{F}}$ and $\ell_{\mathcal{A}}$ to construct an ILP task. Each observed state-action pair $(s,a)$ is encoded as a positive context-dependent partial interpretation (CDPI) with
 \[
-    \mathcal{T}
-    =
-    \{\tau_1,\ldots,\tau_N\},
+    C=\ell_{\mathcal{F}}(s), \qquad
+    e^{\mathrm{inc}}=\{\ell_{\mathcal{A}}(a)\}, \qquad
+    e^{\mathrm{exc}}=\{\ell_{\mathcal{A}}(a')\mid a'\in A\setminus\{a\}\}.
 \]
-where each trace $\tau_i$ consists of state-action pairs, we construct an ILP task using the symbolic feature and action vocabularies $\mathcal{F}$ and $\mathcal{A}$ introduced in Chapter~\ref{ch:symbolic-learning}.
+In the considered domains, $\ell_{\mathcal{A}}$ is bijective, so the included and excluded sets distinguish the selected action from all other available actions.
 
-The feature labelling function $\ell_{\mathcal F}$ translates the information available to the agent into ground symbolic facts, while $\ell_{\mathcal A}$ provides a symbolic representation of its actions. As in Section~\ref{sec:learning-experience}, these representations are used to construct context-dependent learning examples from the observed state-action pairs.
+The background knowledge $B$ specifies the domains of the variables used in the logical representation, while the hypothesis space $S_M$ contains normal ASP rules whose heads represent actions and whose bodies contain symbolic feature literals and numerical comparisons. We employ ILASP~\cite{law2014inductive} to solve the resulting learning task and obtain a hypothesis $H\subseteq S_M$ approximating the behaviour observed in the execution traces.
 
-The examples are then provided to ILASP, together with background knowledge $B$ and a hypothesis space $S_M$. The result is a hypothesis $H\subseteq S_M$ consisting of logical action-selection rules intended to describe the behaviour observed in the execution traces.
-
-Unlike the methods presented in Chapter~\ref{ch:symbolic-guidance}, these rules are not used to influence the agent's learning process. Instead, $H$ provides a symbolic approximation of the policy $\pi$ that can be inspected and evaluated after the experience has been collected.
-
-The distinction is important because the objective is not to identify rules that lead to high return, but to understand the decisions made by the policy being examined. A logical approximation should therefore be evaluated according to how well it describes those decisions, rather than according to whether its recommendations would improve the performance of another agent.
+Unlike the symbolic policies employed in Chapter~\ref{ch:symbolic-guidance}, the learned rules are not used to guide action selection or policy optimisation. The objective is to describe the decisions made by the original agent, independently of their contribution to the return.
 
 \begin{figure}[tbp]
     \centering
-    %\includegraphics[width=\textwidth]
-    %    {figures/jair_explainability_framework.pdf}
-    \caption{Overview of the framework for extracting and
-    evaluating logical policy approximations from RL
-    execution traces. Reproduced from
-    \cite{veronese2026explaining}.}
+    %\includegraphics[width=\textwidth]{figures/jair_explainability_framework.pdf}
+    \caption{Overview of the framework for extracting and evaluating logical policy approximations from RL execution traces. Reproduced from~\cite{veronese2026explaining}.}
     \label{fig:explanation-framework}
 \end{figure}
 
-Figure~\ref{fig:explanation-framework} illustrates the overall framework. Execution traces collected from an RL agent, together with a user-defined symbolic description of the domain, are used to construct an ILP task. The resulting hypothesis $H$ provides a logical approximation of the agent's policy, which can then be evaluated through the proposed explainability metrics.
+Figure~\ref{fig:explanation-framework} illustrates the overall framework, from the construction of the ILP task to the quantitative evaluation of the learned logical policy approximation.
 
-An important step is assessing how accurately the learned rules describe the original policy. Although ILP produces a hypothesis that explains the supplied examples, this does not establish that the resulting representation faithfully captures the agent's behaviour in general. We therefore evaluate the correspondence between the actions derived by the logical rules and those actually selected by the agent in its execution traces.
+As a running example, consider the Intersection domain introduced in Section~\ref{sec:experimental-domains}. The symbolic action vocabulary is $\mathcal{A}=\{\mathtt{slower},\mathtt{idle},\mathtt{faster}\}$, while the symbolic features describe the distance and relative position of surrounding vehicles and whether they are crossing the intersection. The logical policy approximation extracted at the final training checkpoint in~\cite{veronese2026explaining} consists of the following rules:
+\begin{align*}
+    \mathtt{slower}\ &\mathtt{:-\ obs\_is\_crossing(V1),\ obs\_is\_close(V1,35).}\\
+    \mathtt{idle}\ &\mathtt{:-\ obs\_is\_crossing(V1),\ obs\_is\_close(V1,55),}\\
+    &\phantom{\mathtt{:-\ }}\mathtt{obs\_is\_far(V1,50).}\\
+    \mathtt{faster}\ &\mathtt{:-\ not\ obs\_is\_crossing(V1),\ obs\_is\_far(V1,45).}
+\end{align*}
+The rules associate the agent's speed regulation with the distance of surrounding vehicles and whether they are crossing the intersection. Although these rules provide an interpretable description of the agent's behaviour, their reliability must be assessed by evaluating their correspondence with the decisions made by the original policy.
 
-This evaluation is performed through the activation rate, which measures the proportion of observed action choices supported by the learned rules. It can be computed for individual rules, specific actions, or the complete logical approximation, allowing us to distinguish between parts of the policy that are accurately represented and those that are more difficult to capture.
-
-The remaining metrics provide complementary information about the extracted representation. Feature coverage examines which environmental concepts occur in the rules, while syntactic and semantic distances allow us to compare approximations learned at different training stages or from different agents.
-
-For the following definitions, we use
-\[
-    AS_H(C)
-\]
-to denote the answer set obtained by evaluating the hypothesis $H$ with background knowledge $B$ and a symbolic context $C$, following the notation established in Chapter~\ref{ch:symbolic-learning}. In particular, the context associated with a state $s$ is given by $\ell_{\mathcal F}(s)$. The considered logical programs are assumed to admit a unique answer set for the contexts being evaluated.
+In the following, we use $AS_H(C)$ to denote the answer set of the program $B\cup H\cup C$, following the notation established in Chapter~\ref{ch:learning}. In particular, the symbolic context associated with a state $s$ is given by $C=\ell_{\mathcal{F}}(s)$. We assume that the considered programs admit a unique answer set for each evaluated context.
 
 \paragraph{Activation rate.}
 
-The first metric evaluates the quality of the logical policy approximation by measuring how frequently its rules account for the actions selected by the original agent. Besides assessing the correspondence between the extracted representation and observed behaviour, activation rate provides action-specific information about which decisions are more consistently captured by the symbolic rules.
+Activation rate measures how frequently the rules composing a logical policy approximation support the actions selected by the original agent. It can be computed for individual rules, specific actions, or the complete hypothesis, allowing us to assess which parts of the agent's behaviour are more accurately represented.
 
-Consider a rule $r\in H$ with head $h_r$ and body $B_r$. The rule expresses a condition under which the action represented by $h_r$ can be derived from the symbolic description of the environment. To assess its correspondence with the agent's behaviour, we examine the states in which the agent performs an action represented by that head and determine how often the rule derives the observed action.
-
-Let $\mathcal{D}$ denote the collection of state-action pairs extracted from the execution traces. For a rule $r$, we define the subset
+Let $\mathcal{D}$ denote the multiset of state-action pairs extracted from the execution traces $\mathcal{T}$, retaining repeated occurrences of identical pairs. Given a rule $r\in H$ with head $h_r$ and body $B_r$, we define
 \[
     \mathcal{D}_r
     =
     \left\{
         (s,a)\in\mathcal{D}
         \;\middle|\;
-        \ell_{\mathcal A}(a)\in\mathcal{H}(h_r)
+        \ell_{\mathcal{A}}(a)\in\mathcal{H}(h_r)
     \right\},
 \]
-where $\mathcal{H}(h_r)$ denotes the set of ground instances of the rule head.
+where $\mathcal{H}(h_r)$ denotes the set of ground instances of the rule head and $\mathcal{D}_r$ retains the multiplicities of the corresponding elements in $\mathcal{D}$.
 
-The activation rate of $r$ is defined as
+The activation rate of rule $r$ is defined as
 \begin{equation}
     \alpha(r)
     =
     \frac{
         \left|
-        \left\{
-            (s,a)\in\mathcal{D}_r
-            \;\middle|\;
-            \ell_{\mathcal A}(a)
-            \in
-            AS_{\{r\}}(\ell_{\mathcal F}(s))
-        \right\}
+            \left\{
+                (s,a)\in\mathcal{D}_r
+                \;\middle|\;
+                \ell_{\mathcal{A}}(a)\in AS_{\{r\}}(\ell_{\mathcal{F}}(s))
+            \right\}
         \right|
     }{
         |\mathcal{D}_r|
     },
     \label{eq:explanation-activation-rule}
 \end{equation}
-provided that the corresponding action has been observed at least once.
+provided that $|\mathcal{D}_r|>0$. That is, whenever the agent selects an action represented by the head of $r$, we evaluate whether the rule derives that action in the corresponding symbolic context. The resulting value represents the proportion of observed executions of the action accounted for by the rule.
 
-The metric measures the proportion of observed executions of an action that are explained by the rule. A high activation rate indicates that the conditions expressed by the rule hold in a large fraction of the situations where the agent selects that action. A low value indicates that the rule accounts for only a smaller part of the corresponding behaviour.
-
-A symbolic policy may contain several rules associated with the same action. Evaluating each rule separately provides information about the relevance of individual explanations, but does not capture their combined ability to describe the agent's decisions. We therefore also consider the activation rate at the level of symbolic actions.
-
-For a symbolic action predicate $\mathsf{a}\in\mathcal{A}$, let $\mathcal{D}_{\mathsf{a}}$ be the set of observed state-action pairs whose action is represented by a ground instance of $\mathsf{a}$. The action-level activation rate is
+Since a logical policy approximation may contain multiple rules associated with the same action, we also define activation rate at the action level. For a symbolic action predicate $\mathsf{a}\in\mathcal{A}$, let
+\[
+    \mathcal{D}_{\mathsf{a}}
+    =
+    \left\{
+        (s,a)\in\mathcal{D}
+        \;\middle|\;
+        \ell_{\mathcal{A}}(a)\in\mathcal{H}(\mathsf{a})
+    \right\}.
+\]
+The activation rate of action $\mathsf{a}$ is defined as
 \begin{equation}
     \alpha(\mathsf{a})
     =
     \frac{
         \left|
-        \left\{
-            (s,a)\in\mathcal{D}_{\mathsf{a}}
-            \;\middle|\;
-            \ell_{\mathcal A}(a)
-            \in
-            AS_H(\ell_{\mathcal F}(s))
-        \right\}
+            \left\{
+                (s,a)\in\mathcal{D}_{\mathsf{a}}
+                \;\middle|\;
+                \ell_{\mathcal{A}}(a)\in AS_H(\ell_{\mathcal{F}}(s))
+            \right\}
         \right|
     }{
         |\mathcal{D}_{\mathsf{a}}|
-    }.
+    },
     \label{eq:explanation-activation-action}
 \end{equation}
+provided that $|\mathcal{D}_{\mathsf{a}}|>0$. Unlike Equation~\ref{eq:explanation-activation-rule}, this definition evaluates the complete hypothesis $H$, accounting for the combined contribution of all rules associated with the action without counting overlapping rule activations multiple times.
 
-Unlike the rule-level measure, this definition evaluates the complete hypothesis $H$. An observed action is considered explained when at least one of the applicable rules derives its symbolic representation.
+Finally, the activation rate of the complete logical policy approximation is defined as
+\begin{equation}
+    \alpha(H)
+    =
+    \frac{
+        \left|
+            \left\{
+                (s,a)\in\mathcal{D}
+                \;\middle|\;
+                \ell_{\mathcal{A}}(a)\in AS_H(\ell_{\mathcal{F}}(s))
+            \right\}
+        \right|
+    }{
+        |\mathcal{D}|
+    }.
+    \label{eq:explanation-activation-global}
+\end{equation}
+This measure quantifies the overall correspondence between the logical approximation and the observed behaviour of the agent. Equivalently, it can be expressed as a weighted average of the action-level activation rates, where the weight of each action is proportional to its frequency in the execution traces.
 
-The resulting measure allows us to distinguish between actions that are consistently captured by the logical approximation and actions whose behaviour is more difficult to describe.
+Consider the logical policy approximation learned in the Intersection domain. A high activation rate for the rule associated with $\mathtt{slower}$ indicates that the agent frequently decelerates in situations where another vehicle is crossing the intersection within the specified distance threshold. Conversely, a lower activation rate for $\mathtt{idle}$ indicates that the corresponding rule captures a smaller proportion of the situations in which the agent maintains its current speed.
 
-For instance, in the Intersection domain, the agent controls a vehicle approaching a road intersection and can accelerate, decelerate, or maintain its current speed. A learned rule might associate deceleration with the presence of another vehicle crossing nearby. A high activation rate for this rule would indicate that the condition frequently holds when the agent chooses to decelerate.
+Activation rate therefore provides information about the quality of individual parts of the logical approximation that may be concealed by its aggregate value. Tracking this metric during training allows us to investigate whether the behaviour associated with specific actions becomes more consistently represented as the agent learns. Moreover, evaluating the same rules over execution traces collected in different task configurations provides a means of assessing their generalisation.
 
-The same reasoning applies at the action level. If the approximation achieves a high activation rate for deceleration but a lower rate for maintaining speed, this suggests that the former decision is more consistently described by the available symbolic features and rules.
-
-Importantly, activation rate evaluates correspondence with observed behaviour, not the optimality of the corresponding decisions. It also measures how often selected actions are supported by the rules, rather than directly measuring how often the rules recommend actions that the agent does not select. The metric therefore provides a particular perspective on policy fidelity, which should be interpreted alongside other evidence.
+Importantly, activation rate measures the correspondence between symbolic recommendations and observed actions, independently of their optimality. It does not penalise the derivation of actions other than the one selected by the agent and therefore measures coverage of the observed behaviour rather than complete policy fidelity.
 
 \paragraph{Feature coverage.}
 
-Activation rate evaluates the correspondence between a logical policy approximation and observed actions. A complementary question concerns the symbolic features used to express the agent's decisions.
-
-The feature coverage metric measures the relative frequency with which a feature appears in the bodies of the rules composing a hypothesis. This provides a way to identify the environmental concepts that are most prominent in the learned logical representation.
+While activation rate evaluates the correspondence between a logical policy approximation and observed actions, feature coverage quantifies the relative frequency with which symbolic features occur in the learned rules.
 
 Let $\mathcal{F}_H\subseteq\mathcal{F}$ denote the set of symbolic features occurring in the bodies of the rules in $H$. For each feature $\mathsf{f}\in\mathcal{F}_H$, its coverage is defined as
 \begin{equation}
     \phi(\mathsf{f})
     =
     \frac{
-        \displaystyle
-        \sum_{r\in H}
+        \displaystyle\sum_{r\in H}
         \operatorname{occ}(\mathsf{f},B_r)
     }{
-        \displaystyle
-        \sum_{r\in H}|B_r|
+        \displaystyle\sum_{r\in H}|B_r|
     },
     \label{eq:explanation-feature-coverage}
 \end{equation}
-where $\operatorname{occ}(\mathsf{f},B_r)$ counts the occurrences of feature $\mathsf{f}$ in the body of rule $r$, and $|B_r|$ is the number of body literals.
+where $\operatorname{occ}(\mathsf{f},B_r)$ counts the occurrences of predicate $\mathsf{f}$ in the body of rule $r$, independently of its arguments and whether it occurs positively or under default negation, and $|B_r|$ denotes the number of body literals. Features that do not occur in the hypothesis have zero coverage.
 
-Feature coverage therefore measures the proportion of the logical representation devoted to a given feature. A feature appearing frequently across the rules receives a higher coverage value, while a feature that rarely occurs receives a lower value.
+Consider the logical policy approximation previously introduced for the Intersection domain. The predicate $\mathtt{obs\_is\_crossing}$ occurs in each of the three rules, while $\mathtt{obs\_is\_close}$ and $\mathtt{obs\_is\_far}$ each occur twice. Since the hypothesis contains seven body literals in total, their feature coverage values are
+\[
+    \phi(\mathtt{obs\_is\_crossing})=\frac{3}{7},\qquad
+    \phi(\mathtt{obs\_is\_close})=\frac{2}{7},\qquad
+    \phi(\mathtt{obs\_is\_far})=\frac{2}{7}.
+\]
+The remaining predicates in $\mathcal{F}$ have zero coverage. These values show that the extracted rules describe the agent's speed regulation in terms of the distance of surrounding vehicles and whether they are crossing the intersection.
 
-In the Intersection domain, for example, symbolic predicates may describe whether another vehicle is crossing the intersection, its distance from the agent, or whether it occupies the same lane. Feature coverage can reveal which of these concepts are most frequently used in the rules explaining the agent's acceleration and deceleration decisions.
+Feature coverage can also be computed for individual actions. Given a symbolic action $\mathsf{a}\in\mathcal{A}$, we restrict the hypothesis to the rules whose heads correspond to $\mathsf{a}$, obtaining
+\[
+    H_{\mathsf{a}}=\{r\in H\mid h_r=\mathsf{a}\}.
+\]
+The action-specific feature coverage is then defined as
+\begin{equation}
+    \phi(\mathsf{f};H_{\mathsf{a}})
+    =
+    \frac{
+        \displaystyle\sum_{r\in H_{\mathsf{a}}}
+        \operatorname{occ}(\mathsf{f},B_r)
+    }{
+        \displaystyle\sum_{r\in H_{\mathsf{a}}}|B_r|
+    },
+    \label{eq:explanation-feature-coverage-action}
+\end{equation}
+provided that the denominator is nonzero. This formulation allows us to identify features that are particularly prominent in the rules associated with specific actions, even when their coverage across the complete hypothesis is low.
 
-This provides an alternative perspective to conventional feature-importance methods. Rather than measuring the sensitivity of a neural network's output to its input variables, feature coverage examines the role of symbolic concepts in the extracted policy representation.
+Unlike conventional feature-attribution methods, feature coverage does not measure the sensitivity of the original policy to its inputs. Instead, it characterises the use of symbolic features in the extracted representation. A high coverage value does not necessarily imply a strong influence on the original policy, since the occurrence of a feature also depends on the symbolic vocabulary, the hypothesis space and the inductive learning procedure.
 
-The distinction also introduces a limitation. A feature with high coverage is prominent in the learned explanation, but this does not necessarily establish that it has a strong causal influence on the original neural policy. Its frequency may also depend on the selected symbolic vocabulary, the restrictions of the hypothesis space, and the preferences of the inductive learning procedure.
-
-Nevertheless, comparing feature coverage across different logical approximations can reveal how the concepts used to explain agent behaviour change over time. It can also help identify features that consistently appear in explanations of different agents, or features whose relevance appears to vary across environments.
+Comparing feature coverage across hypotheses extracted at different training checkpoints or from different agents allows us to examine how the environmental concepts used to describe their decisions evolve. Furthermore, identifying predicates that rarely occur in the learned rules can inform the refinement of the symbolic vocabulary. In Section~\ref{sec:explanation-dynamics}, we complement this analysis with a perturbation procedure that evaluates the sensitivity of the logical approximation to changes in individual features.
 
 \paragraph{Syntactic distance.}
 
-The previous metrics evaluate properties of individual logical representations. To analyse the evolution of policies during training, or compare policies learned by different agents, we also need measures of similarity between symbolic hypotheses.
+While activation rate and feature coverage evaluate properties of individual logical policy approximations, syntactic distance measures the structural differences between two hypotheses by comparing the rule bodies associated with each action.
 
-The first comparison considers their syntactic structure. Two hypotheses may describe the same actions using different rules, and comparing these rules can reveal changes in the conditions associated with particular decisions.
-
-Let $H_1$ and $H_2$ be two logical policy approximations. For a symbolic action head $\mathsf{a}\in\mathcal{A}$, we define
+Let $H_1$ and $H_2$ be two logical policy approximations defined over the same symbolic feature and action vocabularies. For a symbolic action $\mathsf{a}\in\mathcal{A}$, we define
 \[
     \mathcal{B}_{\mathsf{a}}(H)
     =
-    \left\{
-        B_r
-        \;\middle|\;
-        r\in H,\ h_r=\mathsf{a}
-    \right\},
+    \{B_r\mid r\in H,\ h_r=\mathsf{a}\},
 \]
 that is, the set of rule bodies associated with $\mathsf{a}$ in hypothesis $H$.
 
@@ -186,20 +209,15 @@ The syntactic distance between $H_1$ and $H_2$ for action $\mathsf{a}$ is define
     =
     1-
     \frac{
-        |\mathcal{B}_{\mathsf{a}}(H_1)
-        \cap
-        \mathcal{B}_{\mathsf{a}}(H_2)|
+        |\mathcal{B}_{\mathsf{a}}(H_1)\cap\mathcal{B}_{\mathsf{a}}(H_2)|
     }{
-        |\mathcal{B}_{\mathsf{a}}(H_1)
-        \cup
-        \mathcal{B}_{\mathsf{a}}(H_2)|
+        |\mathcal{B}_{\mathsf{a}}(H_1)\cup\mathcal{B}_{\mathsf{a}}(H_2)|
     }.
     \label{eq:explanation-syntactic-distance}
 \end{equation}
+This corresponds to the Jaccard distance between the sets of rule bodies associated with the same action. A distance of zero indicates that the two hypotheses contain identical sets of rule bodies for that action, while a distance of one indicates that they have no rule bodies in common. When both sets are empty, we define the distance to be zero.
 
-This is the Jaccard distance between the sets of rule bodies associated with the same action. Its value lies between zero and one whenever the denominator is nonzero. A distance of zero indicates that the compared sets contain the same rule bodies, while a distance of one indicates that they have no elements in common.
-
-The measure can also be aggregated over the symbolic action vocabulary to obtain an overall distance between two theories:
+To compare the complete logical policy approximations, we compute the average syntactic distance over the symbolic action vocabulary:
 \begin{equation}
     \overline{\Delta}_{\mathrm{syn}}(H_1,H_2)
     =
@@ -208,16 +226,17 @@ The measure can also be aggregated over the symbolic action vocabulary to obtain
     \Delta_{\mathrm{syn}}(\mathsf{a};H_1,H_2).
     \label{eq:explanation-syntactic-distance-global}
 \end{equation}
+Each action contributes equally to the overall distance, independently of its execution frequency or the number of rules associated with it.
 
-Syntactic distance is particularly useful for comparing policies extracted from different stages of reinforcement learning. If the hypotheses learned from consecutive training checkpoints become increasingly similar, this suggests that the logical conditions associated with the agent's decisions are stabilising.
+Syntactic distance can be used to analyse the evolution of logical policy approximations during RL training. By comparing hypotheses extracted at different training checkpoints, we can investigate whether the logical conditions associated with individual actions progressively stabilise. We refer to this analysis as \emph{syntactic convergence}. The metric can also be employed to compare approximations extracted from different agents, identifying similarities and differences in their symbolic representations.
 
-However, structural similarity is not necessarily equivalent to behavioural similarity. Two logically equivalent rules may differ syntactically, and even small changes in a rule can substantially affect the states in which it applies. Consequently, syntactic distance should not be interpreted as a direct measure of behavioural disagreement between policies.
+However, syntactic differences do not necessarily correspond to differences in the represented behaviour. For instance, changing the distance threshold in the body of the $\mathtt{slower}$ rule of the Intersection policy produces a syntactically different rule, although the two rules may derive the same action in most of the observed contexts. Syntactic distance therefore characterises structural differences between logical policy approximations without accounting for their semantic consequences.
 
 \paragraph{Semantic distance.}
 
-To complement the structural comparison, we introduce a semantic distance that evaluates how two symbolic theories behave under the same environmental conditions.
+Semantic distance complements the syntactic comparison by measuring the differences between the conclusions derived by two logical policy approximations under the same environmental conditions.
 
-Given a symbolic context $C$, we evaluate two hypotheses $H_1$ and $H_2$ and compare the answer sets they produce. The semantic distance is defined as
+Given a symbolic context $C=\ell_{\mathcal{F}}(s)$ and two hypotheses $H_1$ and $H_2$, we define their semantic distance as
 \begin{equation}
     \Delta_{\mathrm{sem}}(C;H_1,H_2)
     =
@@ -229,16 +248,9 @@ Given a symbolic context $C$, we evaluate two hypotheses $H_1$ and $H_2$ and com
     }.
     \label{eq:explanation-semantic-distance}
 \end{equation}
+This corresponds to the Jaccard distance between the answer sets obtained by evaluating the two hypotheses over the same symbolic context. A distance of zero indicates that the two hypotheses derive identical answer sets, while a distance of one indicates that their answer sets have no atoms in common. As for syntactic distance, we define the distance between two empty sets to be zero.
 
-This measure evaluates the overlap between the logical conclusions derived by the two theories when given the same context. A low distance indicates that the theories produce similar answer sets, whereas a high distance indicates that their conclusions differ substantially.
-
-To compare hypotheses over a collection of environmental conditions, let
-\[
-    \mathcal{C}
-    =
-    \{C_1,\ldots,C_m\}
-\]
-be a set of grounded symbolic contexts. We define the average semantic distance as
+To compare hypotheses over multiple environmental conditions, given a collection of symbolic contexts $\mathcal{C}=\{C_1,\ldots,C_m\}$, we define the average semantic distance as
 \begin{equation}
     \overline{\Delta}_{\mathrm{sem}}(\mathcal{C};H_1,H_2)
     =
@@ -248,224 +260,173 @@ be a set of grounded symbolic contexts. We define the average semantic distance 
     \label{eq:explanation-semantic-distance-global}
 \end{equation}
 
-As with syntactic distance, semantic distance can also be evaluated for individual actions. This is achieved by restricting each hypothesis to the subset of rules whose heads correspond to the action under examination, and evaluating the resulting theories over the same contexts.
+Semantic distance can also be computed at the action level. Given a symbolic action $\mathsf{a}\in\mathcal{A}$, we restrict the two hypotheses to their respective subsets $H_{1,\mathsf{a}}$ and $H_{2,\mathsf{a}}$ of rules associated with $\mathsf{a}$. The action-specific semantic distance is then given by
+\begin{equation}
+    \overline{\Delta}_{\mathrm{sem}}(\mathcal{C};H_{1,\mathsf{a}},H_{2,\mathsf{a}})
+    =
+    \frac{1}{m}
+    \sum_{i=1}^{m}
+    \Delta_{\mathrm{sem}}(C_i;H_{1,\mathsf{a}},H_{2,\mathsf{a}}).
+    \label{eq:explanation-semantic-distance-action}
+\end{equation}
+This formulation allows us to identify differences between the behaviours associated with individual actions that may be concealed when comparing the complete hypotheses.
 
-This distinction between global and action-specific comparisons is particularly relevant in reinforcement learning. An agent may preserve the strategy associated with some actions while changing how it selects others. A global measure alone may conceal these differences, whereas action-specific distances can reveal which parts of the policy have changed.
+Syntactic and semantic distances provide complementary information about logical policy approximations. Two hypotheses may exhibit a high syntactic distance while deriving the same actions in most of the evaluated contexts. Conversely, small changes in the rule bodies may substantially affect the conclusions derived by the hypotheses. By comparing the semantics of approximations extracted at different training checkpoints, we can investigate whether the behaviour described by the rules stabilises despite changes in their syntactic structure. We refer to this analysis as \emph{semantic convergence}.
 
-Syntactic and semantic distances provide complementary perspectives. Two hypotheses may contain different rules but derive similar conclusions across the evaluated contexts. In this case, syntactic distance can be high while semantic distance remains low, indicating that structural changes do not necessarily correspond to changes in the behaviour represented by the rules.
-
-Conversely, small differences in the logical conditions can lead to different action recommendations in important states. Semantic distance can reveal these differences even when the overall structure of the hypotheses remains similar.
-
-The semantic measure depends on the contexts used for evaluation. A low distance over a particular collection of states indicates agreement under those conditions, but does not establish equivalence over the entire state space. Comparing theories in different environmental configurations can therefore provide further evidence about the stability and generalisation of the behaviour described by their rules.
+Unlike syntactic distance, semantic distance depends on the collection of contexts used for evaluation. A low semantic distance indicates agreement between the two hypotheses over the evaluated contexts, but does not establish their logical equivalence or the equivalence of the underlying RL policies. The choice of contexts is therefore particularly relevant when comparing policies across different agents or environmental configurations.
 
 \paragraph{Interpreting the metrics together.}
 
-The four metrics capture different properties of logical policy approximations. Activation rate evaluates the correspondence between symbolic rules and observed action choices, while feature coverage describes the prominence of environmental concepts in the learned representation. Syntactic and semantic distances instead allow us to compare explanations extracted from different policies or training stages.
+The proposed metrics evaluate complementary properties of logical policy approximations rather than providing a single measure of explainability. Activation rate is particularly important when interpreting the other metrics, as the conclusions drawn from a logical approximation depend on how accurately it represents the original policy. For instance, a low semantic distance between two hypotheses provides limited evidence of behavioural agreement if their activation rates are also low. Similarly, high feature coverage is more informative when the rules containing the corresponding feature consistently account for observed decisions.
 
-These perspectives are complementary. A policy approximation may have a relatively high activation rate while relying on a small subset of the available symbolic features. Similarly, two explanations may differ substantially in their syntactic structure while producing similar conclusions under the same conditions.
-
-The metrics also have different limitations. Activation rate depends on the execution traces used for evaluation and does not establish that the symbolic approximation captures every aspect of the original policy. Feature coverage reflects the structure of the learned rules, rather than directly measuring the causal importance of features in the neural model. Finally, syntactic and semantic distances compare symbolic approximations, so their interpretation depends on how faithfully those approximations represent the policies from which they were extracted.
-
-For these reasons, the metrics are not intended to produce a single numerical measure of explainability. Instead, they provide quantitative evidence about distinct aspects of the learned representations and the behaviours they describe.
-
-Their main value emerges when they are applied across different stages of reinforcement learning or to multiple agents operating in the same environment. In these settings, the metrics can reveal changes in action-specific behaviour, the stabilisation of symbolic policies, and similarities or differences between agents that are not apparent from their returns alone. We examine these applications in the following section.
-
-
+The combined use of these metrics allows us to distinguish between the quality of a logical approximation, the prominence of individual features, and the structural and semantic properties of the represented policies. Their application across training checkpoints, agents and task configurations provides a means of investigating learning dynamics, multi-agent behaviour and generalisation, as discussed in the following section.
 
 \section{Analysing Learning Dynamics and Multi-Agent Behaviour}
 \label{sec:explanation-dynamics}
 
-The metrics introduced in the previous section provide a quantitative description of logical policy approximations. Their usefulness, however, extends beyond evaluating a single representation extracted from a trained agent. By learning symbolic approximations at different stages of training, or from different agents operating in the same environment, we can investigate how their decision-making behaviour develops and how their policies relate to one another.
+By extracting logical policy approximations at different training checkpoints, we can apply the proposed metrics to investigate how the behaviour of RL agents evolves during learning. In multi-agent settings, the same metrics can be used to compare the policies of interacting agents, providing information about their individual strategies and relationships that cannot be obtained from return curves alone.
 
-Previous approaches to explaining reinforcement learning have explored ways to summarise agent behaviour from selected states or trajectories. For instance, Amir et al.~\cite{amir2019summarizing} investigate how to construct summaries that communicate an agent's strategy, while Sequeira and Gervasio~\cite{sequeira2020interestingness} analyse interaction histories to identify situations that reveal important aspects of an agent's capabilities and limitations. These approaches provide useful descriptions of agent behaviour, but do not directly address how the logical structure and semantics of a policy change throughout training.
+In the following, we consider four applications of the proposed metrics~\cite{veronese2026explaining}: analysing policy evolution and action-specific learning dynamics, comparing policies in multi-agent environments, evaluating the relevance of symbolic features, and assessing the generalisation of logical policy approximations across task configurations.
 
-The framework presented in \cite{veronese2026explaining} investigates this question by applying the explainability metrics to symbolic approximations extracted at different training checkpoints. This allows us to examine the evolution of individual decisions, identify changes in the environmental features used to explain them, and compare the policies of agents learning in a shared environment.
+\paragraph{Analysing policy evolution during training.}
 
-\paragraph{Tracking policy evolution during training.}
+The evolution of an agent's return provides information about its performance but does not necessarily reflect changes in its policy. An agent may adopt different strategies that achieve similar returns, or acquire the behaviours associated with individual actions at different stages of training. Logical policy approximations allow us to investigate these aspects of the learning process.
 
-Reinforcement learning is commonly evaluated by measuring the evolution of the agent's return. An increasing return indicates that the agent is improving its performance, while a stable return is generally interpreted as evidence that learning has reached a relatively stable stage. However, similar returns do not necessarily imply that the underlying policies are similar. An agent may change its decision-making strategy without significantly affecting its overall performance, or improve some aspects of its behaviour while others remain unchanged.
-
-Logical policy approximations provide a way to investigate these changes directly.
-
-Consider an RL agent trained over a sequence of checkpoints $t_1,\ldots,t_K$. At each checkpoint $t_k$, we collect execution traces from the current policy $\pi^{(t_k)}$ and construct an ILP task as described in Section~\ref{sec:explanation-metrics}. Solving this task produces a hypothesis $H^{(t_k)}$ that approximates the behaviour of the agent at that stage of training.
-
-The resulting sequence
+Consider an RL agent trained over a sequence of checkpoints $t_1,\ldots,t_K$. At each checkpoint $t_k$, we collect execution traces from the current policy $\pi^{(t_k)}$ and construct an ILP task following the methodology presented in Section~\ref{sec:explanation-metrics}. This process produces a sequence of logical policy approximations
 \[
-    H^{(t_1)},H^{(t_2)},\ldots,H^{(t_K)}
+    H^{(t_1)},H^{(t_2)},\ldots,H^{(t_K)},
 \]
-provides a series of symbolic descriptions of the policy as it evolves. Unlike the return curve, which summarises the performance of the agent through a scalar value, these representations describe the conditions associated with its individual decisions.
+which describe the behaviour of the agent at different stages of training.
 
-The syntactic and semantic distances introduced in Section~\ref{sec:explanation-metrics} can be used to compare hypotheses extracted at different checkpoints. In particular, we can measure their distance from the approximation learned at the final checkpoint:
+For each hypothesis $H^{(t_k)}$, we compute the action-specific activation rate $\alpha_{t_k}(\mathsf{a})$ over execution traces collected from the corresponding policy. Tracking this metric across checkpoints allows us to investigate whether the behaviour associated with individual actions becomes more consistently represented by the learned rules. An increasing activation rate may indicate the emergence of more regular decision-making patterns, while differences between actions can reveal which behaviours are more easily captured by the symbolic representation. However, low activation rates do not necessarily indicate that the corresponding actions are poorly learned, as they may also result from insufficient examples, diverse execution contexts or limitations of the symbolic vocabulary.
+
+To investigate the stability of the learned representations, we compute the syntactic and semantic distances between each hypothesis and the one extracted at the final training checkpoint:
 \[
-    \Delta_{\mathrm{syn}}
-    (\mathsf{a};H^{(t_k)},H^{(t_K)})
+    \overline{\Delta}_{\mathrm{syn}}(H^{(t_k)},H^{(t_K)}),
+    \qquad
+    \overline{\Delta}_{\mathrm{sem}}(\mathcal{C};H^{(t_k)},H^{(t_K)}),
 \]
-and
-\[
-    \overline{\Delta}_{\mathrm{sem}}
-    (\mathcal{C};H^{(t_k)},H^{(t_K)}),
-\]
-where $\mathcal{C}$ is a common set of symbolic contexts used to evaluate the two hypotheses.
+where $\mathcal{C}$ is a common collection of symbolic contexts used for semantic comparison. Decreasing distances indicate that the extracted representations become increasingly similar to the final approximation in their structure or semantics. Alternatively, comparing hypotheses extracted at consecutive checkpoints allows us to identify stages of training characterised by substantial changes in the represented behaviour.
 
-These comparisons provide two complementary views of policy evolution. Syntactic distance measures how the conditions expressed by the learned rules change during training, while semantic distance measures whether different hypotheses derive the same conclusions under the same environmental conditions.
+Both distances can also be computed at the action level, allowing us to distinguish between parts of the policy that stabilise at different stages of training. For instance, the rules associated with an action required to complete a particular subgoal may stabilise early, while those describing navigation decisions continue to evolve.
 
-A decreasing syntactic distance indicates that the structure of the extracted rules is becoming more similar to that of the final approximation. However, syntactically different theories may still represent similar behaviour. Semantic distance can capture this distinction by comparing the conclusions derived by the rules rather than their textual structure.
-
-For example, an agent may initially learn a rule that associates an action with several specific environmental conditions, and later replace it with a more general rule. These representations may differ considerably in their syntax while producing similar decisions in the states encountered during evaluation.
-
-Conversely, relatively small changes to the conditions of a rule may produce substantial differences in the actions derived under certain contexts. In this case, semantic distance can reveal changes in the represented behaviour that would be less apparent from the overall structure of the rules.
-
-The same metrics can also be applied to consecutive checkpoints, rather than comparing each hypothesis with the final one. This provides a more local view of policy evolution, identifying stages in which the learned representation changes substantially.
-
-The distinction between structural and behavioural convergence is particularly useful when the return has already stabilised. If the symbolic approximations continue to change after the agent reaches a stable level of performance, this suggests that the agent may still be refining its decisions or moving between strategies that achieve similar returns.
-
-Such observations do not establish convergence of the underlying neural policy. The learned hypotheses are approximations constructed from finite execution traces, and differences between them may also arise from the sampling process or the inductive learning procedure. Nevertheless, comparing their syntax and semantics provides information about policy evolution that is not available from the return alone.
-
-\paragraph{Analysing action-specific learning.}
-
-The ability to examine individual actions is another important advantage of logical policy representations.
-
-A global return measure does not distinguish between the different decisions contributing to an agent's behaviour. An agent may learn to perform some actions reliably while continuing to select others inconsistently, yet these differences may remain hidden in the aggregate training performance.
-
-Activation rate provides a way to investigate this behaviour. Given a hypothesis $H^{(t_k)}$ extracted at checkpoint $t_k$, we can compute the activation rate of each symbolic action $\mathsf{a}$ over execution traces collected from the corresponding policy:
-\[
-    \alpha_{t_k}(\mathsf{a}).
-\]
-
-Tracking these values across checkpoints allows us to examine how accurately the learned rules describe individual decisions as training progresses.
-
-An increasing activation rate indicates that the corresponding actions are becoming more consistently represented by the available logical rules. This may reflect the emergence of a more regular decision-making strategy, particularly when the action is associated with a specific environmental condition or task objective.
-
-However, a low activation rate does not necessarily indicate that an action is unimportant or poorly learned. Some actions may be selected in a wide variety of situations, making them harder to describe using the available symbolic vocabulary. Similarly, the absence of sufficient examples for an infrequently selected action may limit the reliability of its approximation.
-
-For this reason, the activation rate should be interpreted in relation to the action's frequency, the expressiveness of the symbolic representation, and the diversity of the contexts in which it is executed.
-
-The syntactic and semantic distances can complement this analysis by restricting policy comparisons to the rules associated with a particular action. This makes it possible to distinguish between actions whose logical representations remain stable and actions whose associated decision rules continue to evolve.
-
-For example, an agent may learn a specific behaviour required to complete a subgoal relatively early in training, while its navigation decisions continue to change. Action-specific distances can reveal this difference even when the global policy approximation remains relatively stable.
-
-This analysis is particularly relevant to environments with several distinct actions or subgoals, where the overall policy may combine behaviours that are acquired at different stages of training.
-
-\paragraph{Analysing the role of environmental features.}
-
-The interpretation of policy evolution can be further refined by examining which symbolic features appear in the learned rules.
-
-As discussed in Section~\ref{sec:explanation-metrics}, feature coverage measures the relative frequency with which an environmental predicate occurs in a symbolic policy approximation. Computing this metric at different training checkpoints allows us to investigate how the concepts used to describe the agent's decisions evolve during learning.
-
-Feature coverage can also be evaluated for individual actions by restricting the hypothesis to the rules whose heads correspond to the action under consideration. This distinction is useful because a feature may play a different role in different parts of the policy.
-
-For example, in a navigation task, information about nearby obstacles may be particularly relevant to movement actions, while the presence of an object may be more important when explaining an interaction or collection action. A global feature coverage measure may conceal these differences, whereas an action-specific analysis can identify the conditions associated with each decision.
-
-The approach in \cite{veronese2026explaining} also investigates the relevance of symbolic features through a perturbation procedure. In particular, constants appearing in ground feature atoms are modified, and the activation rate is recomputed using the resulting symbolic contexts.
-
-The purpose is to examine how sensitive the extracted explanation is to changes in the information represented by a particular predicate. If modifying the ground instances of a feature substantially reduces activation rate, this suggests that the feature plays an important role in reproducing the observed decisions.
-
-Conversely, if the activation rate changes only slightly, the feature may be less important for the particular symbolic approximation under examination.
-
-This analysis complements feature coverage. A predicate may occur frequently in the rules without being essential to their ability to reproduce the observed actions. By comparing activation rates before and after perturbation, we can investigate whether the prominence of a feature in the learned representation corresponds to its contribution to explaining the recorded behaviour.
-
-The resulting measure is still dependent on the symbolic approximation and the chosen perturbation procedure. It should not be interpreted as establishing a causal relationship between the feature and the decisions of the original neural policy. Nevertheless, it can help identify predicates that are particularly informative for the learned explanation and support the refinement of the symbolic vocabulary.
+Combining activation rate with syntactic and semantic distances therefore allows us to investigate both the quality and the stability of action-specific policy approximations throughout training. This analysis is particularly informative when the agent's return has already stabilised, since changes in the logical representations may reveal further refinement of the policy or the emergence of alternative strategies achieving similar performance. Nevertheless, convergence of the logical approximations does not establish convergence of the underlying RL policy, as the extracted hypotheses also depend on the sampled execution traces and the inductive learning procedure.
 
 \paragraph{Comparing policies in multi-agent reinforcement learning.}
 
-Analysing policy behaviour becomes more challenging in Multi-Agent Reinforcement Learning (MARL), where several agents learn while interacting in a shared environment.
+In Multi-Agent Reinforcement Learning (MARL), the behaviour of each agent depends on the policies followed by the other agents, introducing non-stationarity into the learning process. Understanding the resulting behaviour therefore requires examining not only the decisions of individual agents but also the relationships between their policies~\cite{boggess2025explanations}.
 
-In these settings, the behaviour of one agent influences the observations and outcomes experienced by the others. As their policies change during training, the effective environment faced by each agent may also change. Consequently, a stable global return does not necessarily indicate that the individual policies have stabilised or that the agents have learned compatible strategies.
+Consider a multi-agent environment containing $n$ agents. At each training checkpoint $t_k$, we independently extract a logical policy approximation $H_i^{(t_k)}$ for each agent $i\in\{1,\ldots,n\}$. While activation rate allows us to assess the quality of each approximation, similar activation rates across agents do not necessarily indicate similarities between their policies. To investigate agreement between agents $i$ and $j$, we compute
+\[
+    \overline{\Delta}_{\mathrm{syn}}(H_i^{(t_k)},H_j^{(t_k)}),
+    \qquad
+    \overline{\Delta}_{\mathrm{sem}}(\mathcal{C};H_i^{(t_k)},H_j^{(t_k)}).
+\]
+Evaluating these distances across training checkpoints allows us to investigate whether the policies of different agents become increasingly similar or divergent as learning progresses. Their action-specific formulations further allow us to identify which decisions contribute to these differences.
 
-The need for explanations that account for relationships between agents has motivated increasing interest in multi-agent explainability~\cite{boggess2025explanations}. Compared with the single-agent setting, an explanation may need to describe not only why an individual agent selects a particular action, but also how its behaviour relates to that of other agents pursuing shared or conflicting objectives.
+The interpretation of inter-agent distances depends on the objectives pursued by the agents. In cooperative environments, decreasing semantic distance may indicate the emergence of similar decision-making strategies, while persistent or increasing distances may suggest specialisation into complementary roles. In competitive environments, comparing agents pursuing different objectives can reveal differences associated with their respective roles, while comparisons between agents of the same type can highlight alternative strategies for achieving a common objective. Policy agreement should therefore not be confused with effective coordination or collective performance.
 
-Logical policy approximations provide a common representation through which these relationships can be investigated.
+Meaningful comparisons require compatible symbolic representations and, for semantic distance, a common collection of contexts $\mathcal{C}$. In particular, differences arising solely from agent-specific identifiers or observation frames should be distinguished from differences in the behaviour described by the rules.
 
-Consider a multi-agent environment containing agents $1,\ldots,n$. For each agent $i$, we collect execution traces and learn a symbolic approximation $H_i$ of its policy. As in the single-agent setting, these approximations can be extracted at different training checkpoints, producing hypotheses $H_i^{(t_k)}$.
+The proposed analysis thus complements the evaluation of individual and collective returns by providing information about the emergence of agreement, specialisation and behavioural diversity during multi-agent learning.
 
-The activation rate of each hypothesis can be used to examine how consistently the behaviour of individual agents is captured by the learned rules. Comparing activation rates across agents may reveal differences in the decisions they make or in the regularity of their behaviour.
+\paragraph{Evaluating the relevance of symbolic features.}
 
-However, similar activation rates do not imply that agents follow similar policies. Two agents may have equally accurate logical approximations while selecting different actions under the same environmental conditions.
+Computing feature coverage across hypotheses extracted at different training checkpoints allows us to examine how the symbolic features used to describe the agent's decisions evolve during learning. Moreover, its action-specific formulation enables the identification of features that are particularly relevant to individual decisions but may receive relatively low coverage across the complete hypothesis.
 
-To investigate agreement between agents, we therefore compare their symbolic representations directly. In particular, we evaluate the syntactic and semantic distances between $H_i^{(t_k)}$ and $H_j^{(t_k)}$, for agents $i$ and $j$ at the same training checkpoint.
+However, the frequency with which a feature occurs in the learned rules does not necessarily reflect its contribution to the quality of the logical policy approximation. To investigate this aspect, we complement feature coverage with a constant permutation procedure~\cite{veronese2026explaining}. For each predicate $\mathsf{f}\in\mathcal{F}$, we randomly modify the constants appearing in its ground atoms within the symbolic contexts extracted from the execution traces, leaving the remaining predicates unchanged. We then recompute the activation rate of the hypothesis over the modified contexts, retaining the original actions selected by the agent.
 
-Syntactic distance measures whether the agents rely on similar logical conditions to express their decisions. Semantic distance instead evaluates whether their approximations derive similar actions when presented with the same symbolic contexts.
+A substantial decrease in activation rate indicates that the information encoded by the perturbed predicate contributes to the ability of the logical rules to account for the observed decisions. Conversely, a limited variation suggests that the approximation is less sensitive to changes in that feature.
 
-The latter is especially useful in multi-agent environments because agents may acquire different logical representations while exhibiting similar behaviour. For example, two agents cooperating on the same objective may learn rules with different structures but make similar decisions when encountering equivalent environmental conditions.
+The combined analysis of feature coverage and constant permutation can thus distinguish between features that frequently occur in the learned rules and those whose information is particularly relevant to their activation. This analysis can also inform the refinement of the symbolic vocabulary by identifying potentially redundant features. However, since the perturbation is applied to the symbolic contexts rather than to the inputs of the original RL policy, the results characterise the sensitivity of the logical approximation and not that of the underlying policy.
 
-Conversely, agents may develop different policies despite pursuing the same overall objective. In cooperative tasks, such differences may arise from specialisation, where agents perform complementary roles to achieve a common goal. In competitive environments, divergent policies may instead reflect the different objectives assigned to the agents.
+\paragraph{Evaluating generalisation across task configurations.}
 
-These possibilities make it important to distinguish policy agreement from task success. Agents may achieve high collective return without following similar policies, and semantically similar policies do not necessarily imply effective coordination.
+The proposed metrics can also be used to investigate the generalisation of logical policy approximations across different configurations of a task. Unlike the knowledge transfer approaches presented in Chapter~\ref{ch:symbolic-guidance}, the objective here is not to exploit the learned rules to guide another agent, but to assess whether they remain representative of the behaviour observed under different environmental conditions.
 
-The interpretation of semantic distance also depends on the symbolic contexts used for comparison. Agents may observe different parts of the environment or represent other agents relative to their own position. Their symbolic descriptions must therefore be sufficiently compatible for the comparison to be meaningful. In particular, differences arising only from agent-specific identifiers or observation frames should not be confused with genuine behavioural disagreement.
+Given a hypothesis $H$ extracted from execution traces collected in a reference task configuration, we compute its activation rate over traces collected in alternative configurations, without modifying the learned rules. Comparing the resulting activation rates with those obtained in the reference configuration allows us to assess the extent to which the logical approximation generalises. In particular, computing activation rate for individual actions enables us to identify behaviours whose symbolic descriptions are more robust to changes in the environment. For instance, rules describing interactions with specific objects may remain representative of the agent's behaviour as the environment increases in size, while those associated with navigation may be more sensitive to such changes.
 
-When a common symbolic representation is available, comparing the distances between agents at successive checkpoints can reveal whether their policies become more similar or more distinct during training.
+This evaluation concerns the generalisation of the logical approximation rather than the generalisation performance of the underlying RL policy. Nevertheless, identifying rules that consistently account for observed decisions across task configurations provides evidence of their potential reusability as symbolic knowledge.
 
-In cooperative environments, decreasing semantic distance may indicate that agents are developing similar decision-making strategies. However, increasing distance is not necessarily undesirable, since agents may instead acquire complementary behaviours.
-
-In competitive environments, differences between policies may reflect the opposing objectives of the agents. Comparing agents of the same type can reveal variation among strategies pursuing similar goals, while comparing agents of different types can highlight the distinct behaviours associated with their respective roles.
-
-The action-specific formulation of semantic distance is particularly useful here. Two agents may agree on some decisions while adopting different strategies for others. By analysing actions separately, we can investigate which parts of their policies exhibit agreement and which are associated with specialisation or competition.
-
-These comparisons provide a behavioural perspective on multi-agent learning that complements the usual evaluation of individual and collective returns.
-
-\paragraph{Evaluating explanations across task configurations.}
-
-A further application of the proposed metrics concerns the generalisation of symbolic policy approximations beyond the environment in which they were learned.
-
-In Chapter~\ref{ch:symbolic-guidance}, we investigated how partial symbolic policies can be transferred to improve learning in more challenging environments. Here, the objective is different: rather than using the rules to guide a new agent, we evaluate whether they continue to describe the behaviour of the policy when it is examined under different environmental conditions.
-
-Consider a hypothesis $H$ learned from execution traces collected in a reference environment. We can evaluate the same hypothesis using traces collected in another configuration of the task, without modifying the learned rules.
-
-The activation rate is then computed over the new state-action pairs. A high value indicates that the logical approximation continues to explain a substantial proportion of the observed decisions associated with the corresponding action. A reduction suggests that the rules are less representative of the behaviour observed in the new configuration.
-
-This comparison can be performed independently for each action, allowing us to identify parts of the symbolic policy that generalise better than others.
-
-For example, rules describing a specialised interaction with an object may remain applicable when the environment becomes larger, even if the agent's navigation behaviour changes considerably. In such cases, activation rate can help distinguish reusable parts of the explanation from those that are more sensitive to the environmental configuration.
-
-This evaluation does not establish that the rules will improve performance when transferred to another learning algorithm. It measures their correspondence with observed decisions in the target environment, which is a different property from their usefulness as guidance. Nevertheless, it provides relevant evidence about the stability and potential reusability of the behaviour represented by the symbolic rules.
-
-Together with feature coverage and the distance metrics, this analysis makes it possible to investigate not only whether an explanation remains applicable, but also which environmental concepts and action-specific behaviours account for its generalisation.
-
-\paragraph{Discussion.}
-
-The applications considered in this section illustrate how quantitative evaluation of symbolic policy approximations can provide information beyond a static description of agent behaviour.
-
-By extracting logical representations at different training checkpoints, we can examine changes in the conditions associated with individual decisions and distinguish between syntactic variation and semantic stability. Activation rate provides an action-specific measure of correspondence with observed behaviour, while feature coverage helps identify the environmental concepts involved in the learned explanations.
-
-In multi-agent settings, syntactic and semantic distances provide complementary means of comparing policies, making it possible to investigate agreement, specialisation, and behavioural differences between agents. Evaluating the same logical approximations across different task configurations further allows us to examine which aspects of their represented behaviour remain applicable outside the original training environment.
-
-These analyses remain dependent on the quality of the symbolic approximations. Differences between learned hypotheses do not necessarily correspond to differences between the underlying policies, particularly when the available execution traces are limited or the symbolic representation omits relevant environmental information. Similarly, agreement between logical theories over a finite set of contexts does not establish equivalence between the original policies.
-
-The proposed metrics should therefore be understood as tools for analysing the behaviour captured by logical explanations, rather than as complete characterisations of the agents' decision-making processes.
-
-In the following section, we evaluate these applications in single-agent and multi-agent environments, examining which aspects of training, policy comparison, and generalisation can be revealed through the extracted symbolic representations.
-
-
+In the following section, we investigate these applications experimentally in single-agent, cooperative multi-agent and competitive multi-agent environments.
 
 \section{Experimental Evaluation and Discussion}
 \label{sec:explanation-evaluation}
 
-The framework presented in this chapter is evaluated in single-agent and multi-agent reinforcement learning environments to investigate whether logical policy approximations and the proposed explainability metrics provide information about agent behaviour beyond conventional performance measures. The experiments, presented in \cite{veronese2026explaining}, examine four main questions: whether the metrics reveal action-specific learning dynamics, how they can be used to compare policies learned by different agents, what they reveal about the relevance of environmental features, and whether logical explanations remain applicable across different task configurations.
+The experimental evaluation presented in~\cite{veronese2026explaining} investigates how the proposed explainability metrics can complement conventional performance measures in the analysis of single-agent and multi-agent RL policies. Following the applications described in Section~\ref{sec:explanation-dynamics}, we address four research questions:
+\begin{enumerate}
+    \item How can logical policy approximations be used to analyse policy evolution and action-specific learning dynamics during training?
+    \item What can syntactic and semantic distances reveal about the relationships between policies learned by different agents?
+    \item How can feature coverage and constant permutation be used to assess the relevance of symbolic features in explaining agent behaviour?
+    \item To what extent do logical policy approximations generalise across different task configurations?
+\end{enumerate}
 
-We first consider the Intersection domain, which provides a relatively simple setting for illustrating the interpretation of the metrics. We then examine two multi-agent environments with different objectives: a cooperative warehouse task and a competitive scenario involving agents with opposing goals. Finally, we evaluate the sensitivity of the learned explanations to changes in symbolic features and their ability to describe behaviour in environments different from those used to learn them.
+We consider three of the experimental domains introduced in Section~\ref{sec:experimental-domains}: Intersection, RWARE and Simple Adversary. Intersection provides a single-agent setting in which to illustrate the interpretation of the proposed metrics. RWARE and Simple Adversary allow us to extend the analysis to multi-agent learning in cooperative and competitive settings, respectively, and to investigate the relevance of symbolic features and the generalisation of logical policy approximations across task configurations.
 
-\paragraph{Experimental settings.}
+\subsection{Experimental Settings}
+\label{subsec:explanation-settings}
 
-The Intersection domain involves an autonomous vehicle navigating a road intersection while interacting with other vehicles. The agent can accelerate, decelerate, or maintain its current speed, and must balance efficient navigation with collision avoidance. The symbolic representation includes predicates describing the distance and relative position of nearby vehicles, their presence in the agent's lane, and whether they are crossing the intersection.
+We consider the Intersection, RWARE and Simple Adversary domains introduced in Section~\ref{sec:experimental-domains}. For each domain, we define a symbolic representation of the information available to the agents and extract logical policy approximations at different training checkpoints.
 
-Logical policy approximations are extracted from execution traces collected at different training checkpoints. The resulting representations allow us to examine how the rules associated with the three available actions evolve during learning.
+\paragraph{Intersection.}
 
-The multi-agent evaluation considers two environments with substantially different interaction structures.
+The agent controls the speed of a vehicle approaching an intersection, with symbolic action vocabulary $\mathcal{A}=\{\mathtt{slower},\mathtt{idle},\mathtt{faster}\}$. The symbolic feature vocabulary comprises the following predicates:
+\begin{itemize}
+    \item \texttt{obs\_is\_far(Id,Dist)} and \texttt{obs\_is\_close(Id,Dist)}, indicating whether a vehicle is farther or closer than a given distance threshold, respectively;
+    \item \texttt{obs\_is\_crossing(Id)} and \texttt{ego\_is\_crossing}, indicating whether another vehicle or the ego vehicle is crossing the intersection;
+    \item \texttt{same\_lane(Id)} and \texttt{obs\_front(Id)}, indicating whether another vehicle occupies the same lane as the ego vehicle or is directly in front of it, respectively.
+\end{itemize}
+The variable \texttt{Id} ranges from 0 to 14, corresponding to the vehicle identifiers, while $\texttt{Dist}\in[0,100]$. Logical policy approximations are extracted from batches of 100 episodes collected throughout training. This setting allows us to illustrate the interpretation of the proposed metrics and the differences between syntactic and semantic convergence.
 
-The first is Robot Warehouse (RWARE)~\cite{papoudakis2021benchmarking}, a cooperative environment in which agents navigate a warehouse to collect shelves and deliver them to designated locations. Only certain shelves are marked for delivery at any given time, requiring the agents to identify relevant objects and coordinate their movements.
+\paragraph{RWARE.}
 
-The experiments involve two agents operating in a partially observable environment. Each agent receives an observation covering a $7\times7$ region centred on its position and can move forward, rotate left or right, and load or unload a shelf. The symbolic features describe the agent's current carrying status, the positions of shelves marked for delivery, nearby agents, and goal locations.
+The cooperative multi-agent experiments involve two agents operating in a partially observable warehouse environment. Each episode lasts 100 time steps, and each agent observes a $7\times7$ region centred on its position. A reward of 1 is received whenever a requested shelf is delivered to a goal cell. The symbolic action vocabulary is $\mathcal{A}=\{\mathtt{forward},\mathtt{left},\mathtt{right},\mathtt{load}\}$, where the action \texttt{load} also unloads a shelf if the agent is already carrying one.
 
-The reference environment is an $11\times10$ warehouse containing 32 shelves, two of which are marked for delivery simultaneously. The agents are trained using Multi-Agent PPO (MAPPO), and logical policy approximations are extracted at different checkpoints. The reported results are aggregated over ten training seeds.
+The symbolic feature vocabulary comprises the predicates:
+\begin{itemize}
+    \item \texttt{ego(Status)}, describing whether the agent is carrying no shelf, a shelf requested for delivery or a non-requested shelf, with $\texttt{Status}\in\{\mathtt{n},\mathtt{g},\mathtt{b}\}$, respectively;
+    \item \texttt{good\_shelf(Dir,Dist)}, describing the relative position of a shelf requested for delivery;
+    \item \texttt{agent(Dir,Dist)}, describing the relative position of another agent;
+    \item \texttt{goal(Dir,Dist)}, describing the relative position of a delivery location.
+\end{itemize}
+For the positional predicates, we define $\texttt{Dir}\in\{\mathtt{north},\mathtt{south},\mathtt{east},\mathtt{west}\}$ and $\texttt{Dist}\in\{0,\ldots,3\}$, consistently with the observation range of each agent.
 
-The second environment is Simple Adversary, which involves three agents pursuing partly conflicting objectives. Two agents attempt to protect a target landmark from a third, adversarial agent. The good agents know which landmark is the target, whereas the adversary must infer its location from interactions with the environment.
+We train the agents in the \emph{Small} configuration, consisting of an $11\times10$ warehouse containing 32 shelves, two of which are simultaneously marked for delivery. Multi-Agent PPO (MAPPO) is implemented using the EPyMARL library~\cite{papoudakis2021benchmarking}, and training is performed for $3\cdot10^7$ time steps. The explainability metrics are computed on logical policy approximations extracted at different training checkpoints, and the results are aggregated over ten training seeds.
 
-Each agent can move in four directions, and the symbolic features describe the relative positions of other agents and landmarks. Unlike RWARE, the agents do not share the same objective, making this environment useful for investigating whether the proposed metrics can distinguish between cooperative behaviour, conflicting strategies, and differences between agents of the same type.
+An example of a rule extracted from one of the agents at the final training checkpoint is
+\begin{align*}
+    &\mathtt{forward\ :-\ V1\ <=\ 1,\ ego(n),\ good\_shelf(north,V1).}
+\end{align*}
+The rule associates forward movement with the presence of a nearby shelf requested for delivery when the agent is not carrying another shelf. Another rule extracted from the same policy approximation is
+\begin{align*}
+    &\mathtt{right\ :-\ V1\ >=\ 1,\ goal(east,V1),\ ego(g).}
+\end{align*}
+In this case, the decision to turn right is associated with the position of a delivery location when the agent is carrying a requested shelf.
 
-The reference configuration places the landmarks at random positions within a square of coordinates $[-1,1]\times[-1,1]$. As in RWARE, MAPPO is used to train the agents, and logical approximations are learned at different training checkpoints. The reported results are aggregated over five training seeds.
+\paragraph{Simple Adversary.}
 
-Figure~\ref{fig:explanation-marl-environments} illustrates the two environments and their training curves. These curves provide the conventional performance measures against which the additional information supplied by the explainability metrics is assessed.
+The competitive multi-agent experiments involve two cooperative agents, referred to as good agents, and one adversarial agent. The good agents aim to remain close to a target landmark while preventing the adversary from approaching it. All agents observe the relative positions of the other agents and the two landmarks, but only the good agents know which landmark is the target.
+
+The symbolic action vocabulary is $\mathcal{A}=\{\mathtt{move\_up},\mathtt{move\_down},\mathtt{move\_left},\mathtt{move\_right}\}$. The symbolic feature vocabulary comprises four predicates:
+\begin{itemize}
+    \item \texttt{agent\_0(Dir,Dist)} and \texttt{agent\_1(Dir,Dist)}, describing the relative positions of the other two agents;
+    \item \texttt{landmark\_0(Dir,Dist)} and \texttt{landmark\_1(Dir,Dist)}, describing the relative positions of the two landmarks.
+\end{itemize}
+For the good agents, \texttt{agent\_0} represents the adversary and \texttt{landmark\_0} represents the target landmark. As in RWARE, $\texttt{Dir}\in\{\mathtt{north},\mathtt{south},\mathtt{east},\mathtt{west}\}$. The continuous coordinates are scaled and discretised to obtain integer distance values, with distance thresholds in $\{0,5,\ldots,20\}$ considered in the symbolic representation.
+
+The agents are trained using MAPPO in the \emph{Normal} configuration, in which the two landmarks are randomly positioned within a $[-1,1]\times[-1,1]$ square. Training is performed for $10^6$ time steps, and the explainability metrics are aggregated over five training seeds.
+
+An example of a rule extracted from the policy of a good agent at the final training checkpoint is
+\begin{align*}
+    &\mathtt{move\_down\ :-\ V1\ <=\ 10,\ agent\_0(south,V1).}
+\end{align*}
+This rule associates the agent's downward movement with the presence of the adversary to its south. Another rule relates the agent's movement to the position of the target landmark:
+\begin{align*}
+    &\mathtt{move\_left\ :-\ V1\ <=\ 15,\ landmark\_0(west,V1).}
+\end{align*}
+These rules illustrate how the logical approximation describes decisions associated with the two objectives of the good agents.
+
+Figure~\ref{fig:explanation-marl-environments} illustrates the two multi-agent environments and their training curves across different task configurations. The alternative configurations are introduced in the analysis of the generalisation capabilities of the learned logical policy approximations.
 
 \begin{figure}[tbp]
     \centering
@@ -476,26 +437,20 @@ Figure~\ref{fig:explanation-marl-environments} illustrates the two environments 
         Environment visualisations\\
         Training curves across task configurations
     }}
-    \caption{The RWARE and Simple Adversary environments
-    and their corresponding training curves in different
-    task configurations. Adapted from
-    \cite{veronese2026explaining}.}
+    \caption{The RWARE and Simple Adversary environments and their corresponding training curves across different task configurations. Returns are averaged across agents. Adapted from~\cite{veronese2026explaining}.}
     \label{fig:explanation-marl-environments}
 \end{figure}
 
-\paragraph{Explaining single-agent learning dynamics.}
+\subsection{Policy Evolution during Training}
+\label{subsec:explanation-policy-evolution}
 
-The Intersection experiments provide an initial illustration of how the metrics can be used to analyse the evolution of a learned policy. Logical approximations are extracted from evaluation episodes at different stages of training, allowing us to examine both their correspondence with the agent's decisions and the environmental features involved in the learned rules.
+\paragraph{Single-agent learning dynamics.}
 
-Figure~\ref{fig:explanation-intersection-metrics} reports the activation rate of each action and the feature coverage of the corresponding symbolic approximations.
+Figure~\ref{fig:explanation-intersection-metrics} reports the action-specific activation rates and feature coverage of the logical policy approximations extracted during training in the Intersection domain.
 
-The activation rate is generally higher for the actions associated with acceleration and deceleration, while remaining lower for maintaining constant speed. This indicates that the former decisions are more consistently captured by the learned rules.
+The activation rates of \texttt{slower} and \texttt{faster} are generally higher and more stable than that of \texttt{idle}, indicating that the decisions to accelerate and decelerate are more consistently captured by the learned rules. A possible explanation is that maintaining a constant speed is appropriate in a wider variety of contexts, including situations in which the vehicle is travelling at substantially different speeds. Conversely, acceleration and deceleration tend to be associated with more specific environmental conditions, making these decisions easier to describe through logical rules.
 
-A possible explanation lies in the different contexts in which these actions are performed. Accelerating or decelerating can often be associated with relatively specific conditions, such as the presence of another vehicle crossing nearby. Maintaining constant speed, instead, may be appropriate under a wider variety of circumstances, making it more difficult to describe through a compact set of logical conditions.
-
-The feature coverage results complement this observation. Predicates describing the distance from other vehicles and whether they are crossing the intersection appear prominently in the learned representations. By contrast, predicates describing whether another vehicle is directly in front of the agent or occupies the same lane receive lower coverage.
-
-These results suggest that the agent's acceleration and deceleration decisions can be described primarily in terms of the proximity and movement of surrounding vehicles. More importantly, they illustrate how logical explanations can reveal differences between individual decisions that would not be apparent from the overall return.
+The feature coverage results show that \texttt{obs\_is\_far}, \texttt{obs\_is\_close} and \texttt{obs\_is\_crossing} are the most prominent predicates throughout training, whereas \texttt{obs\_front} and \texttt{same\_lane} receive substantially lower coverage. Consistently with the rules reported in Section~\ref{sec:explanation-metrics}, the extracted approximations describe the agent's speed regulation primarily in terms of the distance of surrounding vehicles and whether they are crossing the intersection.
 
 \begin{figure}[tbp]
     \centering
@@ -506,22 +461,11 @@ These results suggest that the agent's acceleration and deceleration decisions c
         (a) Action-specific activation rate\\
         (b) Feature coverage
     }}
-    \caption{Evolution of activation rate and feature
-    coverage for logical policy approximations extracted
-    during training in the Intersection domain.
-    Adapted from \cite{veronese2026explaining}.}
+    \caption{Action-specific activation rates and feature coverage of logical policy approximations extracted during training in the Intersection domain. Adapted from~\cite{veronese2026explaining}.}
     \label{fig:explanation-intersection-metrics}
 \end{figure}
 
-The Intersection experiments also illustrate the difference between syntactic and semantic convergence. Figure~\ref{fig:explanation-intersection-distances} reports the distances between approximations extracted at different training checkpoints and the final learned hypothesis.
-
-Both distances generally decrease as training progresses, indicating that the extracted symbolic representations become more similar to the final approximation. However, the two measures exhibit different behaviour.
-
-Syntactic distance remains relatively variable, reflecting changes in the structure of the learned rules. Semantic distance decreases more smoothly, suggesting that the conclusions produced by the approximations become increasingly stable even when their syntactic representations continue to change.
-
-This distinction is important because different logical rules may describe similar decisions under the environmental conditions encountered by the agent. A purely structural comparison could interpret these differences as substantial changes in the policy, whereas semantic distance reveals that the represented behaviour may remain similar.
-
-The results therefore demonstrate the usefulness of evaluating both the structure and the conclusions of the learned explanations, rather than relying on either perspective alone.
+Figure~\ref{fig:explanation-intersection-distances} reports the syntactic and semantic distances between the logical policy approximation extracted at each training checkpoint and the final hypothesis. Both distances gradually decrease throughout training, but semantic distance exhibits smaller fluctuations than syntactic distance. This indicates that variations in the structure of the learned rules persist even as the behaviour they describe becomes increasingly stable.
 
 \begin{figure}[tbp]
     \centering
@@ -532,28 +476,17 @@ The results therefore demonstrate the usefulness of evaluating both the structur
         (a) Syntactic distance from the final hypothesis\\
         (b) Semantic distance from the final hypothesis
     }}
-    \caption{Syntactic and semantic distances between
-    logical approximations learned at different training
-    checkpoints and the final approximation in Intersection.
-    Adapted from \cite{veronese2026explaining}.}
+    \caption{Syntactic and semantic distances between logical policy approximations extracted at different training checkpoints and the final approximation in the Intersection domain. Adapted from~\cite{veronese2026explaining}.}
     \label{fig:explanation-intersection-distances}
 \end{figure}
 
-\paragraph{Identifying action-specific learning dynamics.}
+These results illustrate how the proposed metrics complement the information provided by the return curve. Activation rate reveals differences in the quality of the approximations associated with individual actions, while syntactic and semantic distances allow us to distinguish changes in the structure of the logical representations from changes in the behaviour they describe.
 
-The multi-agent experiments further investigate whether activation rate can reveal aspects of the learning process that are not captured by return alone.
+\paragraph{Multi-agent learning dynamics.}
 
-Figure~\ref{fig:explanation-activation-marl} reports the evolution of activation rate in RWARE and Simple Adversary, considering both the complete logical approximations and individual actions.
+Figure~\ref{fig:explanation-activation-marl} reports the evolution of activation rate during training in RWARE and Simple Adversary. In RWARE, the activation rate of the complete logical approximation increases for both agents, from approximately $8\%$ at the beginning of training to almost $30\%$ at convergence. Interestingly, activation rate stabilises before the training return does, suggesting that some regularities in the agents' behaviour become established before their performance reaches its final level.
 
-In RWARE, the aggregate activation rate of the two agents increases during training, from approximately $8\%$ in the initial stages to values approaching $30\%$. This indicates that the learned symbolic representations become progressively more consistent with the actions observed during evaluation.
-
-The activation rate also begins to stabilise before the training return reaches its final level. This suggests that some regularities in the agents' decisions become established before their overall performance stops improving.
-
-The most informative differences emerge when activation rate is examined separately for each action. In particular, the activation rate of the \texttt{load} action increases substantially during training, whereas the values associated with movement actions remain comparatively stable.
-
-This distinction can be related to the structure of the task. Loading a shelf is a relatively specialised decision, associated with the presence of a relevant object in an appropriate position. Movement actions, on the other hand, may be performed for several different purposes and can often be combined to achieve equivalent outcomes. Their behaviour is therefore more difficult to capture through a small number of logical conditions.
-
-The results indicate that the improvement in the aggregate activation rate is not uniform across the agent's decisions. Rather, particular actions become more consistently represented by the symbolic rules as training progresses.
+The action-specific results in Figure~\ref{fig:explanation-activation-marl}(b) show that this increase is mainly associated with the \texttt{load} action, while the activation rates of movement actions remain relatively stable. This difference can be explained by the nature of the actions. Loading a shelf is a specialised operation performed under relatively specific environmental conditions and is essential for obtaining rewards. Movement actions, instead, can serve different purposes and may be combined to achieve equivalent outcomes (e.g., turning right by performing three consecutive left turns). The corresponding decisions are therefore more difficult to describe through a compact set of logical rules.
 
 \begin{figure}[tbp]
     \centering
@@ -561,45 +494,31 @@ The results indicate that the improvement in the aggregate activation rate is no
     \fbox{\parbox[c][6cm][c]{0.92\linewidth}{
         \centering
         \textit{Multi-agent activation rate}\\[8pt]
-        (a) RWARE: Aggregate activation rate\\
-        (b) RWARE: Action-specific activation rate\\
+        (a) RWARE: Activation rate for each agent\\
+        (b) RWARE: Action-specific activation rate averaged over agents\\
         (c) Simple Adversary: Adversarial agent\\
         (d) Simple Adversary: Good agents
     }}
-    \caption{Activation rate of logical policy approximations
-    during training in RWARE and Simple Adversary.
-    Shaded regions indicate the reported confidence
-    intervals, while vertical lines mark convergence
-    of the training return. Adapted from
-    \cite{veronese2026explaining}.}
+    \caption{Activation rates of logical policy approximations extracted during training in RWARE and Simple Adversary. Shaded regions represent $95\%$ confidence intervals over ten and five runs, respectively. The vertical grey lines indicate convergence of the training return. Adapted from~\cite{veronese2026explaining}.}
     \label{fig:explanation-activation-marl}
 \end{figure}
 
-The Simple Adversary experiments exhibit a different pattern. For the adversarial agent, the activation rates associated with vertical movement decrease substantially during training, eventually reaching values close to zero. The horizontal movement actions instead become more similar in their activation rates.
+Unlike RWARE, movement actions in Simple Adversary directly change the position of the agent rather than its orientation. The corresponding activation rates are generally higher, suggesting that the movement strategies learned in this domain are more consistently captured by the logical rules.
 
-This behaviour is consistent with the spatial structure of the evaluated scenarios, in which the relevant landmarks are frequently positioned approximately along the same horizontal direction. As training progresses, the adversary appears to rely increasingly on horizontal movements when attempting to approach the target.
+Figure~\ref{fig:explanation-activation-marl}(c) shows that the activation rates of \texttt{move\_up} and \texttt{move\_down} for the adversarial agent decrease to zero during training. Inspecting the execution traces reveals that the adversary rarely selects these actions at later training stages. Since the landmarks are frequently positioned approximately along the horizontal axis, the adversary tends to move laterally between them. Furthermore, an initial preference in the logical approximation for \texttt{move\_right} becomes less pronounced as the activation rates of the two horizontal movement actions approach similar values.
 
-The good agents display a more balanced evolution of activation rate across their available actions. Unlike the adversary, their logical approximations do not exhibit similarly pronounced differences between horizontal and vertical movements.
+The good agents exhibit a different pattern, with activation rates increasing more uniformly across all four actions (Figure~\ref{fig:explanation-activation-marl}(d)). This suggests that their movement decisions are captured with comparable accuracy by the corresponding logical rules, potentially reflecting a more balanced distribution of actions in their execution traces.
 
-These observations illustrate how the same metric can reveal different decision-making patterns in agents trained within the same environment but pursuing different objectives.
+Overall, the action-specific analysis reveals differences in the learning dynamics of individual behaviours that are not apparent from either the return curve or the activation rate of the complete hypothesis. The results also highlight the importance of considering action frequencies when interpreting activation rate, as illustrated by the vertical movement actions of the adversarial agent.
 
-They also highlight an important limitation of interpreting activation rate as a direct measure of action importance. The metric depends on the actions actually observed and on the conditions expressed by the learned rules. A low value may reflect limited coverage of an action's behaviour rather than an intrinsically poor or unimportant decision.
+\subsection{Policy Comparison in Multi-Agent Environments}
+\label{subsec:explanation-marl-comparison}
 
-Nevertheless, the differences between actions and agents provide useful information about their learning dynamics that is not available from the aggregate training curves.
+Figure~\ref{fig:explanation-marl-distances} reports the syntactic and semantic distances between logical policy approximations extracted from different agents during training in RWARE and Simple Adversary.
 
-\paragraph{Explaining multi-agent policy relationships.}
+In RWARE, the syntactic distance between the approximations of the two agents remains relatively high throughout training (Figure~\ref{fig:explanation-marl-distances}(a)). Differences in the conditions and constants appearing in the learned rules contribute to the structural dissimilarity of the hypotheses. However, the action-specific semantic distances exhibit a decreasing trend for most actions (Figure~\ref{fig:explanation-marl-distances}(b)), indicating that the two approximations increasingly derive similar actions under the same environmental conditions. The agents therefore appear to develop similar decision-making strategies despite differences in their logical representations.
 
-The second part of the evaluation investigates whether syntactic and semantic distances can reveal similarities and differences between policies learned by agents interacting in the same environment.
-
-Figure~\ref{fig:explanation-marl-distances} reports the results for RWARE and Simple Adversary.
-
-In RWARE, the syntactic distance between the logical approximations of the two agents remains relatively high throughout training, without exhibiting a clear decreasing trend. This suggests that the agents learn different sets of logical rules, even though they cooperate to complete the same task.
-
-The semantic distance, however, provides a different perspective. For most actions, the distance between the two agents decreases during training, indicating that their logical approximations increasingly derive similar conclusions when evaluated under common environmental conditions.
-
-This difference between syntactic and semantic distance suggests that the agents can develop different logical descriptions while nevertheless learning similar decision-making behaviour. In particular, structural differences between rules do not necessarily imply that the corresponding policies disagree on the actions to perform.
-
-An exception concerns the \texttt{right} action, whose semantic distance remains comparatively high. This is consistent with its lower activation rate, which indicates that the corresponding part of the agents' behaviour is less accurately represented by the extracted rules.
+An exception is the \texttt{right} action, for which semantic distance does not exhibit the same decreasing trend. This result should be interpreted in conjunction with the relatively low activation rate of this action, reported in Figure~\ref{fig:explanation-activation-marl}(b). Since the corresponding rules account for only a limited proportion of the observed decisions, their semantic distance provides less reliable evidence about differences between the underlying policies.
 
 \begin{figure}[tbp]
     \centering
@@ -609,45 +528,29 @@ An exception concerns the \texttt{right} action, whose semantic distance remains
         \textit{Multi-agent policy comparison}\\[8pt]
         (a) RWARE: Syntactic distance\\
         (b) RWARE: Semantic distance\\
-        (c) Simple Adversary: Different agent types\\
-        (d) Simple Adversary: Same agent type
+        (c) Simple Adversary: Semantic distance between different agent types\\
+        (d) Simple Adversary: Semantic distance between good agents
     }}
-    \caption{Syntactic and semantic distances between
-    symbolic policy approximations of agents in RWARE
-    and Simple Adversary. Adapted from
-    \cite{veronese2026explaining}.}
+    \caption{Syntactic and semantic distances between logical policy approximations extracted from different agents during training in RWARE and Simple Adversary. Adapted from~\cite{veronese2026explaining}.}
     \label{fig:explanation-marl-distances}
 \end{figure}
 
-The Simple Adversary domain allows us to investigate policy differences between agents pursuing distinct objectives.
+In Simple Adversary, the semantic distances between the approximations of the adversary and the good agents remain high throughout training (Figure~\ref{fig:explanation-marl-distances}(c)). This is consistent with the different objectives pursued by the two types of agents, which require different strategies under similar environmental conditions.
 
-As expected, the semantic distance between the adversary and the good agents remains high. The agents have conflicting goals and therefore tend to select different actions under the same environmental conditions.
+Interestingly, the semantic distances between the two good agents are almost as high as those between agents of different types (Figure~\ref{fig:explanation-marl-distances}(d)). A possible explanation is that the good agents develop complementary strategies, for instance by covering different landmarks. Unlike in RWARE, where the agents appear to acquire similar behaviours for most actions, cooperation in Simple Adversary may lead to specialisation despite the agents sharing the same objective.
 
-More interestingly, substantial semantic differences are also observed between the two good agents, despite their shared objective. Their policies are nearly as different as those of agents pursuing opposing goals.
+Furthermore, the inter-agent distances continue to evolve after the training return has stabilised. This suggests that the strategies adopted by the agents may continue to change without significantly affecting their overall performance.
 
-A possible explanation is that the good agents develop complementary strategies, for instance by covering different landmarks or responding differently to the adversary's position. Such specialisation can support the collective objective without requiring the agents to follow similar policies.
+These results illustrate how syntactic and semantic distances complement activation rate and return in the analysis of multi-agent learning. In particular, they allow us to distinguish between agents that appear to acquire similar decision-making strategies and agents whose different behaviours may contribute to a shared objective.
 
-This result illustrates why policy similarity and cooperation should be treated as distinct properties. Agents can coordinate effectively while following different decision-making strategies, and the semantic distance between their explanations provides a way to investigate this distinction.
+\subsection{Relevance of Symbolic Features}
+\label{subsec:explanation-feature-relevance}
 
-Furthermore, the distances continue to evolve after the training return has stabilised. This indicates that changes in the symbolic representations can persist even when the agents' overall performance remains approximately constant.
+Figure~\ref{fig:explanation-feature-coverage-marl} reports the evolution of feature coverage during training in RWARE and Simple Adversary, including both global and action-specific analyses.
 
-Together, these findings show that comparing logical approximations provides information about multi-agent learning that cannot be inferred solely from individual or collective returns.
+In RWARE, the coverage of \texttt{ego} remains relatively stable throughout training, while that of \texttt{good\_shelf} increases as learning progresses. The coverage of \texttt{goal} decreases slightly, from approximately $25\%$ to $20\%$, although the predicate remains prominent in the learned rules. These results suggest that information about shelves requested for delivery becomes increasingly relevant to describing the agents' behaviour as they learn to identify, collect and deliver them.
 
-\paragraph{Evaluating the role of symbolic features.}
-
-The third part of the evaluation examines whether feature coverage can identify the environmental concepts that contribute most prominently to the learned logical explanations.
-
-Figure~\ref{fig:explanation-feature-coverage-marl} reports feature coverage in RWARE and Simple Adversary, considering both aggregate representations and action-specific rules.
-
-In RWARE, the predicate \texttt{ego}, which describes the carrying status of the agent, remains consistently represented throughout training. The coverage of \texttt{good\_shelf}, which describes shelves marked for delivery, increases as learning progresses, while \texttt{goal} remains relevant but exhibits a slight decrease.
-
-These patterns are consistent with the objectives of the environment. Successful behaviour requires agents to identify relevant shelves, collect them, and navigate towards delivery locations. The prominence of these predicates in the logical explanations therefore corresponds to meaningful aspects of the task.
-
-An action-specific analysis reveals additional information. In particular, \texttt{good\_shelf} has especially high coverage in rules associated with the \texttt{load} action, substantially exceeding its coverage in the aggregate representation.
-
-This is consistent with the nature of the action: loading a shelf is primarily useful when an appropriate shelf is available nearby. The result demonstrates how action-specific feature coverage can identify relationships that are less apparent when the policy is considered as a whole.
-
-The predicate \texttt{agent}, describing nearby agents, has lower coverage in the learned RWARE explanations. Although coordination is necessary to complete the task, the rules extracted from the observed behaviour rely more heavily on information about shelves, carrying status, and delivery goals.
+The action-specific analysis provides further insight into the role of individual features. In particular, the coverage of \texttt{good\_shelf} is substantially higher for the \texttt{load} action (Figure~\ref{fig:explanation-feature-coverage-marl}(b)) than for the complete logical approximation. This is consistent with the specialised nature of the action, whose usefulness depends on the availability of a shelf to collect. Conversely, the predicate \texttt{agent} exhibits relatively low and stable coverage throughout training, suggesting that information about other agents is less prominent in the learned explanations than information about shelves, carrying status and delivery locations.
 
 \begin{figure}[tbp]
     \centering
@@ -660,113 +563,81 @@ The predicate \texttt{agent}, describing nearby agents, has lower coverage in th
         (c) Simple Adversary: Move left\\
         (d) Simple Adversary: Move right
     }}
-    \caption{Feature coverage of symbolic policy approximations
-    during training in RWARE and Simple Adversary,
-    including action-specific analyses. Adapted from
-    \cite{veronese2026explaining}.}
+    \caption{Feature coverage averaged across agents in RWARE and Simple Adversary, considering both global and action-specific logical policy approximations. Shaded regions represent $95\%$ confidence intervals, while the vertical grey lines indicate convergence of the training return. Adapted from~\cite{veronese2026explaining}.}
     \label{fig:explanation-feature-coverage-marl}
 \end{figure}
 
-In Simple Adversary, the distribution of feature coverage differs from that observed in RWARE. Most predicates have comparable coverage, with a notable exception for \texttt{agent\_0}, which describes the position of an agent with an opposing objective in the considered representation.
+In Simple Adversary, most predicates exhibit comparable feature coverage, with the notable exception of \texttt{agent\_0}, as illustrated for the \texttt{move\_left} and \texttt{move\_right} actions in Figures~\ref{fig:explanation-feature-coverage-marl}(c) and (d). In the adopted symbolic representation, this predicate refers to an agent of the opposite type, regardless of whether the policy under examination belongs to a good or an adversarial agent. Its higher coverage is consistent with the objectives of the task, as both types of agents must account for the position of their opponents when attempting to protect or approach the target landmark.
 
-The prominence of this predicate reflects the importance of interactions between opposing agents. For the good agents, protecting the target requires accounting for the position of the adversary. Conversely, the adversary must consider the positions of the agents attempting to prevent it from reaching the goal.
+To investigate whether the prominence of a feature in the learned rules corresponds to its contribution to the quality of the logical approximation, we apply the constant permutation procedure described in Section~\ref{sec:explanation-dynamics}. Figure~\ref{fig:explanation-feature-perturbation} compares the activation rate computed over the original symbolic contexts with those obtained after randomly modifying the constants associated with each predicate independently.
 
-These results suggest that feature coverage can reveal relevant aspects of the task structure through the symbolic concepts appearing in the learned rules. However, as discussed in Section~\ref{sec:explanation-metrics}, the frequency of a predicate in a logical approximation does not necessarily establish its importance to the underlying neural policy.
+In RWARE, perturbing \texttt{ego} or \texttt{good\_shelf} produces the largest reductions in activation rate, confirming that the information encoded by these predicates contributes substantially to the ability of the learned rules to account for observed decisions. Conversely, perturbing \texttt{agent} has a smaller effect. Together with its low feature coverage, this result suggests that \texttt{agent} could be a candidate for removal when defining a more compact symbolic vocabulary, although its removal would require further evaluation.
 
-To investigate this distinction, the evaluation includes a feature perturbation experiment. Ground constants associated with individual predicates are randomly modified, and the activation rate of the resulting symbolic representation is recomputed.
-
-The purpose is to measure how strongly the correspondence between the logical rules and the observed behaviour depends on each feature.
-
-Figure~\ref{fig:explanation-feature-perturbation} reports the results for both multi-agent environments.
-
-In RWARE, perturbing \texttt{ego} or \texttt{good\_shelf} produces a substantial reduction in activation rate. This indicates that the information represented by these predicates is particularly important for the rules' ability to explain the agents' decisions.
-
-By contrast, modifying \texttt{agent} produces a smaller effect, suggesting that this feature contributes less to the correspondence between the learned symbolic approximation and the observed actions.
-
-This result is consistent with the feature coverage analysis and suggests that some predicates may be less essential to the explanatory representation than others.
-
-The Simple Adversary experiments exhibit a smaller overall sensitivity to the perturbation of individual predicates. This is consistent with the more balanced feature coverage observed in that domain, although the magnitude of the effect also depends on the specific representation and perturbation procedure.
+In Simple Adversary, perturbing individual predicates has a less pronounced effect on activation rate. This result is consistent with the more balanced distribution of feature coverage observed in this domain, suggesting that the ability of the logical approximations to describe agent behaviour is less dependent on any individual predicate.
 
 \begin{figure}[tbp]
     \centering
     % TODO: Insert Figure 9 from the JAIR paper.
     \fbox{\parbox[c][5cm][c]{0.92\linewidth}{
         \centering
-        \textit{Feature perturbation analysis}\\[8pt]
-        (a) RWARE: Activation rate under permutation\\
-        (b) Simple Adversary: Activation rate under permutation
+        \textit{Constant permutation analysis}\\[8pt]
+        (a) RWARE: Activation rate under constant permutation\\
+        (b) Simple Adversary: Activation rate under constant permutation
     }}
-    \caption{Effect of perturbing the constants associated
-    with individual symbolic features on the activation
-    rate of the learned logical approximations.
-    Adapted from \cite{veronese2026explaining}.}
+    \caption{Activation rate averaged across agents before and after applying constant permutation to individual symbolic features. Shaded regions represent $95\%$ confidence intervals, while the vertical grey lines indicate convergence of the training return. Adapted from~\cite{veronese2026explaining}.}
     \label{fig:explanation-feature-perturbation}
 \end{figure}
 
-The perturbation experiments provide evidence about the sensitivity of the symbolic explanations to particular environmental concepts. Together with feature coverage, they can help identify predicates that are especially important for reproducing observed decisions and others that may be candidates for simplifying the symbolic representation.
+The combined analysis of feature coverage and constant permutation therefore provides information not only about which symbolic features occur most frequently in the learned rules, but also about how their information contributes to explaining individual decisions. These results can inform the selection and refinement of symbolic vocabularies, although they do not establish whether the corresponding features are necessary for the original RL policy.
 
-These observations concern the learned approximations rather than establishing that the corresponding features are causally necessary for the original neural policies. Nevertheless, they provide a useful way to assess the role of domain knowledge in the extracted explanations.
+\subsection{Generalisation across Task Configurations}
+\label{subsec:explanation-generalisation}
 
-\paragraph{Generalisation of logical policy approximations.}
+To evaluate the generalisation of logical policy approximations, we extract the hypotheses at the final training checkpoint in the reference configurations and compute their action-specific activation rates over execution traces collected in alternative configurations of the same domain. The learned rules remain unchanged throughout this evaluation.
 
-The final part of the evaluation investigates whether the learned logical representations remain applicable when the agent is evaluated in task configurations different from those used for their extraction.
+For RWARE, we consider four configurations:
+\begin{itemize}
+    \item \emph{Small}: the reference configuration, consisting of an $11\times10$ warehouse with 32 shelves, two of which are simultaneously marked for delivery;
+    \item \emph{Small/Hard}: the same warehouse as Small, with only one shelf marked for delivery at a time;
+    \item \emph{Large}: a $20\times10$ warehouse containing 80 shelves, two of which are simultaneously marked for delivery;
+    \item \emph{Large/Hard}: the same warehouse as Large, with only one shelf marked for delivery at a time.
+\end{itemize}
+These configurations introduce two sources of difficulty: increasing the size of the environment and reducing the number of shelves available for delivery.
 
-Unlike the transfer experiments in Chapter~\ref{ch:symbolic-guidance}, the logical rules are not used to influence the learning of a new policy. Instead, the hypotheses extracted in the reference environment are evaluated against execution traces collected in other configurations. The objective is to determine whether the rules continue to describe the actions selected by the corresponding agents.
+Figure~\ref{fig:explanation-generalisation}(a) reports the activation rates of the logical policy approximations extracted in the Small configuration and evaluated in all four environments. Activation rates generally decrease outside the reference configuration, particularly in the larger warehouses. However, the activation rate of \texttt{load} remains comparatively high across all configurations, consistently with the results obtained in the analysis of learning dynamics. The logical rules associated with shelf loading therefore appear to capture a relatively generalisable aspect of the agents' behaviour, whereas the rules associated with movement actions are more sensitive to changes in the environment.
 
-In RWARE, the logical approximations are learned from the Small configuration and evaluated in three additional environments. Small/Hard retains the same grid size and number of shelves but reduces the number of simultaneously available shelves marked for delivery. Large increases the grid to $20\times10$ and the number of shelves to 80, while Large/Hard combines the larger environment with fewer simultaneously available delivery targets.
+For Simple Adversary, we consider three configurations that differ in the region within which the landmarks are randomly positioned at the beginning of each episode:
+\begin{itemize}
+    \item \emph{Normal}: the reference configuration, with landmarks sampled within $[-1,1]\times[-1,1]$;
+    \item \emph{Easy}: landmarks sampled within $[-0.5,0.5]\times[-0.5,0.5]$;
+    \item \emph{Hard}: landmarks sampled within $[-2,2]\times[-2,2]$.
+\end{itemize}
+The distance between landmarks affects the difficulty of the task, particularly for the good agents, which can more easily protect both landmarks when they are close to each other. This is also reflected in the training curves reported in Figure~\ref{fig:explanation-marl-environments}(d).
 
-Figure~\ref{fig:explanation-generalisation} reports the activation rate of the transferred logical approximations in these configurations.
-
-The results show that activation rate generally decreases when the rules are evaluated outside the reference environment, particularly in the larger warehouse configurations. This indicates that changes in the task can reduce the correspondence between the learned logical representations and the observed behaviour.
-
-However, the reduction is not uniform across actions. In particular, the activation rate of \texttt{load} remains comparatively high in the different environments.
-
-This suggests that the rules associated with loading shelves capture a relatively stable aspect of the agents' behaviour, while the representations of movement actions are more sensitive to changes in the spatial configuration and task difficulty.
-
-The distinction is particularly relevant to the broader motivation of this thesis. A symbolic policy need not generalise uniformly across all decisions to provide reusable knowledge. Some action-specific rules may remain reliable even when other parts of the policy become less representative of the agent's behaviour.
+As shown in Figure~\ref{fig:explanation-generalisation}(b), the activation rates of the logical approximations extracted in the Normal configuration exhibit smaller variations across environments than those observed in RWARE. This suggests that the learned rules remain relatively representative of the agents' behaviour despite changes in the spatial distribution of the landmarks.
 
 \begin{figure}[tbp]
     \centering
     % TODO: Insert Figure 10 from the JAIR paper.
     \fbox{\parbox[c][5cm][c]{0.92\linewidth}{
         \centering
-        \textit{Generalisation of logical explanations}\\[8pt]
+        \textit{Generalisation of logical policy approximations}\\[8pt]
         (a) RWARE: Small, Small/Hard, Large, Large/Hard\\
         (b) Simple Adversary: Easy, Normal, Hard
     }}
-    \caption{Activation rate of logical policy approximations
-    learned in the reference configurations and evaluated
-    using execution traces from different environments.
-    Adapted from \cite{veronese2026explaining}.}
+    \caption{Action-specific activation rates of logical policy approximations extracted at convergence in the reference configurations and evaluated over execution traces collected in different configurations of RWARE and Simple Adversary. Activation rates are averaged across agents. Adapted from~\cite{veronese2026explaining}.}
     \label{fig:explanation-generalisation}
 \end{figure}
 
-For Simple Adversary, the learned logical representations are evaluated in configurations that vary the spatial distribution of the landmarks.
+These results show how activation rate can support the identification of generalisable symbolic knowledge at the level of individual actions. In particular, a logical policy approximation need not generalise uniformly across all actions for some of its rules to constitute useful candidates for knowledge transfer. This observation complements the approaches presented in Chapter~\ref{ch:symbolic-guidance}, where partial symbolic policies are exploited to improve RL training. Although a high activation rate in a different environment does not guarantee that the corresponding rules will improve learning when used as guidance, it provides a quantitative criterion for identifying knowledge that remains representative of agent behaviour across task configurations.
 
-In addition to the Normal setting, where landmarks are sampled within $[-1,1]\times[-1,1]$, the experiments consider an Easy variant with landmarks sampled within $[-0.5,0.5]\times[-0.5,0.5]$ and a Hard variant with landmarks sampled within $[-2,2]\times[-2,2]$.
 
-The results show smaller differences in activation rate across these configurations than in RWARE. This suggests that the symbolic representations learned in the reference Simple Adversary environment remain relatively consistent with the agents' behaviour when the spatial distribution of the landmarks changes.
+\subsection{Discussion}
 
-The two domains therefore exhibit different patterns of generalisation. In RWARE, increasing environmental complexity substantially affects some parts of the learned explanations, while specialised rules associated with shelf loading remain comparatively stable. In Simple Adversary, the logical approximations exhibit a more uniform correspondence with observed actions across the evaluated configurations.
+The experimental results demonstrate that the proposed metrics provide complementary information to conventional return-based evaluation. In particular, the action-specific analysis reveals that different parts of a policy may stabilise at different stages of training, while the comparison between syntactic and semantic distances shows that changes in the structure of logical approximations do not necessarily correspond to changes in the behaviour they describe. The multi-agent experiments further illustrate that agents pursuing a common objective may develop either similar or distinct decision-making strategies, as observed in RWARE and Simple Adversary, respectively.
 
-These findings illustrate how activation rate can be used to assess the potential generalisation of symbolic representations at the level of individual actions. However, a high activation rate in a new environment does not establish that the corresponding rules will improve reinforcement learning if used as guidance. It indicates that they continue to explain observed decisions, which is a related but distinct property.
+The evaluation also demonstrates the usefulness of the proposed metrics for assessing the symbolic representation itself. Feature coverage and constant permutation can inform the selection of domain features by identifying those that contribute most to explaining observed decisions. Similarly, evaluating activation rate across task configurations allows us to identify action-specific rules that remain representative of agent behaviour under different environmental conditions. These analyses can support the acquisition of reusable symbolic knowledge by assessing its reliability and generalisation before it is employed to guide RL training.
 
-\paragraph{Discussion.}
+A limitation of the framework is its dependence on the quality of the logical approximations. The expressiveness of the symbolic vocabulary and the hypothesis space, together with the availability and diversity of execution traces, determines which aspects of the original policy can be captured by the learned rules. Moreover, the relatively low activation rates observed for some actions indicate that compact logical representations may account for only a limited portion of the agent's behaviour. This is particularly important when interpreting distances between hypotheses, since similarities or differences between logical approximations do not necessarily reflect those between the original policies. The proposed metrics should therefore be interpreted jointly, taking into account both the quality of the approximations and the contexts over which they are evaluated.
 
-The experimental results demonstrate that logical policy approximations can provide a more detailed account of reinforcement learning behaviour than conventional return-based evaluation alone.
-
-In the Intersection domain, activation rate and feature coverage reveal differences between the strategies associated with individual actions, while syntactic and semantic distances provide complementary information about policy evolution. In particular, the semantic comparison shows that the behaviour represented by the learned rules can stabilise even when their syntactic structure continues to change.
-
-The multi-agent experiments extend these observations to settings in which several policies evolve simultaneously. Activation rate reveals that different actions may become consistently represented at different stages of training, while semantic distance allows us to investigate relationships between agents pursuing shared or conflicting objectives.
-
-A particularly relevant finding is that agents cooperating on the same task do not necessarily learn similar policies. In RWARE, the two agents become increasingly aligned in their symbolic conclusions despite maintaining syntactically different representations. In Simple Adversary, the good agents exhibit substantial semantic differences despite pursuing the same objective, suggesting the emergence of complementary strategies.
-
-Feature coverage and perturbation analysis provide additional information about the symbolic concepts involved in the learned explanations. These metrics can help identify predicates that play a prominent role in reproducing observed decisions and reveal differences between the environmental information associated with specific actions.
-
-Finally, the generalisation experiments show that the reliability of logical explanations can vary substantially across actions and environmental configurations. Some rules continue to describe the behaviour of agents in more challenging environments, while others become less representative as the task changes. This supports the possibility of identifying reusable portions of symbolic knowledge rather than treating an extracted policy approximation as an indivisible representation.
-
-The evaluation also highlights several limitations. The metrics depend on the quality of the hypotheses induced by ILP and on the symbolic features chosen to describe the environment. An incomplete or insufficiently expressive vocabulary may prevent the extraction of rules that accurately capture the agent's decisions. Moreover, the use of finite execution traces means that the resulting measures reflect the behaviour observed in the sampled contexts, rather than establishing properties of the policy over the entire state space.
-
-The relatively modest aggregate activation rates observed in some experiments also show that compact symbolic representations do not necessarily provide complete descriptions of the underlying policies. This reinforces the importance of evaluating approximation quality before interpreting syntactic or semantic differences as evidence of changes in agent behaviour.
-
-Nevertheless, the proposed framework demonstrates how logical representations can be used not only to produce human-readable descriptions of reinforcement learning policies, but also to support quantitative analysis of their learning dynamics, action-specific behaviour, and relationships with other agents. In this way, the methods developed in this chapter complement the use of symbolic knowledge for policy guidance investigated in Chapter~\ref{ch:symbolic-guidance}, showing how logical policy representations can serve both as reusable knowledge and as tools for understanding learned behaviour.
+While Chapter~\ref{ch:symbolic-guidance} investigated how logical policy representations can improve RL training, this chapter has examined their use as a means of analysing learned behaviour. The two contributions are complementary: the quantitative evaluation of logical policy approximations can provide insight into the knowledge acquired by RL agents and inform the selection of symbolic rules for subsequent knowledge transfer.
