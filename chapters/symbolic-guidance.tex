@@ -43,7 +43,21 @@ where $B$ is the background knowledge and $\ell_{\mathcal{F}}(s)$ provides the s
 
 Recall that the action labelling function $\ell_{\mathcal{A}}$ is surjective but not necessarily injective. If a symbolic action is derived, all MDP actions mapped to the corresponding atom are included in $A_{\mathrm{sym}}(s)$.
 
-For example, consider the DoorKey representation introduced in Section~\ref{sec:learning-representations}. When a key matching the colour of a door is directly in front of the agent, the logical rule derives the atom $\mathit{pickup}$, and the corresponding MDP action $\mathtt{pickup}$ is included in $A_{\mathrm{sym}}(s)$.
+When the symbolic policy expresses action recommendations at a higher level of abstraction than the MDP action space, additional rules in the background knowledge $B$ translate these recommendations into primitive action atoms. 
+
+For example, consider the DoorKey representation introduced in Section~\ref{sec:learning-representations}, where the derivation of $\mathit{pickup}(X)$ indicates that the agent should collect key $X$. Since the primitive MDP action $\mathtt{pickup}$ acts on the object immediately in front of the agent, the recommendation must be translated into navigation actions until the key is reached. Following~\cite{veronese2026transfer}, we use the predicates $\mathit{on\_left}(X)$, $\mathit{on\_right}(X)$ and $\mathit{straight}(X)$ to describe the direction of object $X$ relative to the agent's orientation. Together with the predicate $\mathit{inFront}(X)$ introduced in Chapter~\ref{ch:learning}, they allow us to define the following translation rules:
+
+\begin{verbatim}
+goto(X) :- pickup(X), not inFront(X).
+
+left :- goto(X), on_left(X).
+right :- goto(X), on_right(X).
+forward :- goto(X), straight(X).
+
+pickup :- pickup(X), inFront(X).
+\end{verbatim}
+
+When the recommended key is not immediately in front of the agent, the first rule derives a navigation recommendation, which is translated into primitive movements by the following three rules. The last rule recommends collecting the key once it is within reach. These rules belong to the background knowledge $B$ and are evaluated together with the symbolic policy $\pi_{\mathrm{sym}}$ and the current symbolic context at each decision step. Only the derived atoms belonging to $\mathcal{H}(\mathcal{A})$ determine the set of recommended MDP actions $A_{\mathrm{sym}}(s)$.
 
 In partially observable environments, the same construction applies using the symbolic description of the agent's observation or belief state instead of the underlying MDP state. The resulting set of recommended actions provides a common interface between the symbolic policy and the reinforcement learning algorithm, independently of the mechanism used to incorporate these recommendations.
 
@@ -526,15 +540,101 @@ We compare the proposed methods against two types of baselines:
 
 For both families of algorithms, the main hyperparameters are tuned on simpler task configurations and retained in the more challenging ones. Training budgets and, in the PPO experiments, the number of parallel environments are adjusted to accommodate the increasing task complexity. This experimental protocol allows us to assess the benefits of transferring symbolic knowledge without independently retuning the main learning hyperparameters for each target configuration.
 
-\paragraph{Symbolic guidance in value-based reinforcement learning.}
+\subsection{Symbolic Policies}
+\label{subsec:guidance-symbolic-policies}
 
-The evaluation of SR-DQN~\cite{veronese2026transfer} considers the DoorKey and OfficeWorld domains, comparing the proposed approach against standard DQN and DQN augmented with Reward Machines (RM-DQN)~\cite{icarte2018reward}. For RM-DQN, different rewards associated with transitions between RM states are evaluated in the simpler task configurations, retaining the best-performing values for the subsequent experiments.
+The symbolic policies employed in the experimental evaluation are reported below for each domain. They express action recommendations at a higher level of abstraction than the corresponding MDP action spaces. As discussed in Section~\ref{sec:guidance-partial}, additional domain-specific rules translate these recommendations into primitive action atoms. The symbolic policies remain fixed throughout training, while the recommendations derived from them depend on the environmental conditions encountered by the agent.
+
+\paragraph{DoorKey.}
+
+The symbolic policy employed in DoorKey is based on the policy learned by Hazra and De Raedt~\cite{hazra2023deep} in a $5\times5$ grid containing a single key and a single door. Following the representation introduced in Section~\ref{sec:learning-representations}, the policy consists of the following three rules:
+
+\begin{verbatim}
+pickup(X) :- key(X), samecolor(X,Y), door(Y),
+             notcarrying.
+
+open(X) :- door(X), locked(X), key(Z),
+           carrying(Z), samecolor(Z,X).
+
+goto(X) :- goal(X), unlocked.
+\end{verbatim}
+
+The first rule recommends collecting a key whose colour matches that of a door, provided that the agent is not already carrying an object. The second rule recommends opening a locked door when the agent is carrying a key of the corresponding colour. Finally, the third rule recommends navigating towards the goal once the door has been unlocked.
+
+The policy does not refer to specific object identities, colours or grid dimensions. The same rules can therefore be evaluated in configurations containing multiple keys of different colours and in larger grids. However, the rules do not specify how to navigate towards the recommended objects, nor do they necessarily provide recommendations when relevant objects are outside the agent's field of view.
+
+In addition to the translation rules introduced in Section~\ref{sec:guidance-partial}, opening a door can be expressed through the following rules in the background knowledge:
+
+\begin{verbatim}
+goto(X) :- open(X), not inFront(X).
+open :- open(X), inFront(X).
+\end{verbatim}
+
+The high-level recommendation to open a particular door is thus translated into navigation actions until the agent reaches the door, at which point the primitive opening action is recommended. In the MiniGrid implementation, this corresponds to the action $\mathtt{toggle}$.
+
+
+\paragraph{OfficeWorld.}
+
+The symbolic policies employed in OfficeWorld are based on the knowledge acquired in simpler task configurations by Furelos-Blanco et al.~\cite{furelosblanco2021induction}. The symbolic feature vocabulary includes predicates identifying the locations of relevant objects, such as $\mathit{coffee}(X)$, $\mathit{mail}(X)$ and $\mathit{office}(X)$, predicates describing the progress of the agent towards its objectives, and predicates identifying the presence of decorations that must be avoided.
+
+For the \emph{DeliverCoffee} task, the symbolic policy consists of the following rules:
+
+\begin{verbatim}
+goto(X) :- coffee(X), not hasCoffee,
+           not hittingDecors.
+
+goto(X) :- office(X), hasCoffee,
+           not hittingDecors.
+\end{verbatim}
+
+The first rule recommends navigating towards the coffee location until coffee has been collected. The second rule then recommends navigating towards the office. Both recommendations are subject to a condition concerning the avoidance of decorations.
+
+The same policy is employed in \emph{DeliverCoffeeAndMail}. Since neither rule accounts for the collection of mail, the transferred policy provides only a partial description of the behaviour required to solve the target task. The neural agent must therefore learn how to complete the additional objective through interaction with the environment.
+
+For the room-visitation tasks, the SR-DQN experiments employ the policy associated with \emph{PatrolAB}:
+
+\begin{verbatim}
+goto(A) :- not visited(A), not hittingDecors.
+
+goto(B) :- visited(A), not hittingDecors.
+\end{verbatim}
+
+The two rules recommend visiting room A and subsequently room B. When transferred to \emph{PatrolABC}, the policy provides no explicit recommendation concerning room C.
+The rules account for the order in which the rooms must be visited. The complete policy for the task, employed in~\cite{murari2026ppo}, only requires the following additional rule:
+\begin{verbatim}
+goto(C) :- visited(A), visited(B), not hittingDecors.
+\end{verbatim}
+
+As in DoorKey, the high-level predicate $\mathit{goto}(X)$ does not correspond directly to a primitive MDP action. Its translation depends on the position of the target relative to the agent. In OfficeWorld, the resulting recommendations correspond to movements in the four cardinal directions.
+
+
+\paragraph{WaterWorld.}
+
+The WaterWorld experiments investigate the transfer of symbolic knowledge to tasks involving increasingly complex combinations of interactions with coloured objects. The symbolic policy expresses the sequence of interactions required to complete the \emph{RedGreen} task:
+
+\begin{verbatim}
+touch(red) :- not touched(red),
+              not touched(green).
+
+touch(green) :- touched(red),
+                not touched(green).
+\end{verbatim}
+
+The first rule recommends interacting with a red ball before either of the two required colour-touch events has occurred. The second rule recommends interacting with a green ball once a red ball has been touched.
+
+The predicate $\mathit{touch}(C)$ expresses a high-level recommendation to move towards a ball of colour $C$. Its translation into primitive actions depends on the relative positions of the agent and the corresponding balls. Since the balls move throughout the episode, the primitive action recommendations may change even when the high-level recommendation remains the same.
+
+The same symbolic policy is employed in the more challenging tasks \emph{RedGreenAndBlueCyan} and \emph{RedGreenAndBlueCyanAndMagentaYellow}. No additional rules are provided for the blue--cyan or magenta--yellow sequences. The symbolic knowledge therefore accounts for only one of the sequences required to complete these tasks, leaving the acquisition of the remaining behaviours to reinforcement learning.
+
+\subsection{Symbolic guidance in value-based reinforcement learning.}
+
+The evaluation of SR-DQN~\cite{veronese2026transfer} considers the DoorKey and OfficeWorld domains, comparing the proposed approach against standard DQN and DQN augmented with Reward Machines (RM-DQN)~\cite{icarte2022exploiting}. For RM-DQN, different rewards associated with transitions between RM states are evaluated in the simpler task configurations, retaining the best-performing values for the subsequent experiments.
 
 For SR-DQN, we set $\epsilon_f=\epsilon_r=0.3$ in DoorKey and $\epsilon_f=0.05$, $\epsilon_r=0.1$ in OfficeWorld. Since the symbolic policies are acquired from previous works and no estimate of their accuracy is available, we empirically set the confidence parameter to $\rho=0.8$ in both domains. Learning performance is measured in terms of discounted return, reporting the mean and standard deviation over five random seeds. For RM-DQN, the additional rewards introduced by reward shaping are excluded from the reported returns to ensure a fair comparison.
 
 \medskip
 \noindent\textbf{OfficeWorld.}
-The OfficeWorld experiments investigate knowledge transfer across tasks with increasing numbers of subgoals. We employ the symbolic policies learned by Furelos-Blanco et al.~\cite{furelos2021induction} for the DeliverCoffee and PatrolAB tasks and reuse them in DeliverCoffeeAndMail and PatrolABC, respectively.
+The OfficeWorld experiments investigate knowledge transfer across tasks with increasing numbers of subgoals. We employ the symbolic policies learned by Furelos-Blanco et al.~\cite{furelos2021subgoal} for the DeliverCoffee and PatrolAB tasks and reuse them in DeliverCoffeeAndMail and PatrolABC, respectively.
 
 The policy for DeliverCoffee recommends moving towards the coffee location until the coffee is collected, and subsequently towards the office, while avoiding decorative plants. Similarly, the policy for PatrolAB recommends visiting room A followed by room B. These policies express navigation directives of the form $\mathtt{goto(X)}$, which are translated into recommendations over primitive actions through additional ASP rules relating the position of the target location to the agent's available movements. For instance, the rule
 \[
@@ -546,13 +646,10 @@ Figure~\ref{fig:sr-dqn-officeworld} reports the learning curves for the two targ
 
 \begin{figure}[tbp]
     \centering
-    % Replace the placeholder with the original OfficeWorld plots.
-    \fbox{\parbox[c][5cm][c]{0.92\linewidth}{
-        \centering
-        \textit{SR-DQN: OfficeWorld learning curves}\\[6pt]
-        DeliverCoffeeAndMail and PatrolABC
-    }}
-    \caption{Performance of SR-DQN, DQN, and RM-DQN in the OfficeWorld DeliverCoffeeAndMail (left) and PatrolABC (right) tasks. Adapted from~\cite{veronese2026transfer}.}
+    \includegraphics[width=0.48\linewidth]{images/sr-dqn/coffeeandmail.png}
+    \hspace{.01\linewidth}
+    \includegraphics[width=0.48\linewidth]{images/sr-dqn/patrolABC.png}
+    \caption{Performance of SR-DQN, DQN, and RM-DQN in the OfficeWorld DeliverCoffeeAndMail (left) and PatrolABC (right) tasks. Results from~\cite{veronese2026transfer}.}
     \label{fig:sr-dqn-officeworld}
 \end{figure}
 
@@ -566,13 +663,8 @@ Figure~\ref{fig:sr-dqn-doorkey-simple} presents the results in the $8\times8$ si
 
 \begin{figure}[tbp]
     \centering
-    % Replace the placeholder with the original single-key DoorKey plot.
-    \fbox{\parbox[c][4.5cm][c]{0.92\linewidth}{
-        \centering
-        \textit{SR-DQN: DoorKey learning curves}\\[6pt]
-        $8\times8$ grid, one key
-    }}
-    \caption{Training performance in the $8\times8$ single-key DoorKey configuration used for hyperparameter tuning. Adapted from~\cite{veronese2026transfer}.}
+    \includegraphics[width=.7\linewidth]{images/sr-dqn/dk8x81k.png}
+    \caption{Training performance in the $8\times8$ single-key DoorKey configuration used for hyperparameter tuning. Results from~\cite{veronese2026transfer}.}
     \label{fig:sr-dqn-doorkey-simple}
 \end{figure}
 
@@ -580,14 +672,13 @@ Figure~\ref{fig:sr-dqn-doorkey-complex} reports the results in $8\times8$ enviro
 
 \begin{figure}[tbp]
     \centering
-    % Replace the placeholder with the original multi-panel DoorKey figure.
-    \fbox{\parbox[c][6cm][c]{0.92\linewidth}{
-        \centering
-        \textit{SR-DQN: DoorKey scalability results}\\[6pt]
-        $8\times8$ grid, two and four keys\\
-        $16\times16$ grid, one and two keys
-    }}
-    \caption{Performance of SR-DQN and the baselines in increasingly challenging DoorKey configurations, varying the grid size and number of keys. Adapted from~\cite{veronese2026transfer}.}
+    \includegraphics[width=0.48\linewidth]{images/sr-dqn/dk8x82k.png}
+    \hspace{.01\linewidth}
+    \includegraphics[width=0.48\linewidth]{images/sr-dqn/dk8x84k.png}\\
+    \includegraphics[width=0.48\linewidth]{images/sr-dqn/dk16x161k.png}
+    \hspace{.01\linewidth}
+    \includegraphics[width=0.48\linewidth]{images/sr-dqn/dk16x162k.png}
+    \caption{Performance of SR-DQN and the baselines in increasingly challenging DoorKey configurations, varying the grid size and number of keys. Results from~\cite{veronese2026transfer}.}
     \label{fig:sr-dqn-doorkey-complex}
 \end{figure}
 
@@ -599,14 +690,8 @@ As shown in Figure~\ref{fig:sr-dqn-ablation}, both variants outperform standard 
 
 \begin{figure}[tbp]
     \centering
-    % Replace the placeholder with the SR-DQN component ablation.
-    \fbox{\parbox[c][4.5cm][c]{0.92\linewidth}{
-        \centering
-        \textit{SR-DQN: Component ablation}\\[6pt]
-        Full SR-DQN, guided exploration,\\
-        guided exploitation, and DQN
-    }}
-    \caption{Ablation study of symbolically guided exploration and exploitation in the $8\times8$ DoorKey environment with four keys. Adapted from~\cite{veronese2026transfer}.}
+    \includegraphics[width=.7\linewidth]{images/sr-dqn/dk_comp.png}
+    \caption{Ablation study of symbolically guided exploration and exploitation in the $8\times8$ DoorKey environment with four keys. Results from~\cite{veronese2026transfer}.}
     \label{fig:sr-dqn-ablation}
 \end{figure}
 
@@ -616,14 +701,10 @@ Figure~\ref{fig:sr-dqn-parameters} (bottom) reports the performance obtained wit
 
 \begin{figure}[tbp]
     \centering
-    % Replace the placeholder with the SR-DQN parameter ablation.
-    \fbox{\parbox[c][5.5cm][c]{0.92\linewidth}{
-        \centering
-        \textit{SR-DQN: Parameter sensitivity}\\[6pt]
-        Exploration decay parameters\\
-        Confidence parameter $\rho$
-    }}
-    \caption{Sensitivity of SR-DQN to the exploration parameters $\epsilon_f$ and $\epsilon_r$ (top) and the symbolic confidence parameter $\rho$ (bottom) in the $8\times8$ DoorKey environment with four keys. Adapted from~\cite{veronese2026transfer}.}
+    \includegraphics[width=.48\linewidth]{images/sr-dqn/dk_params.png}
+    \hfill
+    \includegraphics[width=.48\linewidth]{images/sr-dqn/dk_rho.png}   
+    \caption{Sensitivity of SR-DQN to the exploration parameters $\epsilon_f$ and $\epsilon_r$ (left) and the symbolic confidence parameter $\rho$ (right) in the $8\times8$ DoorKey environment with four keys. Results from~\cite{veronese2026transfer}.}
     \label{fig:sr-dqn-parameters}
 \end{figure}
 
@@ -648,11 +729,11 @@ Table~\ref{tab:sr-dqn-execution-times} reports the training budgets and executio
                     & PatrolABC       & 250k & 40m      & 41m    & 2.50\% \\
         \bottomrule
     \end{tabular}
-    \caption{Training budgets and execution times of DQN and SR-DQN across the evaluated task configurations. The last column reports the relative increase in execution time introduced by symbolic guidance. Adapted from~\cite{veronese2026transfer}.}
+    \caption{Training budgets and execution times of DQN and SR-DQN across the evaluated task configurations. The last column reports the relative increase in execution time introduced by symbolic guidance. Results from~\cite{veronese2026transfer}.}
     \label{tab:sr-dqn-execution-times}
 \end{table}
 
-\paragraph{Symbolic guidance in policy-based reinforcement learning.}
+\subsection{Symbolic guidance in policy-based reinforcement learning.}
 
 The evaluation of H-PPO-Product and H-PPO-SymLoss~\cite{murari2026ppo} considers the DoorKey, OfficeWorld and WaterWorld domains, comparing the proposed methods against standard PPO and PPO augmented with Reward Machines (RM-PPO). In the latter baseline, reward shaping combines bonuses and penalties based on whether the selected actions are recommended by the symbolic policy with additional rewards and penalties associated with progress and regression through the corresponding RM states. As in the SR-DQN experiments, these additional rewards are excluded from the reported returns.
 
@@ -668,16 +749,20 @@ Figure~\ref{fig:hppo-doorkey} reports the results for the six considered configu
 
 The advantages of symbolically guided action sampling become more pronounced in the $16\times16$ environments, where the agent must navigate longer distances before reaching the goal. In the most challenging configuration, containing four keys, H-PPO-Product is the only evaluated method that approaches optimal performance. This result highlights the importance of guiding trajectory collection in environments where successful behaviours are difficult to discover through unguided exploration.
 
-\begin{figure}[tbp]
+\begin{figure}
     \centering
-    % Replace the placeholder with the six DoorKey PPO plots.
-    \fbox{\parbox[c][6cm][c]{0.92\linewidth}{
-        \centering
-        \textit{H-PPO: DoorKey results}\\[6pt]
-        $8\times8$ and $16\times16$ grids\\
-        One, two, and four keys
-    }}
-    \caption{Performance of H-PPO-Product and H-PPO-SymLoss against PPO and RM-PPO across six DoorKey configurations. Adapted from~\cite{murari2026ppo}.}
+    \includegraphics[width=0.48\linewidth]{images/h-ppo/8x8_1k.png}
+    \hfill
+    \includegraphics[width=0.48\linewidth]{images/h-ppo/8x8_2k.png}
+    \\
+    \includegraphics[width=0.48\linewidth]{images/h-ppo/8x8_4k.png}
+    \hfill
+    \includegraphics[width=0.48\linewidth]{images/h-ppo/16x16_1k.png}
+    \\
+    \includegraphics[width=0.48\linewidth]{images/h-ppo/16x16_2k.png}
+    \hfill
+    \includegraphics[width=0.48\linewidth]{images/h-ppo/16x16_4k.png}
+    \caption{Performance of H-PPO-Product and H-PPO-SymLoss against PPO and RM-PPO across six DoorKey configurations. Results from~\cite{murari2026ppo}.}
     \label{fig:hppo-doorkey}
 \end{figure}
 
@@ -691,16 +776,16 @@ In DeliverCoffeeAndMail and PatrolABC, H-PPO-Product initially achieves faster l
 
 These results suggest that, when the experience collected by the neural policy is sufficiently informative, incorporating symbolic knowledge into the optimisation objective can be more effective than modifying the action sampling distribution. Unlike the DoorKey experiments, in which exploration appears to be the main difficulty, the OfficeWorld results highlight the benefits of exploiting symbolic preferences during policy optimisation.
 
-\begin{figure}[tbp]
+\begin{figure}
     \centering
-    % Replace the placeholder with the four OfficeWorld PPO plots.
-    \fbox{\parbox[c][5.5cm][c]{0.92\linewidth}{
-        \centering
-        \textit{H-PPO: OfficeWorld results}\\[6pt]
-        DeliverCoffee and PatrolAB\\
-        DeliverCoffeeAndMail and PatrolABC
-    }}
-    \caption{Performance of H-PPO-Product and H-PPO-SymLoss against PPO and RM-PPO across the OfficeWorld tasks. Adapted from~\cite{murari2026ppo}.}
+    \includegraphics[width=0.48\linewidth]{images/h-ppo/delivercoffee.png}
+    \hfill
+    \includegraphics[width=0.48\linewidth]{images/h-ppo/patrolab.png}
+    \\
+    \includegraphics[width=0.48\linewidth]{images/h-ppo/delivercoffeeandmail.png}
+    \hfill
+    \includegraphics[width=0.48\linewidth]{images/h-ppo/patrolabc.png}
+    \caption{Performance of H-PPO-Product and H-PPO-SymLoss against PPO and RM-PPO across the OfficeWorld tasks. Results from~\cite{murari2026ppo}.}
     \label{fig:hppo-officeworld}
 \end{figure}
 
@@ -718,15 +803,13 @@ Together with the DoorKey results, these experiments indicate that incorporating
 
 \begin{figure}[tbp]
     \centering
-    % Replace the placeholder with the three WaterWorld PPO plots.
-    \fbox{\parbox[c][5cm][c]{0.92\linewidth}{
-        \centering
-        \textit{H-PPO: WaterWorld results}\\[6pt]
-        RedGreen\\
-        RedGreenAndBlueCyan\\
-        RedGreenAndBlueCyanAndMagentaYellow
-    }}
-    \caption{Performance of H-PPO-Product and H-PPO-SymLoss against PPO and RM-PPO across WaterWorld tasks with increasing numbers of subgoals. Adapted from~\cite{murari2026ppo}.}
+    \includegraphics[width=0.32\linewidth]{images/h-ppo/redgreen.png}
+    \hfill
+    \includegraphics[width=0.32\linewidth]{images/h-ppo/redgreenandbluecyan.png}
+    \hfill
+    \includegraphics[width=0.32\linewidth]{images/h-ppo/redgreenandbluecyanandmagentayellow.png}
+    
+    \caption{Performance of H-PPO-Product and H-PPO-SymLoss against PPO and RM-PPO across WaterWorld tasks with increasing numbers of subgoals. Results from~\cite{murari2026ppo}.}
     \label{fig:hppo-waterworld}
 \end{figure}
 
@@ -740,7 +823,7 @@ For H-PPO-Product, we investigate the effect of retaining symbolic guidance thro
 
 Since the differences between the considered values of $\beta_f$ are limited in most configurations, we adopt $\beta_f=0$ in the main experiments. The complete ablation results are reported in Appendix~\ref{app:additional-results}.
 
-\paragraph{Discussion.}
+\subsection{Discussion.}
 
 The experimental results show that partial symbolic policies can improve sample efficiency and final policy performance without providing a complete solution to the target task. In DoorKey, relational rules remain useful when increasing the grid size and the number of objects, while in OfficeWorld and WaterWorld, policies learned for simpler tasks provide guidance for completing a subset of the subgoals required by more complex tasks. These results highlight the potential of logical policy representations for knowledge transfer, even when the available rules are incomplete or suboptimal in the target environment.
 

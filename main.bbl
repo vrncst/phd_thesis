@@ -113,6 +113,46 @@
       \verb 10.1007/s10458-019-09418-w
       \endverb
     \endentry
+    \entry{amador2025symdqn}{inproceedings}{}{}
+      \name{author}{2}{}{%
+        {{hash=7aaaf4b30de94aaaa5f2864ebe759547}{%
+           family={Amador},
+           familyi={A\bibinitperiod},
+           given={Ivo},
+           giveni={I\bibinitperiod}}}%
+        {{hash=a0c7c1d2a38af04b82a0adb49ff4ee05}{%
+           family={Gierasimczuk},
+           familyi={G\bibinitperiod},
+           given={Nina},
+           giveni={N\bibinitperiod}}}%
+      }
+      \strng{namehash}{cba09585a1af1c254025215540b485dc}
+      \strng{fullhash}{cba09585a1af1c254025215540b485dc}
+      \strng{fullhashraw}{cba09585a1af1c254025215540b485dc}
+      \strng{bibnamehash}{cba09585a1af1c254025215540b485dc}
+      \strng{authorbibnamehash}{cba09585a1af1c254025215540b485dc}
+      \strng{authornamehash}{cba09585a1af1c254025215540b485dc}
+      \strng{authorfullhash}{cba09585a1af1c254025215540b485dc}
+      \strng{authorfullhashraw}{cba09585a1af1c254025215540b485dc}
+      \field{labelalpha}{AG25}
+      \field{sortinit}{A}
+      \field{sortinithash}{2f401846e2029bad6b3ecc16d50031e2}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{Proceedings of the 19th International Conference on Neurosymbolic Learning and Reasoning}
+      \field{series}{Proceedings of Machine Learning Research}
+      \field{title}{{SymDQN}: Symbolic Knowledge and Reasoning in Neural Network-based Reinforcement Learning}
+      \field{volume}{284}
+      \field{year}{2025}
+      \field{pages}{70\bibrangedash 85}
+      \range{pages}{16}
+      \verb{urlraw}
+      \verb https://proceedings.mlr.press/v284/amador25a.html
+      \endverb
+      \verb{url}
+      \verb https://proceedings.mlr.press/v284/amador25a.html
+      \endverb
+    \endentry
     \entry{alshiekh2018shielding}{inproceedings}{}{}
       \name{author}{6}{}{%
         {{hash=7c1f3c013154205714b051246977ff39}{%
@@ -168,6 +208,53 @@
       \range{pages}{10}
       \verb{doi}
       \verb 10.1609/AAAI.V32I1.11797
+      \endverb
+    \endentry
+    \entry{anderson2020neurosymbolic}{inproceedings}{}{}
+      \name{author}{4}{}{%
+        {{hash=642fb7fd13d9716216429da159254283}{%
+           family={Anderson},
+           familyi={A\bibinitperiod},
+           given={Greg},
+           giveni={G\bibinitperiod}}}%
+        {{hash=f0e266bdd976adbb5396b4b6569fb8d5}{%
+           family={Verma},
+           familyi={V\bibinitperiod},
+           given={Abhinav},
+           giveni={A\bibinitperiod}}}%
+        {{hash=fd8f081bfdff32c5bab11f6680b91459}{%
+           family={Dillig},
+           familyi={D\bibinitperiod},
+           given={Isil},
+           giveni={I\bibinitperiod}}}%
+        {{hash=13f22fd06d523348c1ccd34faee67c9e}{%
+           family={Chaudhuri},
+           familyi={C\bibinitperiod},
+           given={Swarat},
+           giveni={S\bibinitperiod}}}%
+      }
+      \strng{namehash}{001361436c58fb37a1e4621333b6b1a0}
+      \strng{fullhash}{6354b13ce51a8293c71b81405e449ff7}
+      \strng{fullhashraw}{6354b13ce51a8293c71b81405e449ff7}
+      \strng{bibnamehash}{001361436c58fb37a1e4621333b6b1a0}
+      \strng{authorbibnamehash}{001361436c58fb37a1e4621333b6b1a0}
+      \strng{authornamehash}{001361436c58fb37a1e4621333b6b1a0}
+      \strng{authorfullhash}{6354b13ce51a8293c71b81405e449ff7}
+      \strng{authorfullhashraw}{6354b13ce51a8293c71b81405e449ff7}
+      \field{labelalpha}{And+20}
+      \field{sortinit}{A}
+      \field{sortinithash}{2f401846e2029bad6b3ecc16d50031e2}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{Advances in Neural Information Processing Systems}
+      \field{title}{Neurosymbolic Reinforcement Learning with Formally Verified Exploration}
+      \field{volume}{33}
+      \field{year}{2020}
+      \verb{urlraw}
+      \verb https://papers.nips.cc/paper/2020/hash/448d5eda79895153938a8431919f4c9f-Abstract.html
+      \endverb
+      \verb{url}
+      \verb https://papers.nips.cc/paper/2020/hash/448d5eda79895153938a8431919f4c9f-Abstract.html
       \endverb
     \endentry
     \entry{amparore2021trust}{article}{}{}
@@ -423,6 +510,41 @@
       \verb 10.3233/FAIA210348
       \endverb
     \endentry
+    \entry{boggess2023explainable}{inproceedings}{}{}
+      \name{author}{3}{}{%
+        {{hash=0c218743b3593d74b76b5e1cd439aca7}{%
+           family={Boggess},
+           familyi={B\bibinitperiod},
+           given={Kayla},
+           giveni={K\bibinitperiod}}}%
+        {{hash=de674f6370185bbdaef21079761fcd7f}{%
+           family={Kraus},
+           familyi={K\bibinitperiod},
+           given={Sarit},
+           giveni={S\bibinitperiod}}}%
+        {{hash=6d3ffbe2de2677bb92c7098a9575aa60}{%
+           family={Feng},
+           familyi={F\bibinitperiod},
+           given={Lu},
+           giveni={L\bibinitperiod}}}%
+      }
+      \strng{namehash}{4b403070bb70cdcff4d310414a702ff7}
+      \strng{fullhash}{4b403070bb70cdcff4d310414a702ff7}
+      \strng{fullhashraw}{4b403070bb70cdcff4d310414a702ff7}
+      \strng{bibnamehash}{4b403070bb70cdcff4d310414a702ff7}
+      \strng{authorbibnamehash}{4b403070bb70cdcff4d310414a702ff7}
+      \strng{authornamehash}{4b403070bb70cdcff4d310414a702ff7}
+      \strng{authorfullhash}{4b403070bb70cdcff4d310414a702ff7}
+      \strng{authorfullhashraw}{4b403070bb70cdcff4d310414a702ff7}
+      \field{labelalpha}{BKF23}
+      \field{sortinit}{B}
+      \field{sortinithash}{d7095fff47cda75ca2589920aae98399}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{Proceedings of the Thirty-Second International Joint Conference on Artificial Intelligence}
+      \field{title}{Explainable Multi-Agent Reinforcement Learning for Temporal Queries}
+      \field{year}{2023}
+    \endentry
     \entry{boggess2025explanations}{inproceedings}{}{}
       \name{author}{1}{}{%
         {{hash=0c218743b3593d74b76b5e1cd439aca7}{%
@@ -493,6 +615,42 @@
       \endverb
       \verb{url}
       \verb https://proceedings.neurips.cc/paper/2018/hash/e6d8545daa42d5ced125a4bf747b3688-Abstract.html
+      \endverb
+    \endentry
+    \entry{badreddine2019injecting}{article}{}{}
+      \name{author}{2}{}{%
+        {{hash=d73c12aa21b94170ac4aeb2a43b7fdf9}{%
+           family={Badreddine},
+           familyi={B\bibinitperiod},
+           given={Samy},
+           giveni={S\bibinitperiod}}}%
+        {{hash=fecf9d2471f6f2bf1fe02253df553444}{%
+           family={Spranger},
+           familyi={S\bibinitperiod},
+           given={Michael},
+           giveni={M\bibinitperiod}}}%
+      }
+      \strng{namehash}{d1f3438c38d4ff5f8b3b6e77b9736c48}
+      \strng{fullhash}{d1f3438c38d4ff5f8b3b6e77b9736c48}
+      \strng{fullhashraw}{d1f3438c38d4ff5f8b3b6e77b9736c48}
+      \strng{bibnamehash}{d1f3438c38d4ff5f8b3b6e77b9736c48}
+      \strng{authorbibnamehash}{d1f3438c38d4ff5f8b3b6e77b9736c48}
+      \strng{authornamehash}{d1f3438c38d4ff5f8b3b6e77b9736c48}
+      \strng{authorfullhash}{d1f3438c38d4ff5f8b3b6e77b9736c48}
+      \strng{authorfullhashraw}{d1f3438c38d4ff5f8b3b6e77b9736c48}
+      \field{labelalpha}{BS19}
+      \field{sortinit}{B}
+      \field{sortinithash}{d7095fff47cda75ca2589920aae98399}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{arXiv preprint arXiv:1906.06576}
+      \field{title}{Injecting Prior Knowledge for Transfer Learning into Reinforcement Learning Algorithms using Logic Tensor Networks}
+      \field{year}{2019}
+      \verb{urlraw}
+      \verb https://arxiv.org/abs/1906.06576
+      \endverb
+      \verb{url}
+      \verb https://arxiv.org/abs/1906.06576
       \endverb
     \endentry
     \entry{chevalierboisvert2023minigrid}{inproceedings}{}{}
@@ -727,6 +885,46 @@
       \verb 10.1609/aaai.v24i3.18829
       \endverb
     \endentry
+    \entry{deane2025neuro}{inproceedings}{}{}
+      \name{author}{2}{}{%
+        {{hash=1cd2ca735b82f2bd6d8885fcd76ae073}{%
+           family={Deane},
+           familyi={D\bibinitperiod},
+           given={Oliver},
+           giveni={O\bibinitperiod}}}%
+        {{hash=c3f4ccd7f87b7416fb67de796bfb400f}{%
+           family={Ray},
+           familyi={R\bibinitperiod},
+           given={Oliver},
+           giveni={O\bibinitperiod}}}%
+      }
+      \strng{namehash}{b3f8263ba465347cff4c7f7e372f19e9}
+      \strng{fullhash}{b3f8263ba465347cff4c7f7e372f19e9}
+      \strng{fullhashraw}{b3f8263ba465347cff4c7f7e372f19e9}
+      \strng{bibnamehash}{b3f8263ba465347cff4c7f7e372f19e9}
+      \strng{authorbibnamehash}{b3f8263ba465347cff4c7f7e372f19e9}
+      \strng{authornamehash}{b3f8263ba465347cff4c7f7e372f19e9}
+      \strng{authorfullhash}{b3f8263ba465347cff4c7f7e372f19e9}
+      \strng{authorfullhashraw}{b3f8263ba465347cff4c7f7e372f19e9}
+      \field{labelalpha}{DR25}
+      \field{sortinit}{D}
+      \field{sortinithash}{6f385f66841fb5e82009dc833c761848}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{Proceedings of the 19th International Conference on Neurosymbolic Learning and Reasoning}
+      \field{series}{Proceedings of Machine Learning Research}
+      \field{title}{Neuro-Symbolic Inverse Constrained Reinforcement Learning}
+      \field{volume}{284}
+      \field{year}{2025}
+      \field{pages}{913\bibrangedash 925}
+      \range{pages}{13}
+      \verb{urlraw}
+      \verb https://proceedings.mlr.press/v284/deane25a.html
+      \endverb
+      \verb{url}
+      \verb https://proceedings.mlr.press/v284/deane25a.html
+      \endverb
+    \endentry
     \entry{furelosblanco2021induction}{article}{}{}
       \name{author}{5}{}{%
         {{hash=bb66ebf545bd73fb69def1189b563e40}{%
@@ -767,6 +965,7 @@
       \field{labelalpha}{Fur+21}
       \field{sortinit}{F}
       \field{sortinithash}{2638baaa20439f1b5a8f80c6c08a13b4}
+      \field{extraalpha}{1}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
       \field{journaltitle}{Journal of Artificial Intelligence Research}
@@ -777,6 +976,65 @@
       \range{pages}{86}
       \verb{doi}
       \verb 10.1613/JAIR.1.12372
+      \endverb
+    \endentry
+    \entry{furelos2021subgoal}{article}{}{}
+      \name{author}{5}{}{%
+        {{hash=bb66ebf545bd73fb69def1189b563e40}{%
+           family={Furelos-Blanco},
+           familyi={F\bibinithyphendelim B\bibinitperiod},
+           given={Daniel},
+           giveni={D\bibinitperiod}}}%
+        {{hash=88434d884507f933c874bdea6c9a2b5e}{%
+           family={Law},
+           familyi={L\bibinitperiod},
+           given={Mark},
+           giveni={M\bibinitperiod}}}%
+        {{hash=04e29da5671d1500b96ab2d0d4b1c2c3}{%
+           family={Jonsson},
+           familyi={J\bibinitperiod},
+           given={Anders},
+           giveni={A\bibinitperiod}}}%
+        {{hash=c69572c6cdc8e6dca9821ba54be0585a}{%
+           family={Broda},
+           familyi={B\bibinitperiod},
+           given={Krysia},
+           giveni={K\bibinitperiod}}}%
+        {{hash=9aaf1fdc987fd59f123077bfb569fc7f}{%
+           family={Russo},
+           familyi={R\bibinitperiod},
+           given={Alessandra},
+           giveni={A\bibinitperiod}}}%
+      }
+      \strng{namehash}{bdf48eb8396d7b2a28eb13620ce17772}
+      \strng{fullhash}{f3924f25d607cac0f6deada54fbf1b61}
+      \strng{fullhashraw}{f3924f25d607cac0f6deada54fbf1b61}
+      \strng{bibnamehash}{bdf48eb8396d7b2a28eb13620ce17772}
+      \strng{authorbibnamehash}{bdf48eb8396d7b2a28eb13620ce17772}
+      \strng{authornamehash}{bdf48eb8396d7b2a28eb13620ce17772}
+      \strng{authorfullhash}{f3924f25d607cac0f6deada54fbf1b61}
+      \strng{authorfullhashraw}{f3924f25d607cac0f6deada54fbf1b61}
+      \field{extraname}{2}
+      \field{labelalpha}{Fur+21}
+      \field{sortinit}{F}
+      \field{sortinithash}{2638baaa20439f1b5a8f80c6c08a13b4}
+      \field{extraalpha}{2}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Journal of Artificial Intelligence Research}
+      \field{title}{Induction and Exploitation of Subgoal Automata for Reinforcement Learning}
+      \field{volume}{70}
+      \field{year}{2021}
+      \field{pages}{1031\bibrangedash 1116}
+      \range{pages}{86}
+      \verb{doi}
+      \verb 10.1613/jair.1.12372
+      \endverb
+      \verb{urlraw}
+      \verb https://arxiv.org/abs/2009.03855
+      \endverb
+      \verb{url}
+      \verb https://arxiv.org/abs/2009.03855
       \endverb
     \endentry
     \entry{furelosblanco2023hierarchies}{inproceedings}{}{}
@@ -818,7 +1076,7 @@
       \strng{authornamehash}{bdf48eb8396d7b2a28eb13620ce17772}
       \strng{authorfullhash}{f3924f25d607cac0f6deada54fbf1b61}
       \strng{authorfullhashraw}{f3924f25d607cac0f6deada54fbf1b61}
-      \field{extraname}{2}
+      \field{extraname}{3}
       \field{labelalpha}{Fur+23}
       \field{sortinit}{F}
       \field{sortinithash}{2638baaa20439f1b5a8f80c6c08a13b4}
@@ -1227,6 +1485,57 @@
       \verb https://proceedings.mlr.press/v80/greydanus18a.html
       \endverb
     \endentry
+    \entry{hasanbeig2024symbolic}{article}{}{}
+      \name{author}{5}{}{%
+        {{hash=1a9daa8a9c48e4fa72cee50a8920c791}{%
+           family={Hasanbeig},
+           familyi={H\bibinitperiod},
+           given={Hosein},
+           giveni={H\bibinitperiod}}}%
+        {{hash=31bcffea05916144a5b2f4b98b0b0653}{%
+           family={Jeppu},
+           familyi={J\bibinitperiod},
+           given={Natasha\bibnamedelima Yogananda},
+           giveni={N\bibinitperiod\bibinitdelim Y\bibinitperiod}}}%
+        {{hash=0f34d3654c8fa2fdffe70bbbaf378b28}{%
+           family={Abate},
+           familyi={A\bibinitperiod},
+           given={Alessandro},
+           giveni={A\bibinitperiod}}}%
+        {{hash=9d3b5b27146fa0f3c29e8e93781d1fa0}{%
+           family={Melham},
+           familyi={M\bibinitperiod},
+           given={Tom},
+           giveni={T\bibinitperiod}}}%
+        {{hash=b4aa934119a9d2ed6e4c21b1a7f20424}{%
+           family={Kroening},
+           familyi={K\bibinitperiod},
+           given={Daniel},
+           giveni={D\bibinitperiod}}}%
+      }
+      \strng{namehash}{ef4640e6e8a5f10dcf5c0d96002cfc47}
+      \strng{fullhash}{fd393f46bf456eff006fd017e053435e}
+      \strng{fullhashraw}{fd393f46bf456eff006fd017e053435e}
+      \strng{bibnamehash}{ef4640e6e8a5f10dcf5c0d96002cfc47}
+      \strng{authorbibnamehash}{ef4640e6e8a5f10dcf5c0d96002cfc47}
+      \strng{authornamehash}{ef4640e6e8a5f10dcf5c0d96002cfc47}
+      \strng{authorfullhash}{fd393f46bf456eff006fd017e053435e}
+      \strng{authorfullhashraw}{fd393f46bf456eff006fd017e053435e}
+      \field{labelalpha}{Has+24}
+      \field{sortinit}{H}
+      \field{sortinithash}{23a3aa7c24e56cfa16945d55545109b5}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Journal of Artificial Intelligence Research}
+      \field{title}{Symbolic Task Inference in Deep Reinforcement Learning}
+      \field{volume}{80}
+      \field{year}{2024}
+      \field{pages}{1099\bibrangedash 1137}
+      \range{pages}{39}
+      \verb{doi}
+      \verb 10.1613/jair.1.14063
+      \endverb
+    \endentry
     \entry{he2011efficient}{article}{}{}
       \name{author}{3}{}{%
         {{hash=b0017b87492f14e79a7e1fc59f68811d}{%
@@ -1303,6 +1612,49 @@
       \verb 10.1007/978-3-031-43421-1_13
       \endverb
     \endentry
+    \entry{han2026neuro}{inproceedings}{}{}
+      \name{author}{3}{}{%
+        {{hash=9174027072c715064e210f9354e2111c}{%
+           family={Han},
+           familyi={H\bibinitperiod},
+           given={Shuai},
+           giveni={S\bibinitperiod}}}%
+        {{hash=1c841360f48d67077572183be3bee06b}{%
+           family={Dastani},
+           familyi={D\bibinitperiod},
+           given={Mehdi},
+           giveni={M\bibinitperiod}}}%
+        {{hash=7cdc60808ecbe44faf7a474bdd1f937b}{%
+           family={Wang},
+           familyi={W\bibinitperiod},
+           given={Shihan},
+           giveni={S\bibinitperiod}}}%
+      }
+      \strng{namehash}{72ec0b23614b1b42e61ed1e702265012}
+      \strng{fullhash}{72ec0b23614b1b42e61ed1e702265012}
+      \strng{fullhashraw}{72ec0b23614b1b42e61ed1e702265012}
+      \strng{bibnamehash}{72ec0b23614b1b42e61ed1e702265012}
+      \strng{authorbibnamehash}{72ec0b23614b1b42e61ed1e702265012}
+      \strng{authornamehash}{72ec0b23614b1b42e61ed1e702265012}
+      \strng{authorfullhash}{72ec0b23614b1b42e61ed1e702265012}
+      \strng{authorfullhashraw}{72ec0b23614b1b42e61ed1e702265012}
+      \field{labelalpha}{HDW26}
+      \field{sortinit}{H}
+      \field{sortinithash}{23a3aa7c24e56cfa16945d55545109b5}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{Proceedings of the 25th International Conference on Autonomous Agents and Multiagent Systems}
+      \field{title}{Neuro-symbolic Action Masking for Deep Reinforcement Learning}
+      \field{year}{2026}
+      \field{pages}{1564\bibrangedash 1573}
+      \range{pages}{10}
+      \verb{urlraw}
+      \verb https://arxiv.org/abs/2602.10598
+      \endverb
+      \verb{url}
+      \verb https://arxiv.org/abs/2602.10598
+      \endverb
+    \endentry
     \entry{hernandez2019survey}{article}{}{}
       \name{author}{3}{}{%
         {{hash=994e8fe8d289061af2ca9d999708550f}{%
@@ -1343,6 +1695,42 @@
       \range{pages}{48}
       \verb{doi}
       \verb 10.1007/s10458-019-09421-1
+      \endverb
+    \endentry
+    \entry{jackermeier2025deepltl}{inproceedings}{}{}
+      \name{author}{2}{}{%
+        {{hash=94b0621bc11ab60bf9a8be059c841649}{%
+           family={Jackermeier},
+           familyi={J\bibinitperiod},
+           given={Mathias},
+           giveni={M\bibinitperiod}}}%
+        {{hash=0f34d3654c8fa2fdffe70bbbaf378b28}{%
+           family={Abate},
+           familyi={A\bibinitperiod},
+           given={Alessandro},
+           giveni={A\bibinitperiod}}}%
+      }
+      \strng{namehash}{63a2ed360868a4e494c3c43d817c6d67}
+      \strng{fullhash}{63a2ed360868a4e494c3c43d817c6d67}
+      \strng{fullhashraw}{63a2ed360868a4e494c3c43d817c6d67}
+      \strng{bibnamehash}{63a2ed360868a4e494c3c43d817c6d67}
+      \strng{authorbibnamehash}{63a2ed360868a4e494c3c43d817c6d67}
+      \strng{authornamehash}{63a2ed360868a4e494c3c43d817c6d67}
+      \strng{authorfullhash}{63a2ed360868a4e494c3c43d817c6d67}
+      \strng{authorfullhashraw}{63a2ed360868a4e494c3c43d817c6d67}
+      \field{labelalpha}{JA25}
+      \field{sortinit}{J}
+      \field{sortinithash}{b2f54a9081ace9966a7cb9413811edb4}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{International Conference on Learning Representations}
+      \field{title}{{DeepLTL}: Learning to Efficiently Satisfy Complex {LTL} Specifications for Multi-Task {RL}}
+      \field{year}{2025}
+      \verb{urlraw}
+      \verb https://deep-ltl.github.io/
+      \endverb
+      \verb{url}
+      \verb https://deep-ltl.github.io/
       \endverb
     \endentry
     \entry{jothimurugan2019composable}{inproceedings}{}{}
@@ -1389,6 +1777,118 @@
       \verb https://papers.neurips.cc/paper_files/paper/2019/hash/f5aa4bd09c07d8b2f65bad6c7cd3358f-Abstract.html
       \endverb
     \endentry
+    \entry{kautz2022third}{article}{}{}
+      \name{author}{1}{}{%
+        {{hash=b2f57860068ca81fddf9083bdf8e72a5}{%
+           family={Kautz},
+           familyi={K\bibinitperiod},
+           given={Henry},
+           giveni={H\bibinitperiod}}}%
+      }
+      \strng{namehash}{b2f57860068ca81fddf9083bdf8e72a5}
+      \strng{fullhash}{b2f57860068ca81fddf9083bdf8e72a5}
+      \strng{fullhashraw}{b2f57860068ca81fddf9083bdf8e72a5}
+      \strng{bibnamehash}{b2f57860068ca81fddf9083bdf8e72a5}
+      \strng{authorbibnamehash}{b2f57860068ca81fddf9083bdf8e72a5}
+      \strng{authornamehash}{b2f57860068ca81fddf9083bdf8e72a5}
+      \strng{authorfullhash}{b2f57860068ca81fddf9083bdf8e72a5}
+      \strng{authorfullhashraw}{b2f57860068ca81fddf9083bdf8e72a5}
+      \field{labelalpha}{Kau22}
+      \field{sortinit}{K}
+      \field{sortinithash}{c02bf6bff1c488450c352b40f5d853ab}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{AI Magazine}
+      \field{month}{3}
+      \field{number}{1}
+      \field{title}{The Third AI Summer: AAAI Robert S. Engelmore Memorial Lecture}
+      \field{volume}{43}
+      \field{year}{2022}
+      \field{pages}{105\bibrangedash 125}
+      \range{pages}{21}
+      \verb{doi}
+      \verb 10.1002/aaai.12036
+      \endverb
+      \verb{urlraw}
+      \verb https://ojs.aaai.org/aimagazine/index.php/aimagazine/article/view/19122
+      \endverb
+      \verb{url}
+      \verb https://ojs.aaai.org/aimagazine/index.php/aimagazine/article/view/19122
+      \endverb
+    \endentry
+    \entry{kimura2021neuro}{inproceedings}{}{}
+      \name{author}{9}{}{%
+        {{hash=7847cf800bc881f25b6af66487096478}{%
+           family={Kimura},
+           familyi={K\bibinitperiod},
+           given={Daiki},
+           giveni={D\bibinitperiod}}}%
+        {{hash=eee41cca493d3775a104f6a56c0523e2}{%
+           family={Ono},
+           familyi={O\bibinitperiod},
+           given={Masaki},
+           giveni={M\bibinitperiod}}}%
+        {{hash=97fe00cfab7a9ae0ce40a040dddde47d}{%
+           family={Chaudhury},
+           familyi={C\bibinitperiod},
+           given={Subhajit},
+           giveni={S\bibinitperiod}}}%
+        {{hash=02edf7fea8715e56da7e09a61f216710}{%
+           family={Kohita},
+           familyi={K\bibinitperiod},
+           given={Ryosuke},
+           giveni={R\bibinitperiod}}}%
+        {{hash=0128e18e552fa6975b213349a3e0c50d}{%
+           family={Wachi},
+           familyi={W\bibinitperiod},
+           given={Akifumi},
+           giveni={A\bibinitperiod}}}%
+        {{hash=2a1fe3f83cd131a2b3d6fdbb0127c301}{%
+           family={Agravante},
+           familyi={A\bibinitperiod},
+           given={Don\bibnamedelima Joven},
+           giveni={D\bibinitperiod\bibinitdelim J\bibinitperiod}}}%
+        {{hash=d9aaaa3dadd7ab7dc4b5374580d717d8}{%
+           family={Tatsubori},
+           familyi={T\bibinitperiod},
+           given={Michiaki},
+           giveni={M\bibinitperiod}}}%
+        {{hash=2243d9d1ba8878627ab7772e4f1fd7a8}{%
+           family={Munawar},
+           familyi={M\bibinitperiod},
+           given={Asim},
+           giveni={A\bibinitperiod}}}%
+        {{hash=a263cec8e9c2448c55c8a3ccad6ea03d}{%
+           family={Gray},
+           familyi={G\bibinitperiod},
+           given={Alexander},
+           giveni={A\bibinitperiod}}}%
+      }
+      \list{publisher}{1}{%
+        {Association for Computational Linguistics}%
+      }
+      \strng{namehash}{72e42f7be98c2f871e10c724b2b03ac2}
+      \strng{fullhash}{b6a81f81b875aa90bdd7a1fafc5b2c07}
+      \strng{fullhashraw}{b6a81f81b875aa90bdd7a1fafc5b2c07}
+      \strng{bibnamehash}{72e42f7be98c2f871e10c724b2b03ac2}
+      \strng{authorbibnamehash}{72e42f7be98c2f871e10c724b2b03ac2}
+      \strng{authornamehash}{72e42f7be98c2f871e10c724b2b03ac2}
+      \strng{authorfullhash}{b6a81f81b875aa90bdd7a1fafc5b2c07}
+      \strng{authorfullhashraw}{b6a81f81b875aa90bdd7a1fafc5b2c07}
+      \field{labelalpha}{Kim+21}
+      \field{sortinit}{K}
+      \field{sortinithash}{c02bf6bff1c488450c352b40f5d853ab}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{Proceedings of the 2021 Conference on Empirical Methods in Natural Language Processing}
+      \field{title}{Neuro-Symbolic Reinforcement Learning with First-Order Logic}
+      \field{year}{2021}
+      \field{pages}{3505\bibrangedash 3511}
+      \range{pages}{7}
+      \verb{doi}
+      \verb 10.18653/v1/2021.emnlp-main.283
+      \endverb
+    \endentry
     \entry{kaelbling1998planning}{article}{}{}
       \name{author}{3}{}{%
         {{hash=72fdc7bf3120e1cff12e3ecf7e892b9a}{%
@@ -1430,6 +1930,51 @@
       \verb{doi}
       \verb 10.1016/S0004-3702(98)00023-X
       \endverb
+    \endentry
+    \entry{kohler2025evaluating}{article}{}{}
+      \name{author}{5}{}{%
+        {{hash=23e5ed61e7c493fe164ae443720789d9}{%
+           family={Kohler},
+           familyi={K\bibinitperiod},
+           given={Hector},
+           giveni={H\bibinitperiod}}}%
+        {{hash=ef08e6d4cfa3ade80daa1ff4ea06ba81}{%
+           family={Delfosse},
+           familyi={D\bibinitperiod},
+           given={Quentin},
+           giveni={Q\bibinitperiod}}}%
+        {{hash=e497b587ddb0569a6d0726a0def1f9b7}{%
+           family={Radji},
+           familyi={R\bibinitperiod},
+           given={Waris},
+           giveni={W\bibinitperiod}}}%
+        {{hash=426c39466b29a3f5a6210eecfdc7cf72}{%
+           family={Akrour},
+           familyi={A\bibinitperiod},
+           given={Riad},
+           giveni={R\bibinitperiod}}}%
+        {{hash=2abefc415f2026af7741d49d13f0762e}{%
+           family={Preux},
+           familyi={P\bibinitperiod},
+           given={Philippe},
+           giveni={P\bibinitperiod}}}%
+      }
+      \strng{namehash}{484af135f8c608512cdcb1f3077ce52d}
+      \strng{fullhash}{9ddc0153676942b3badcf2f71af664a1}
+      \strng{fullhashraw}{9ddc0153676942b3badcf2f71af664a1}
+      \strng{bibnamehash}{484af135f8c608512cdcb1f3077ce52d}
+      \strng{authorbibnamehash}{484af135f8c608512cdcb1f3077ce52d}
+      \strng{authornamehash}{484af135f8c608512cdcb1f3077ce52d}
+      \strng{authorfullhash}{9ddc0153676942b3badcf2f71af664a1}
+      \strng{authorfullhashraw}{9ddc0153676942b3badcf2f71af664a1}
+      \field{labelalpha}{Koh+25}
+      \field{sortinit}{K}
+      \field{sortinithash}{c02bf6bff1c488450c352b40f5d853ab}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{arXiv preprint arXiv:2503.08322}
+      \field{title}{Evaluating Interpretable Reinforcement Learning by Distilling Policies into Programs}
+      \field{year}{2025}
     \endentry
     \entry{kokel2023reprel}{article}{}{}
       \name{author}{4}{}{%
@@ -1872,6 +2417,112 @@
       \range{pages}{15}
       \verb{doi}
       \verb 10.1017/S1471068416000351
+      \endverb
+    \endentry
+    \entry{luo2024end}{inproceedings}{}{}
+      \name{author}{6}{}{%
+        {{hash=092f8b2a14430d8706ed07d15f786d57}{%
+           family={Luo},
+           familyi={L\bibinitperiod},
+           given={Lirui},
+           giveni={L\bibinitperiod}}}%
+        {{hash=039f4f252185e7a35f633b65f2667170}{%
+           family={Zhang},
+           familyi={Z\bibinitperiod},
+           given={Guoxi},
+           giveni={G\bibinitperiod}}}%
+        {{hash=6c45d01126af698a9ebafebd5bcd908a}{%
+           family={Xu},
+           familyi={X\bibinitperiod},
+           given={Hongming},
+           giveni={H\bibinitperiod}}}%
+        {{hash=616d3b0b19e3536f5c65dfab2a48a659}{%
+           family={Yang},
+           familyi={Y\bibinitperiod},
+           given={Yaodong},
+           giveni={Y\bibinitperiod}}}%
+        {{hash=b0bd797faebd5ac625f7d384ea3bc3f3}{%
+           family={Fang},
+           familyi={F\bibinitperiod},
+           given={Cong},
+           giveni={C\bibinitperiod}}}%
+        {{hash=16a77262afb7cc9b0229c21f168bd098}{%
+           family={Li},
+           familyi={L\bibinitperiod},
+           given={Qing},
+           giveni={Q\bibinitperiod}}}%
+      }
+      \strng{namehash}{3421cda0499b9ad1d27130216b374bbe}
+      \strng{fullhash}{24d1625bfb7cf2afbb082bddd6e269a0}
+      \strng{fullhashraw}{24d1625bfb7cf2afbb082bddd6e269a0}
+      \strng{bibnamehash}{3421cda0499b9ad1d27130216b374bbe}
+      \strng{authorbibnamehash}{3421cda0499b9ad1d27130216b374bbe}
+      \strng{authornamehash}{3421cda0499b9ad1d27130216b374bbe}
+      \strng{authorfullhash}{24d1625bfb7cf2afbb082bddd6e269a0}
+      \strng{authorfullhashraw}{24d1625bfb7cf2afbb082bddd6e269a0}
+      \field{labelalpha}{Luo+24}
+      \field{sortinit}{L}
+      \field{sortinithash}{7c47d417cecb1f4bd38d1825c427a61a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{Proceedings of the 41st International Conference on Machine Learning}
+      \field{series}{Proceedings of Machine Learning Research}
+      \field{title}{End-to-End Neuro-Symbolic Reinforcement Learning with Textual Explanations}
+      \field{volume}{235}
+      \field{year}{2024}
+      \field{pages}{33533\bibrangedash 33557}
+      \range{pages}{25}
+      \verb{urlraw}
+      \verb https://proceedings.mlr.press/v235/luo24j.html
+      \endverb
+      \verb{url}
+      \verb https://proceedings.mlr.press/v235/luo24j.html
+      \endverb
+    \endentry
+    \entry{lyu2019sdrl}{inproceedings}{}{}
+      \name{author}{4}{}{%
+        {{hash=523eebf24c5b09cc0bce1613ded5ce4f}{%
+           family={Lyu},
+           familyi={L\bibinitperiod},
+           given={Daoming},
+           giveni={D\bibinitperiod}}}%
+        {{hash=c6f8ea716203e2815920b7ed0b761ec5}{%
+           family={Yang},
+           familyi={Y\bibinitperiod},
+           given={Fangkai},
+           giveni={F\bibinitperiod}}}%
+        {{hash=fa97927921a403cfe822973e31081dca}{%
+           family={Liu},
+           familyi={L\bibinitperiod},
+           given={Bo},
+           giveni={B\bibinitperiod}}}%
+        {{hash=8dd56783bddfd654f052b2a09f837673}{%
+           family={Gustafson},
+           familyi={G\bibinitperiod},
+           given={Steven},
+           giveni={S\bibinitperiod}}}%
+      }
+      \strng{namehash}{d7e99dd896623e09bf1bdf5f83bba7c1}
+      \strng{fullhash}{1d32e529cff0e7e19047ceef818f8065}
+      \strng{fullhashraw}{1d32e529cff0e7e19047ceef818f8065}
+      \strng{bibnamehash}{d7e99dd896623e09bf1bdf5f83bba7c1}
+      \strng{authorbibnamehash}{d7e99dd896623e09bf1bdf5f83bba7c1}
+      \strng{authornamehash}{d7e99dd896623e09bf1bdf5f83bba7c1}
+      \strng{authorfullhash}{1d32e529cff0e7e19047ceef818f8065}
+      \strng{authorfullhashraw}{1d32e529cff0e7e19047ceef818f8065}
+      \field{labelalpha}{Lyu+19}
+      \field{sortinit}{L}
+      \field{sortinithash}{7c47d417cecb1f4bd38d1825c427a61a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{Proceedings of the AAAI Conference on Artificial Intelligence}
+      \field{title}{{SDRL}: Interpretable and Data-Efficient Deep Reinforcement Learning Leveraging Symbolic Planning}
+      \field{volume}{33}
+      \field{year}{2019}
+      \field{pages}{2970\bibrangedash 2977}
+      \range{pages}{8}
+      \verb{doi}
+      \verb 10.1609/aaai.v33i01.33012970
       \endverb
     \endentry
     \entry{madumal2020causal}{inproceedings}{}{}
@@ -2828,6 +3479,52 @@
       \verb 10.1016/j.artint.2020.103367
       \endverb
     \endentry
+    \entry{shindo2025blendrl}{inproceedings}{}{}
+      \name{author}{4}{}{%
+        {{hash=e841b1816d7ddd67fdf4c2560ecd9243}{%
+           family={Shindo},
+           familyi={S\bibinitperiod},
+           given={Hikaru},
+           giveni={H\bibinitperiod}}}%
+        {{hash=ef08e6d4cfa3ade80daa1ff4ea06ba81}{%
+           family={Delfosse},
+           familyi={D\bibinitperiod},
+           given={Quentin},
+           giveni={Q\bibinitperiod}}}%
+        {{hash=588cb69755d8868479c9af92fca3d891}{%
+           family={Dhami},
+           familyi={D\bibinitperiod},
+           given={Devendra\bibnamedelima Singh},
+           giveni={D\bibinitperiod\bibinitdelim S\bibinitperiod}}}%
+        {{hash=231ca1992b128d48dbc73100fd196d87}{%
+           family={Kersting},
+           familyi={K\bibinitperiod},
+           given={Kristian},
+           giveni={K\bibinitperiod}}}%
+      }
+      \strng{namehash}{a286081df1bb05ae6baaef154a82451d}
+      \strng{fullhash}{fd227d131d8ce300a6346cf57c8d858c}
+      \strng{fullhashraw}{fd227d131d8ce300a6346cf57c8d858c}
+      \strng{bibnamehash}{a286081df1bb05ae6baaef154a82451d}
+      \strng{authorbibnamehash}{a286081df1bb05ae6baaef154a82451d}
+      \strng{authornamehash}{a286081df1bb05ae6baaef154a82451d}
+      \strng{authorfullhash}{fd227d131d8ce300a6346cf57c8d858c}
+      \strng{authorfullhashraw}{fd227d131d8ce300a6346cf57c8d858c}
+      \field{labelalpha}{Shi+25}
+      \field{sortinit}{S}
+      \field{sortinithash}{b164b07b29984b41daf1e85279fbc5ab}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{International Conference on Learning Representations}
+      \field{title}{{BlendRL}: A Framework for Merging Symbolic and Neural Policy Learning}
+      \field{year}{2025}
+      \verb{urlraw}
+      \verb https://arxiv.org/abs/2410.11689
+      \endverb
+      \verb{url}
+      \verb https://arxiv.org/abs/2410.11689
+      \endverb
+    \endentry
     \entry{sreedharan2023optimistic}{inproceedings}{}{}
       \name{author}{2}{}{%
         {{hash=b3e261d8169984df36690de428461aa6}{%
@@ -2989,6 +3686,141 @@
       \endverb
       \verb{url}
       \verb https://proceedings.neurips.cc/paper/2010/hash/edfbe1afcf9246bb0d40eb4d8027d90f-Abstract.html
+      \endverb
+    \endentry
+    \entry{tappler2025rule}{inproceedings}{}{}
+      \name{author}{4}{}{%
+        {{hash=c93aac6922fb69d7fe6a770b88c351d2}{%
+           family={Tappler},
+           familyi={T\bibinitperiod},
+           given={Martin},
+           giveni={M\bibinitperiod}}}%
+        {{hash=1362d9437a07ace7fa9a13000575e00f}{%
+           family={Lopez-Miguel},
+           familyi={L\bibinithyphendelim M\bibinitperiod},
+           given={Ignacio\bibnamedelima D.},
+           giveni={I\bibinitperiod\bibinitdelim D\bibinitperiod}}}%
+        {{hash=7fddd8fd2790dd9b1a248122cf79ec47}{%
+           family={Tschiatschek},
+           familyi={T\bibinitperiod},
+           given={Sebastian},
+           giveni={S\bibinitperiod}}}%
+        {{hash=74708e55d9eea33250d8700bf6ba6a69}{%
+           family={Bartocci},
+           familyi={B\bibinitperiod},
+           given={Ezio},
+           giveni={E\bibinitperiod}}}%
+      }
+      \strng{namehash}{624357d2c885b6d882eb5c697748c7f5}
+      \strng{fullhash}{2d98e1b9808b6e400b31e7a5674e2a39}
+      \strng{fullhashraw}{2d98e1b9808b6e400b31e7a5674e2a39}
+      \strng{bibnamehash}{624357d2c885b6d882eb5c697748c7f5}
+      \strng{authorbibnamehash}{624357d2c885b6d882eb5c697748c7f5}
+      \strng{authornamehash}{624357d2c885b6d882eb5c697748c7f5}
+      \strng{authorfullhash}{2d98e1b9808b6e400b31e7a5674e2a39}
+      \strng{authorfullhashraw}{2d98e1b9808b6e400b31e7a5674e2a39}
+      \field{labelalpha}{Tap+25}
+      \field{sortinit}{T}
+      \field{sortinithash}{9af77f0292593c26bde9a56e688eaee9}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{Proceedings of the Thirty-Fourth International Joint Conference on Artificial Intelligence}
+      \field{title}{Rule-Guided Reinforcement Learning Policy Evaluation and Improvement}
+      \field{year}{2025}
+      \field{pages}{6254\bibrangedash 6262}
+      \range{pages}{9}
+      \verb{doi}
+      \verb 10.24963/ijcai.2025/696
+      \endverb
+    \endentry
+    \entry{terra2026textual}{article}{}{}
+      \name{author}{5}{}{%
+        {{hash=a648af238ee9ddd794a8aaff956b5187}{%
+           family={Terra},
+           familyi={T\bibinitperiod},
+           given={Ahmad},
+           giveni={A\bibinitperiod}}}%
+        {{hash=55037f8bd0568e43bb9bbba2cd07fae0}{%
+           family={Ahmed},
+           familyi={A\bibinitperiod},
+           given={Mohit},
+           giveni={M\bibinitperiod}}}%
+        {{hash=9fde1aa05a1e267f240ad8472ef9b596}{%
+           family={Inam},
+           familyi={I\bibinitperiod},
+           given={Rafia},
+           giveni={R\bibinitperiod}}}%
+        {{hash=20b029b58b71ec9e6a014d21f737b4b9}{%
+           family={Fersman},
+           familyi={F\bibinitperiod},
+           given={Elena},
+           giveni={E\bibinitperiod}}}%
+        {{hash=361496476fcac33d0a022958e152a1d8}{%
+           family={Törngren},
+           familyi={T\bibinitperiod},
+           given={Martin},
+           giveni={M\bibinitperiod}}}%
+      }
+      \strng{namehash}{6d6c0c44cd9f47d8d25ba5a020b48af6}
+      \strng{fullhash}{d6ad972225d4dc4bc82eacbd5be5dc79}
+      \strng{fullhashraw}{d6ad972225d4dc4bc82eacbd5be5dc79}
+      \strng{bibnamehash}{6d6c0c44cd9f47d8d25ba5a020b48af6}
+      \strng{authorbibnamehash}{6d6c0c44cd9f47d8d25ba5a020b48af6}
+      \strng{authornamehash}{6d6c0c44cd9f47d8d25ba5a020b48af6}
+      \strng{authorfullhash}{d6ad972225d4dc4bc82eacbd5be5dc79}
+      \strng{authorfullhashraw}{d6ad972225d4dc4bc82eacbd5be5dc79}
+      \field{labelalpha}{Ter+26}
+      \field{sortinit}{T}
+      \field{sortinithash}{9af77f0292593c26bde9a56e688eaee9}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{arXiv preprint arXiv:2601.02514}
+      \field{title}{Textual Explanations and Their Evaluations for Reinforcement Learning Policy}
+      \field{year}{2026}
+    \endentry
+    \entry{torrey2006skill}{inproceedings}{}{}
+      \name{author}{4}{}{%
+        {{hash=13395ed5c40241851a130e97b6b8386b}{%
+           family={Torrey},
+           familyi={T\bibinitperiod},
+           given={Lisa},
+           giveni={L\bibinitperiod}}}%
+        {{hash=4df87652cd39798cafcfca148693289f}{%
+           family={Shavlik},
+           familyi={S\bibinitperiod},
+           given={Jude\bibnamedelima W.},
+           giveni={J\bibinitperiod\bibinitdelim W\bibinitperiod}}}%
+        {{hash=71178ef5ff924351a64561ed8a4fd1b3}{%
+           family={Walker},
+           familyi={W\bibinitperiod},
+           given={Trevor},
+           giveni={T\bibinitperiod}}}%
+        {{hash=67e7e9ccee4a8236d263b7c55fbc33d6}{%
+           family={Maclin},
+           familyi={M\bibinitperiod},
+           given={Richard},
+           giveni={R\bibinitperiod}}}%
+      }
+      \strng{namehash}{1a7e4db4ce45c260c851fae5aac5ebf0}
+      \strng{fullhash}{f27ef8e6497f0006707090b79822431e}
+      \strng{fullhashraw}{f27ef8e6497f0006707090b79822431e}
+      \strng{bibnamehash}{1a7e4db4ce45c260c851fae5aac5ebf0}
+      \strng{authorbibnamehash}{1a7e4db4ce45c260c851fae5aac5ebf0}
+      \strng{authornamehash}{1a7e4db4ce45c260c851fae5aac5ebf0}
+      \strng{authorfullhash}{f27ef8e6497f0006707090b79822431e}
+      \strng{authorfullhashraw}{f27ef8e6497f0006707090b79822431e}
+      \field{labelalpha}{Tor+06}
+      \field{sortinit}{T}
+      \field{sortinithash}{9af77f0292593c26bde9a56e688eaee9}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{European Conference on Machine Learning}
+      \field{title}{Skill Acquisition via Transfer Learning and Advice Taking}
+      \field{year}{2006}
+      \field{pages}{425\bibrangedash 436}
+      \range{pages}{12}
+      \verb{doi}
+      \verb 10.1007/11871842_41
       \endverb
     \endentry
     \entry{icarte2019learning}{inproceedings}{}{}
@@ -3183,6 +4015,47 @@
       \range{pages}{8}
       \verb{doi}
       \verb 10.1609/aaai.v33i01.33012514
+      \endverb
+    \endentry
+    \entry{umili2024neural}{inproceedings}{}{}
+      \name{author}{3}{}{%
+        {{hash=46138874526ed3add75a4921236b5182}{%
+           family={Umili},
+           familyi={U\bibinitperiod},
+           given={Elena},
+           giveni={E\bibinitperiod}}}%
+        {{hash=12dcd8617d769437cb1f3c887e453045}{%
+           family={Argenziano},
+           familyi={A\bibinitperiod},
+           given={Francesco},
+           giveni={F\bibinitperiod}}}%
+        {{hash=a6f1cd21f2293d7563c3a84b15b8f7df}{%
+           family={Capobianco},
+           familyi={C\bibinitperiod},
+           given={Roberto},
+           giveni={R\bibinitperiod}}}%
+      }
+      \strng{namehash}{2e907051ac0c92ade2e1b67bd9099256}
+      \strng{fullhash}{2e907051ac0c92ade2e1b67bd9099256}
+      \strng{fullhashraw}{2e907051ac0c92ade2e1b67bd9099256}
+      \strng{bibnamehash}{2e907051ac0c92ade2e1b67bd9099256}
+      \strng{authorbibnamehash}{2e907051ac0c92ade2e1b67bd9099256}
+      \strng{authornamehash}{2e907051ac0c92ade2e1b67bd9099256}
+      \strng{authorfullhash}{2e907051ac0c92ade2e1b67bd9099256}
+      \strng{authorfullhashraw}{2e907051ac0c92ade2e1b67bd9099256}
+      \field{labelalpha}{UAC24}
+      \field{sortinit}{U}
+      \field{sortinithash}{6901a00e45705986ee5e7ca9fd39adca}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{European Conference on Artificial Intelligence}
+      \field{title}{Neural Reward Machines}
+      \field{year}{2024}
+      \verb{urlraw}
+      \verb https://arxiv.org/abs/2408.08677
+      \endverb
+      \verb{url}
+      \verb https://arxiv.org/abs/2408.08677
       \endverb
     \endentry
     \entry{verma2018programmatically}{inproceedings}{}{}
@@ -3635,9 +4508,6 @@
       \endverb
     \endentry
   \enddatalist
-  \missing{furelos2021induction}
-  \missing{icarte2018reward}
-  \missing{kautz2022third}
 \endrefsection
 \endinput
 

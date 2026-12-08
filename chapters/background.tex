@@ -1,4 +1,4 @@
-\chapter{Fundamentals}\label{ch:background}
+\chapter{Background and Related Works}\label{ch:background}
 
 This chapter introduces the background and state of the art needed for the rest of the thesis. It first reviews reinforcement learning, including value-based and policy-based methods, partial observability, and multi-agent settings. It then describes the experimental domains used in the thesis, which also provide examples for later chapters. The remaining sections review neurosymbolic reinforcement learning, the answer set programming and inductive logic programming foundations used to represent and learn policies, and approaches to explaining reinforcement learning agents.
 
@@ -209,99 +209,220 @@ The methods investigated in this thesis are evaluated across several RL environm
 
 This section introduces the main experimental domains considered throughout the thesis. The focus is on their characteristics and decision-making objectives, while the specific experimental configurations and evaluation procedures are described in the corresponding contribution chapters.
 
+\domainexample
+    {images/domains/office.png}
+    {OfficeWorld.}
+    {fig:domain-officeworld}
+    {\textbf{OfficeWorld.} OfficeWorld is a grid-based environment introduced for evaluating Reward Machines (RMs) \cite{icarte2022exploiting}. The environment represents an office containing several locations of interest, including coffee, mail, plants, and designated rooms. The agent navigates through the grid by moving in the four cardinal directions, while different tasks specify which locations must be visited and in what order.}
 
-\paragraph{OfficeWorld.}
-    OfficeWorld is a grid-based environment introduced for evaluating Reward Machines (RMs) \cite{icarte2022exploiting}. The environment represents an office containing several locations of interest, including coffee, mail, plants, and designated rooms. The agent navigates through the grid by moving in the four cardinal directions, while different tasks specify which locations must be visited and in what order.
+For example, the \emph{DeliverCoffee} task requires the agent to collect coffee and deliver it to the office, whereas \emph{DeliverCoffeeAndMail} introduces an additional objective involving the collection and delivery of mail. Other tasks, such as \emph{PatrolABC}, require visiting a sequence of rooms. Some locations, such as plants, must be avoided.
 
-    For example, the \emph{DeliverCoffee} task requires the agent to collect coffee and deliver it to the office, whereas \emph{DeliverCoffeeAndMail} introduces an additional objective involving the collection and delivery of mail. Other tasks, such as \emph{PatrolABC}, require visiting a sequence of rooms. Some locations, such as plants, must be avoided.
+The environment includes tasks involving multiple subgoals and non-Markovian rewards with respect to the environment state, as the reward associated with reaching a location may depend on previously visited locations. Consequently, the agent must account for the order in which events occur rather than exclusively relying on the current state.
 
-    The environment includes tasks involving multiple subgoals and non-Markovian rewards with respect to the environment state, as the reward associated with reaching a location may depend on previously visited locations. Consequently, the agent must account for the order in which events occur rather than exclusively relying on the current state.
+\domainexample
+    {images/domains/doorkey.png}
+    {DoorKey.}
+    {fig:domain-doorkey}
+    {\textbf{DoorKey.} DoorKey belongs to the MiniGrid family of goal-oriented RL environments \cite{chevalierboisvert2023minigrid}. The agent navigates a grid containing walls, a locked door, a key, and a goal location. To complete the task, it must collect the appropriate key, unlock the door, and reach the goal. The environment is partially observable, as the agent perceives only a limited region of the grid. }
 
-\paragraph{DoorKey.}
-    DoorKey belongs to the MiniGrid family of goal-oriented RL environments \cite{chevalierboisvert2023minigrid}. The agent navigates a grid containing walls, a locked door, a key, and a goal location. To complete the task, it must collect the appropriate key, unlock the door, and reach the goal.
+The experiments presented in this thesis consider an augmented version of the environment, in which different configurations may contain multiple keys, potentially requiring the agent to identify the one matching the colour of the door. Increasing the grid dimensions or the number of available keys introduces additional exploration difficulties while preserving the basic task structure.
 
-    The environment is partially observable, as the agent perceives only a limited region of the grid. We consider an augmented version of the environment, in which different configurations may contain multiple keys, potentially requiring the agent to identify the one matching the colour of the door. Increasing the grid dimensions or the number of available keys introduces additional exploration difficulties while preserving the basic task structure.
+Successful behaviour therefore requires more than navigating towards the final goal. The agent must first locate the necessary objects, interact with them in the appropriate order, and account for their properties. These requirements make DoorKey a representative example of goal-oriented tasks involving sequential dependencies and object-related conditions.
 
-    Successful behaviour therefore requires more than navigating towards the final goal. The agent must first locate the necessary objects, interact with them in the appropriate order, and account for their properties. These requirements make DoorKey a representative example of goal-oriented tasks involving sequential dependencies and object-related conditions.
+\domainexample
+    {images/domains/waterworld.png}
+    {WaterWorld.}
+    {fig:domain-waterworld}
+    {\textbf{WaterWorld.} WaterWorld is a two-dimensional environment containing moving balls of different colours \cite{icarte2022exploiting}. The agent controls a ball whose movement is influenced by the selected actions, while other balls move through the environment and bounce off its boundaries. The objective is to interact with balls of specified colours in a prescribed order, potentially avoiding contacts that violate the required sequence.}
 
-\paragraph{WaterWorld.}
-    WaterWorld is a two-dimensional environment containing moving balls of different colours \cite{icarte2022exploiting}. The agent controls a ball whose movement is influenced by the selected actions, while other balls move through the environment and bounce off its boundaries.
+Unlike grid-based environments, WaterWorld involves continuous spatial positions and dynamic objects whose locations change throughout an episode.
 
-    The objective is to interact with balls of specified colours in a prescribed order, potentially avoiding contacts that violate the required sequence. Unlike grid-based environments, WaterWorld involves continuous spatial positions and dynamic objects whose locations change throughout an episode.
+Different tasks require increasingly complex sequences of interactions, such as reaching balls of two specified colours or completing longer combinations of colour-dependent objectives. Since the objects move independently of the controlled agent, their relative positions and the actions required to reach them can change continuously. This introduces an additional challenge compared with navigation tasks involving stationary targets.
 
-    Different tasks require increasingly complex sequences of interactions, such as reaching balls of two specified colours or completing longer combinations of colour-dependent objectives. Since the objects move independently of the controlled agent, their relative positions and the actions required to reach them can change continuously. This introduces an additional challenge compared with navigation tasks involving stationary targets.
+\domainexample
+    {images/domains/pacman.jpg}
+    {Pac-Man.}
+    {fig:domain-pacman}
+    {\textbf{Pac-Man and Pocman.} The Pac-Man environment consists of a maze in which an agent must collect food pellets while avoiding moving ghosts \cite{denero2010teaching}. The maze may also contain power capsules that temporarily allow the agent to eat ghosts. The agent can move in the four cardinal directions or remain stationary, while rewards encourage food collection and successful completion of the level and penalise undesirable outcomes.}
 
-\paragraph{Pac-Man and Pocman.}
-    The Pac-Man environment consists of a maze in which an agent must collect food pellets while avoiding moving ghosts \cite{denero2010teaching}. The maze may also contain power capsules that temporarily allow the agent to eat ghosts. The agent can move in the four cardinal directions or remain stationary, while rewards encourage food collection and successful completion of the level and penalise undesirable outcomes.
+The behaviour of the ghosts introduces an additional challenge, as they may move unpredictably or chase the agent when it is nearby. Successful navigation therefore requires considering both the locations of desirable objects and the potential danger associated with nearby enemies.
 
-    The behaviour of the ghosts introduces an additional challenge, as they may move unpredictably or chase the agent when it is nearby. Successful navigation therefore requires considering both the locations of desirable objects and the potential danger associated with nearby enemies.
+The complexity of the task depends on the maze layout, the distribution of food and capsules, and the number and behaviour of ghosts. Larger environments can require extended exploration to collect all available food, while the presence of moving enemies makes it necessary to balance progress towards objectives with avoiding dangerous situations.
 
-    The complexity of the task depends on the maze layout, the distribution of food and capsules, and the number and behaviour of ghosts. Larger environments can require extended exploration to collect all available food, while the presence of moving enemies makes it necessary to balance progress towards objectives with avoiding dangerous situations.
+Pocman is a partially observable variant of Pac-Man \cite{silver2010montecarlo}, in which the agent receives only limited observations of its surroundings. The agent must therefore account for the possible presence of food and ghosts outside its immediate observation range, relying on information gathered during previous interactions. This is particularly challenging in the case of ghosts, whose positions can change while they are not directly observed.
 
-    Pocman is a partially observable variant of Pac-Man \cite{silver2010montecarlo}, in which the agent receives only limited observations of its surroundings. The agent must therefore account for the possible presence of food and ghosts outside its immediate observation range, relying on information gathered during previous interactions. This is particularly challenging in the case of ghosts, whose positions can change while they are not directly observed.
+\domainexample
+    {images/domains/rocksample.png}
+    {RockSample.}
+    {fig:domain-rocksample}
+    {\textbf{RockSample.} RockSample is a partially observable navigation and exploration problem in which an agent moves through a grid containing rocks at known locations \cite{smith2004heuristic}. Each rock may be valuable or worthless, but its actual value is initially unknown. The agent can move through the grid, sample rocks, or perform checking actions that provide noisy information about their value. The reliability of these observations depends on the distance between the agent and the inspected rock.}
 
-\paragraph{RockSample.}
-    RockSample is a partially observable navigation and exploration problem in which an agent moves through a grid containing rocks at known locations \cite{smith2004heuristic}. Each rock may be valuable or worthless, but its actual value is initially unknown.
+Sampling valuable rocks produces a positive reward, whereas sampling worthless rocks results in a penalty. The agent can also terminate the task by leaving the environment through its eastern boundary.
 
-    The agent can move through the grid, sample rocks, or perform checking actions that provide noisy information about their value. The reliability of these observations depends on the distance between the agent and the inspected rock. Sampling valuable rocks produces a positive reward, whereas sampling worthless rocks results in a penalty. The agent can also terminate the task by leaving the environment through its eastern boundary.
+The main difficulty lies in deciding which rocks are worth investigating and sampling while accounting for uncertainty about their value. Checking a rock can reduce this uncertainty, but may require additional actions or movement. The agent must therefore balance gathering information, travelling towards promising locations, and exploiting its current knowledge to maximise the expected return.
 
-    The main difficulty lies in deciding which rocks are worth investigating and sampling while accounting for uncertainty about their value. Checking a rock can reduce this uncertainty, but may require additional actions or movement. The agent must therefore balance gathering information, travelling towards promising locations, and exploiting its current knowledge to maximise the expected return.
+\domainexample
+    {images/domains/intersection.png}
+    {Intersection.}
+    {fig:domain-intersection}
+    {\textbf{Intersection.} Intersection is an autonomous driving environment from the HighwayEnv framework \cite{leurent2018highwayenv}, in which an agent controls a vehicle approaching a road intersection shared with other vehicles. The agent's objective is to cross the intersection as quickly as possible without colliding with other vehicles.}
 
-\paragraph{Intersection.}
-    Intersection is an autonomous driving environment from the HighwayEnv framework \cite{leurent2018highwayenv}, in which an agent controls a vehicle approaching a road intersection shared with other vehicles. The agent's objective is to cross the intersection as quickly as possible without colliding with other vehicles.
+The available actions correspond to longitudinal manoeuvres, such as accelerating, decelerating, or maintaining the current speed. The observations describe the kinematic properties of the agent-controlled vehicle and surrounding traffic, including positions, velocities, and orientations. Although the controlled vehicle follows deterministic movement dynamics, the behaviour of other vehicles introduces uncertainty into the decision-making process.
 
-    The available actions correspond to longitudinal manoeuvres, such as accelerating, decelerating, or maintaining the current speed. The observations describe the kinematic properties of the agent-controlled vehicle and surrounding traffic, including positions, velocities, and orientations. Although the controlled vehicle follows deterministic movement dynamics, the behaviour of other vehicles introduces uncertainty into the decision-making process.
+The task requires balancing safety and efficiency. Accelerating may reduce the time needed to reach the destination but increase the risk of collision, while slowing down can improve safety at the cost of additional travel time. Appropriate decisions therefore depend on the relative positions and movements of nearby vehicles, which may change throughout an episode.
 
-    The task requires balancing safety and efficiency. Accelerating may reduce the time needed to reach the destination but increase the risk of collision, while slowing down can improve safety at the cost of additional travel time. Appropriate decisions therefore depend on the relative positions and movements of nearby vehicles, which may change throughout an episode.
+\domainexample
+    {images/domains/rware.png}
+    {RWARE.}
+    {fig:domain-rware}
+    {\textbf{Robotic Warehouse (RWARE).} RWARE is a cooperative multi-agent environment that simulates a warehouse in which robots must transport requested shelves to designated delivery locations \cite{papoudakis2021benchmarking}. Agents navigate a grid containing shelves and delivery areas, and must coordinate their movements to complete the task efficiently. Each robot has access to a limited observation of its surroundings and can perform actions such as moving forward, turning, and loading or unloading a shelf.}
 
-\paragraph{Robotic Warehouse (RWARE).}
-    RWARE is a cooperative multi-agent environment that simulates a warehouse in which robots must transport requested shelves to designated delivery locations \cite{papoudakis2021benchmarking}. Agents navigate a grid containing shelves, corridors, and delivery areas, and must coordinate their movements to complete the task efficiently.
+Once a requested shelf has been delivered, it must be returned to an available location before the robot can undertake further deliveries. Rewards are associated with successful deliveries, making the task challenging when several coordinated decisions are required before obtaining feedback.
+The presence of multiple agents introduces additional difficulties, as their movements can interfere with one another and access to shelves or delivery locations may require coordination. The environment can be configured with different numbers of agents, shelves, and simultaneous requests, allowing the complexity of the cooperative task to vary.
 
-    Each robot has access to a limited observation of its surroundings and can perform actions such as moving forward, turning left or right, and loading or unloading a shelf. Once a requested shelf has been delivered, it must be returned to an available location before the robot can undertake further deliveries. Rewards are associated with successful deliveries, making the task challenging when several coordinated decisions are required before obtaining feedback.
+\domainexample
+    {images/domains/simple_adversary.png}
+    {Simple Adversary.}
+    {fig:domain-simple-adversary}
+    {\textbf{Simple Adversary.} Simple Adversary is a multi-agent environment from the Multi-Agent Particle Environment family \cite{lowe2017multiagent}. It involves two cooperative agents and one adversarial agent interacting in a continuous two-dimensional space containing landmarks. The cooperative agents know which landmark represents the target and aim to remain close to it while preventing the adversary from approaching it. The adversary, which does not know the identity of the target landmark, attempts to reach the right location. }
 
-    The presence of multiple agents introduces additional difficulties, as their movements can interfere with one another and access to shelves or delivery locations may require coordination. The environment can be configured with different numbers of agents, shelves, and simultaneous requests, allowing the complexity of the cooperative task to vary.
+The agents therefore pursue partially conflicting objectives, and their decisions depend on the positions and movements of other agents.
 
-\paragraph{Simple Adversary.}
-    Simple Adversary is a multi-agent environment from the Multi-Agent Particle Environment family \cite{lowe2017multiagent}. It involves two cooperative agents and one adversarial agent interacting in a continuous two-dimensional space containing landmarks.
-
-    The cooperative agents know which landmark represents the target and aim to remain close to it while preventing the adversary from approaching it. The adversary, which does not know the identity of the target landmark, attempts to reach the relevant location. The agents therefore pursue partially conflicting objectives, and their decisions depend on the positions and movements of other agents.
-
-    Unlike RWARE, where agents cooperate towards a shared objective, Simple Adversary introduces competition between agents with different roles and information. The behaviour of each agent influences the situation encountered by the others, making successful decision-making dependent on their interactions. The environment consequently provides an example of a multi-agent task in which cooperation and competition coexist.
-
+Unlike RWARE, where agents cooperate towards a shared objective, Simple Adversary introduces competition between agents with different roles and information. The behaviour of each agent influences the situation encountered by the others, making successful decision-making dependent on their interactions. The environment consequently provides an example of a multi-agent task in which cooperation and competition coexist.
 
 \section{Neurosymbolic Reinforcement Learning}
 \label{sec:background-nesy}
 
 Neurosymbolic Artificial Intelligence (NeSy AI) investigates the integration of neural learning with symbolic knowledge representation and reasoning, combining the ability to learn complex patterns from data with the ability to represent and reason over explicit knowledge \cite{garcez2019neuralsymbolic,besold2021survey,garcez2023thirdwave}. Different architectures integrate neural and symbolic components at different stages of learning and reasoning, as illustrated by the taxonomy proposed by Kautz \cite{kautz2022third}.
 
-Neurosymbolic Reinforcement Learning (NeSy RL) extends these ideas to sequential decision-making \cite{acharya2024neurosymbolic}. Deep RL can learn policies and value functions in complex environments without requiring explicitly programmed strategies. However, the knowledge acquired during training is generally encoded implicitly in neural network parameters, making it difficult to inspect, modify, or reuse independently of the learned model. Symbolic representations can express this knowledge in terms of general conditions that apply across different task configurations.
+Neurosymbolic Reinforcement Learning (NeSy RL) extends these ideas to sequential decision-making \cite{acharya2024neurosymbolic}. Deep RL can learn policies and value functions in complex environments without requiring explicitly programmed strategies. However, the knowledge acquired during training is generally encoded implicitly in neural network parameters, making it difficult to inspect, modify or reuse independently of the learned model. Furthermore, learning effective policies may require extensive interaction with the environment, particularly in tasks involving sparse rewards and long planning horizons.
+
+Symbolic representations can address these limitations by expressing knowledge about the environment, the task or the agent's behaviour in a form that supports reasoning and generalisation. Acharya et al.~\cite{acharya2024neurosymbolic} distinguish three main categories of NeSy RL approaches according to the relationship between learning and reasoning: learning for reasoning, reasoning for learning, and approaches in which learning and reasoning interact. Within these categories, existing methods differ in the type of symbolic knowledge they employ, how this knowledge is acquired, and how it interacts with the RL algorithm.
+
 
 \subsection{Symbolic Representations in RL}
+\label{sec:background-nesy-representations}
 
-The use of relational representations in RL has been investigated since the development of Relational Reinforcement Learning (RRL) \cite{dzeroski2001relational}. Rather than describing the environment exclusively through propositional states, relational approaches represent states and actions in terms of objects, their properties, and the relationships between them. Variables allow rules to abstract over individual objects, so that knowledge expressed in terms of object properties can remain applicable when their number or positions change.
+The use of relational representations in RL has been investigated since the development of Relational Reinforcement Learning (RRL) \cite{dzeroski2001relational}. Rather than describing the environment exclusively through propositional states, relational approaches represent states and actions in terms of objects, their properties and the relationships between them. Variables allow rules to abstract over individual objects, so that knowledge expressed in terms of object properties can remain applicable when their number or positions change.
 
-Combining symbolic representations with neural learning requires establishing a correspondence between the information available to the agent and the symbols used for reasoning. RL environments may provide numerical state variables, continuous observations, or raw sensory inputs, whereas logical formalisms operate on discrete symbols. Environmental information must therefore be mapped to symbolic descriptions and, when reasoning produces action recommendations, symbolic actions must be mapped to executable actions. These mappings can be defined a priori or learned, for instance using neural components to extract symbolic representations from perceptual inputs \cite{garnelo2016towards}. The choice of symbolic vocabulary determines which distinctions are retained: two states with the same symbolic description may require different actions if relevant information is omitted.
+Combining symbolic representations with neural learning requires establishing a correspondence between the information available to the agent and the symbols used for reasoning. RL environments may provide numerical state variables, continuous observations or raw sensory inputs, whereas logical formalisms operate on discrete symbols. Environmental information must therefore be mapped to symbolic descriptions and, when reasoning produces action recommendations, symbolic actions must be mapped to executable actions. This process is commonly referred to as symbol grounding.
 
-Symbolic knowledge can describe different aspects of a decision-making problem, including environmental dynamics, task objectives, safety constraints, and the agent's policy. Task specifications express the conditions required for successful execution, whereas safety constraints identify behaviours that must be avoided. In tasks involving multiple subgoals, the significance of an event may depend on which conditions have already been satisfied. Compositional specification languages allow complex objectives to be expressed in terms of simpler specifications \cite{jothimurugan2019composable}.
+These mappings can be defined a priori or learned from data. Garnelo et al.~\cite{garnelo2016towards} investigate an architecture combining neural perception with symbolic representations of objects and their relationships. The relational representation is exploited through separate Q-functions associated with interactions between object types, whose values are combined during action selection. This allows knowledge acquired through interactions with particular objects to be reused in different environmental configurations. More recently, Luo et al.~\cite{luo2024end} propose a framework in which a perception module is trained jointly with a symbolic policy, allowing the structured state representation to be refined during RL training. The choice of symbolic vocabulary determines which distinctions between states are retained: two states with the same symbolic description may require different actions if relevant information is omitted.
 
-RMs represent task-dependent rewards through finite-state automata whose transitions are associated with high-level events observed during interaction with the environment \cite{icarte2022exploiting}. Their states encode information about task progression, allowing non-Markovian rewards to be represented explicitly and exploited through reward shaping or task decomposition. Such automata can also be learned from execution traces, as in the induction of subgoal automata \cite{furelosblanco2021induction}.
+Symbolic knowledge can describe different aspects of a sequential decision-making problem. In particular, we distinguish between the following types of knowledge:
 
-Unlike task specifications, symbolic policies describe which actions to select under particular conditions. Logical rules can associate environmental features with actions or action preferences, as in relational approaches that learn interpretable policies from experience \cite{hazra2023deep}. A symbolic policy need not cover every possible situation: it may provide recommendations only where the available knowledge is applicable.
+\begin{itemize}
+    \item \textbf{Environmental knowledge}, describing objects, their properties, relationships and the effects of actions. Such knowledge supports reasoning about the current state and the possible consequences of decisions.
+    \item \textbf{Task specifications}, describing the conditions required for successful task execution, potentially including temporally extended objectives and dependencies between subgoals.
+    \item \textbf{Constraints}, specifying actions or behaviours that should be avoided, for instance to satisfy safety requirements or domain-specific norms.
+    \item \textbf{Policy knowledge}, describing the conditions under which particular actions or sequences of actions should be selected.
+\end{itemize}
+
+Task specifications are particularly relevant in environments involving multiple subgoals, where the significance of an event may depend on which conditions have already been satisfied. Temporal logics and compositional specification languages provide a means of expressing such dependencies independently of the numerical reward function \cite{jothimurugan2019composable}.
+
+Reward Machines (RMs) represent task-dependent rewards through finite-state automata whose transitions are associated with high-level events observed during interaction with the environment \cite{icarte2022exploiting}. Their states encode information about task progression, allowing non-Markovian rewards to be represented explicitly and exploited through reward shaping or task decomposition. Extensions such as Neural Reward Machines \cite{umili2024neural} investigate how automata-based task representations can be exploited when symbolic grounding is not directly available.
+
+Unlike task specifications, symbolic policies describe how an agent behaves or should behave under particular conditions. Logical rules can associate environmental features with actions or action preferences, as in relational approaches that learn interpretable policies from experience \cite{hazra2023deep}. A symbolic policy need not cover every possible situation: it may provide recommendations only where the available knowledge is applicable. This distinction is central to the approaches investigated in this thesis, which exploit partial logical policy representations without requiring a complete symbolic solution to the task.
+
 
 \subsection{Integration of Symbolic Knowledge into RL}
+\label{sec:background-nesy-integration}
 
-The way symbolic knowledge is integrated into RL depends on its intended role. Symbolic abstractions can provide input representations for learning, task specifications can provide reward signals reflecting progress towards an objective, and symbolic models can be used to reason about action outcomes. Safety specifications and symbolic policies, on the other hand, can directly influence the actions selected by the agent.
+The type of symbolic knowledge available determines how it can be exploited by an RL agent. Existing NeSy RL approaches integrate symbolic reasoning at different levels of the learning process, including the representation of states, the construction of rewards, the selection of actions, and the representation and optimisation of policies.
 
-In safe RL, shielding mechanisms monitor action selection and prevent actions that violate a formal safety specification \cite{alshiekh2018shielding}. Their guarantees depend on the assumptions about the environment and the accuracy of the safety model. Probabilistic logic shields extend this idea by representing safety requirements through probabilistic logic programs and adjusting the policy distribution according to the estimated safety of each action \cite{yang2023safe}.
+\paragraph{State representation and perception.}
 
-Rules describing promising actions need not be enforced as safety constraints. When learned from limited experience, they may be incomplete or inaccurate, and enforcing them can prevent the agent from exploring better alternatives. Instead, symbolic policies can provide heuristics that bias action selection during exploration. In the related context of POMDP planning, Meli et al.\ \cite{meli2024guidance} learn logical policy heuristics from execution traces to guide Monte Carlo search. These forms of action-selection guidance motivate the investigation of other integration mechanisms in Chapter~4, where symbolic knowledge is used not only to guide exploration but also to influence action values and policy optimisation in value-based and policy-based RL algorithms.
+Symbolic representations can be used to abstract the information available to the agent before it is processed by the RL algorithm. Relational descriptions can retain properties that are relevant to decision-making while abstracting from variations in the appearance or identity of individual objects.
+
+Badreddine and Spranger~\cite{badreddine2019injecting} investigate the use of Logic Tensor Networks (LTNs) to represent prior knowledge about objects and their semantics. The resulting symbolic information is combined with the original perceptual input and provided to a deep RL agent, supporting learning and transfer across environmental configurations. In this approach, symbolic reasoning enriches the information available to the neural policy without directly prescribing its decisions.
+
+Other approaches augment the state representation with information about task progression. For instance, DeepSynth~\cite{hasanbeig2024symbolic} automatically infers finite-state automata from execution traces to identify the sequential structure of a task. The inferred automaton is combined with the environment to construct a product MDP, with separate learning modules and experience replay buffers associated with different automaton states. The framework also exploits intrinsic motivation to guide exploration towards relevant events, facilitating learning in environments with sparse or non-Markovian rewards.
+
+\paragraph{Reward specification and shaping.}
+
+Symbolic task specifications can provide information about intermediate objectives that would otherwise have to be discovered from sparse environmental rewards. Jothimurugan et al.~\cite{jothimurugan2019composable} propose a compositional specification language for RL tasks and a method for automatically deriving shaped reward functions from such specifications.
+
+Similarly, RMs~\cite{icarte2022exploiting} expose the structure of the reward function to the learning algorithm. The automaton state augments the environmental state with information about task progression, while knowledge of the automaton transitions can be exploited through automatic reward shaping, counterfactual experience generation and hierarchical task decomposition. In particular, counterfactual experience generation allows an observed environmental transition to be reused to update policies associated with different automaton states.
+
+While these approaches generally assume that the reward structure is available in advance, Furelos-Blanco et al.~\cite{furelosblanco2021induction} propose the Induction and Exploitation of Subgoal Automata (ISA) framework, which learns automata from execution traces using ILP. The learned automata are revised when newly observed trajectories reveal inconsistencies with the current representation and can be exploited through reward shaping and hierarchical RL.
+
+Symbolic knowledge can also be used to penalise undesirable behaviour. Deane and Ray~\cite{deane2025neuro} combine ILP with deep Q-learning to infer first-order constraints from examples of expert behaviour. The learned constraints are incorporated into the reward function as weighted state-action penalties, allowing the agent to account for preferences and exceptions that emerge from additional examples.
+
+In these approaches, symbolic knowledge primarily influences the objective of the learning process. It specifies desirable outcomes or undesirable behaviour, rather than directly providing a policy for achieving the task.
+
+\paragraph{Symbolic planning and hierarchical decision-making.}
+
+Symbolic representations of environmental dynamics and task objectives can be exploited to organise sequential decision-making at different levels of abstraction. A symbolic planner can identify sequences of high-level actions, while RL is used to learn the policies required to execute them.
+
+Lyu et al.~\cite{lyu2019sdrl} introduce Symbolic Deep Reinforcement Learning (SDRL), which combines a symbolic planner, a controller responsible for learning low-level policies, and a meta-controller that evaluates the learned subtasks. This integration provides a structured approach to long-horizon tasks while retaining the ability of deep RL to process high-dimensional observations.
+
+A related approach is proposed by Mitchener et al.~\cite{mitchener2022detect}, who combine neural object detection with ASP and ILP to learn a symbolic meta-policy over previously acquired skills. Rather than learning a policy directly over primitive actions, the symbolic component determines which skill should be executed under the current environmental conditions.
+
+Symbolic specifications can also support generalisation across tasks. DeepLTL \cite{jackermeier2025deepltl} exploits the automata associated with Linear Temporal Logic (LTL) specifications to condition learned policies on sequences of subgoals, allowing agents to address specifications not encountered during training.
+
+These approaches exploit symbolic knowledge primarily to organise the execution of behaviours at a higher level of abstraction, while neural learning addresses the decisions required to realise individual objectives.
+
+\paragraph{Action selection and exploration.}
+
+Symbolic knowledge can directly influence the actions selected by an RL agent. In safe RL, shielding mechanisms monitor action selection and prevent actions that violate a formal safety specification \cite{alshiekh2018shielding}. Their guarantees depend on the assumptions about the environment and the accuracy of the safety model.
+
+Anderson et al.~\cite{anderson2020neurosymbolic} combine neural policy optimisation with verifiable symbolic policies to support safe exploration in continuous state and action spaces. Probabilistic logic shields \cite{yang2023safe} extend the integration of safety specifications to uncertain environments by representing safety requirements through probabilistic logic programs and adjusting the policy distribution according to the estimated safety of each action.
+
+More recently, Han et al.~\cite{han2026neuro} investigate the acquisition of symbolic state models during deep RL training and their use to learn action masks that exclude infeasible actions. This reduces the need to manually specify the complete mapping between symbolic conditions and admissible actions.
+
+However, knowledge describing promising actions does not necessarily need to be enforced as a constraint. When learned from limited experience, such knowledge may be incomplete or inaccurate, and enforcing it can prevent the agent from exploring better alternatives. An alternative is to exploit symbolic rules as advice that influences action preferences without excluding other actions.
+
+In the related context of POMDP planning, Meli et al.~\cite{meli2024guidance} learn logical policy heuristics from execution traces and exploit them to bias action selection during Monte Carlo search. The learned rules describe promising decisions in terms of environmental features rather than explicitly specifying the task objectives or the transition model.
+
+\paragraph{Policy and value-function representation and optimisation.}
+
+Symbolic reasoning can be integrated directly into the representation of the policy. In this case, the objective is not necessarily to guide a separate neural policy, but to learn a policy whose decision-making process is expressed, at least partially, through symbolic constructs.
+
+Kimura et al.~\cite{kimura2021neuro} employ Logical Neural Networks (LNNs) to learn interpretable first-order rules for action selection in text-based environments. Hazra and De Raedt \cite{hazra2023deep} propose Deep Explainable Relational Reinforcement Learning (DERRL), which combines deep learning with relational representations and logical constraints to learn policies expressed as logical rules. These approaches exploit neural learning to acquire interpretable policy representations that can generalise across environmental configurations.
+
+Other methods retain both neural and symbolic components within the policy. BlendRL \cite{shindo2025blendrl} jointly learns a neural policy and a symbolic policy, combining their action preferences through a learned blending mechanism. The neural component can account for information that is difficult to represent symbolically, while the symbolic component provides interpretable descriptions of decision-making strategies.
+
+Symbolic knowledge can also be integrated into the optimisation of value functions without explicitly representing the policy through logical rules. Torrey et al.~\cite{torrey2006skill} employ ILP to learn first-order action-selection rules from execution traces collected in a source task. The learned rules are transferred to a related target task and translated into soft constraints on the Q-function, which are incorporated into its optimisation objective through Knowledge-Based Kernel Regression. The influence of these constraints is progressively reduced during training, allowing the agent to refine the transferred knowledge through further interaction with the environment.
+
+Symbolic information can similarly be incorporated into differentiable learning objectives in deep RL. Yang et al.~\cite{yang2023safe} propose Probabilistic Logic Policy Gradient (PLPG), which integrates probabilistic logic shields into policy-based RL. The shield modifies the action distribution according to the estimated safety of each action, while a differentiable semantic safety loss encourages the underlying policy to satisfy the safety specifications. Symbolic knowledge can therefore influence both action selection and policy optimisation.
+
+In the context of value-based deep RL, SymDQN~\cite{amador2025symdqn} integrates LTN-based reasoning modules into a Dueling DQN architecture to learn properties of the environment, predict rewards and guide action selection.
+
+These integrations differ in the extent to which the symbolic component determines the agent's behaviour and influences the learning process. While some approaches learn policies expressed directly through logical rules, others exploit symbolic knowledge to modify action preferences or introduce additional terms into the learning objective. Retaining a separate neural policy or value function is particularly useful when the available symbolic knowledge is partial, since the agent must still learn how to act in situations not covered by the symbolic rules.
 
 \subsection{Learning Symbolic Knowledge}
+\label{sec:background-nesy-learning}
 
-Symbolic representations are often provided by domain experts, but specifying complete task descriptions or action rules can be difficult when the environment is complex or its dynamics are not known in advance. Several approaches acquire logical knowledge from experience instead. Besides learning subgoal automata \cite{furelosblanco2021induction}, ILP has been used to learn symbolic meta-policies over previously trained skills \cite{mitchener2022detect} and action-selection heuristics from POMDP execution traces \cite{meli2024guidance}. Relational rules can also be learned directly through interaction with the environment \cite{hazra2023deep}.
+Symbolic representations are often provided by domain experts, but specifying complete task descriptions, environmental models or action-selection rules can be difficult when the environment is complex or its dynamics are not known in advance. Several approaches therefore investigate the acquisition of symbolic knowledge from experience.
 
-The quality of learned symbolic knowledge depends on the available examples, the expressiveness of the representation, and its intended use. A partial symbolic policy learned from successful trajectories may be useful for guiding RL without accurately describing the full behaviour of the original agent. For policy explanation, by contrast, fidelity to the original policy is a central requirement. The next section introduces the logical foundations used in this thesis to represent such policies and learn them from experience.
+In specification-based RL, learning symbolic knowledge primarily concerns identifying the structure of a task. Approaches such as ISA~\cite{furelosblanco2021induction} and DeepSynth~\cite{hasanbeig2024symbolic} acquire automata representing dependencies between high-level events observed during interaction with the environment. The resulting representations describe task progression rather than the conditions under which individual primitive actions should be selected.
 
+Other approaches focus on learning symbolic representations of agent behaviour. Torrey et al.~\cite{torrey2006skill} employ ILP to acquire relational action-selection advice from previous experience, while Mitchener et al.~\cite{mitchener2022detect} learn symbolic meta-policies over high-level skills. Meli et al.~\cite{meli2024guidance} instead extract rules describing individual action choices from execution traces generated by POMDP planners.
+
+Symbolic knowledge can also be acquired to identify and correct weaknesses in existing neural policies. Tappler et al.~\cite{tappler2025rule} propose LEGIBLE, which extracts rules from a trained deep RL policy and generalises them using domain knowledge expressed through metamorphic relations. The generalised rules are subsequently evaluated by enforcing their recommendations during policy execution to determine whether they improve task performance. In this case, symbolic knowledge is used to analyse and modify the behaviour of an existing policy without directly modifying its parameters.
+These approaches illustrate different objectives for symbolic knowledge acquisition. When knowledge is intended to guide learning, the selected examples should reflect desirable behaviour, and the learned rules should generalise to the situations in which they will be exploited. A partial representation of successful decisions may therefore be sufficient. When knowledge is intended to explain an existing policy, instead, the objective is to describe the behaviour of that policy, independently of whether its decisions are optimal.
+
+Another distinction concerns when symbolic knowledge is acquired. Offline approaches extract knowledge from previously collected experience and make it available to subsequent learning processes. Online approaches acquire or revise symbolic knowledge while the RL agent interacts with the environment. The latter require accounting for changes in the distribution and quality of the collected experience as the policy evolves, as well as the computational cost of repeatedly invoking the symbolic learning procedure.
+
+
+\subsection{Comparison and Positioning of the Thesis}
+\label{sec:background-nesy-positioning}
+
+Table~\ref{tab:nesy-rl-comparison} summarises representative neurosymbolic and related RL approaches according to three criteria: the type of symbolic knowledge employed, the level at which this knowledge interacts with the learning or decision-making process, and the main objectives of the integration. The approaches are grouped according to their principal integration mechanisms, although these categories are not mutually exclusive. The table also includes the contributions of this thesis to highlight their relationship with existing methods.
+
+\input{chapters/background_table.tex}
+
+Table~\ref{tab:nesy-thesis-contributions} classifies the contributions of this thesis according to the same criteria adopted in Table~\ref{tab:nesy-rl-comparison}. While the contributions differ in their objectives and integration mechanisms, they share a common focus on logical policy representations. Chapter~3 investigates their acquisition from experience, Chapter~4 examines their integration into value-based and policy-based deep RL, and Chapter~5 investigates their use for quantitative policy analysis.
+
+\input{chapters/contributions_table.tex}
+
+Among the approaches considered, the work of Torrey et al.~\cite{torrey2006skill} is particularly related to this thesis in terms of symbolic knowledge acquisition and transfer. Their framework employs ILP to learn first-order action-selection rules from source-task execution traces and incorporates the transferred rules as soft constraints in the optimisation of the target agent's Q-function. Similarly, this thesis investigates the transfer of partial logical policies, but considers different mechanisms for exploiting the conclusions derived through ASP reasoning within value-based and policy-based deep RL algorithms.
+
+The integration mechanisms investigated in Chapter~\ref{ch:symbolic-guidance} also share similarities with approaches developed in the context of safe RL. In particular, probabilistic logic shields~\cite{yang2023safe} modify the action distribution and introduce a differentiable safety loss into the policy optimisation objective. However, the logical knowledge considered in this thesis describes action recommendations learned from experience rather than safety requirements. The objective is therefore to exploit previously acquired behavioural knowledge to improve sample efficiency, without permanently restricting the actions available to the agent.
+
+Other approaches, such as DERRL~\cite{hazra2023deep} and BlendRL~\cite{shindo2025blendrl}, integrate logical reasoning directly into the representation and learning of the policy. In contrast, the methods investigated in this thesis retain separately represented logical knowledge that can be acquired independently of the neural architecture and reused through different integration mechanisms.
+
+Finally, approaches such as LEGIBLE~\cite{tappler2025rule} investigate the extraction and evaluation of symbolic rules to identify weaknesses in existing RL policies and improve their execution. The contribution presented in Chapter~\ref{ch:explainability} instead focuses on the quantitative evaluation of logical policy approximations to analyse action-specific learning dynamics, compare policies and assess the generalisation of the represented behaviour.
 
 \section{Answer Set Programming and Inductive Logic Programming}
 \label{sec:background-asp-ilp}
@@ -331,20 +452,20 @@ Default negation differs from classical negation. A condition $\mathit{not}\ p$ 
 
 Rules with an empty body are called \emph{facts}, while rules with an empty head are \emph{integrity constraints}, which exclude interpretations satisfying their bodies. ASP also provides additional constructs, including choice rules and weak constraints, for representing alternative solutions and preferences among them.
 
-Consider the DoorKey environment introduced in Section~\ref{sec:experimental-domains}, where an agent must collect a key matching the colour of a locked door. A simple ASP program can express the relationship between keys and doors through the following rules and facts:
+Consider the DoorKey environment introduced in Section~\ref{sec:experimental-domains}, where an agent must collect a key matching the colour of a locked door. A simple ASP program can express the relationship between keys and doors through the following rules and facts (example adapted from \cite{hazra2023deep}):
 
 \begin{verbatim}
 key(k1).
 door(d1).
-colour(k1, blue).
-colour(d1, blue).
+color(k1, blue).
+color(d1, blue).
 
-sameColour(K,D) :- key(K), door(D), colour(K,C), colour(D,C).
+samecolor(K,D) :- key(K), door(D), color(K,C), color(D,C).
 \end{verbatim}
 
-The first four statements describe two objects and their properties, while the last rule defines a general relationship between keys and doors. Since the key \texttt{k1} and the door \texttt{d1} have the same colour, the program derives \texttt{sameColour(k1,d1)}. The variables \texttt{K}, \texttt{D}, and \texttt{C} allow the rule to express this relationship independently of the particular objects and colours involved.
+The first four statements describe two objects and their properties, while the last rule defines a general relationship between keys and doors. Since the key \texttt{k1} and the door \texttt{d1} have the same colour, the program derives \texttt{samecolor(k1,d1)}. The variables \texttt{K}, \texttt{D}, and \texttt{C} allow the rule to express this relationship independently of the particular objects and colours involved.
 
-Before solving, ASP programs are typically transformed into ground programs by replacing variables with appropriate ground terms. In the DoorKey example, the variables in the \texttt{sameColour} rule can be instantiated with the constants \texttt{k1}, \texttt{d1}, and \texttt{blue}. This process, known as \emph{grounding}, allows ASP solvers to operate on propositional representations while preserving the generality of the original rules. Practical ASP systems impose safety restrictions on variables to ensure that grounding can be performed over a finite domain.
+Before solving, ASP programs are typically transformed into ground programs by replacing variables with appropriate ground terms. In the DoorKey example, the variables in the \texttt{samecolor} rule can be instantiated with the constants \texttt{k1}, \texttt{d1}, and \texttt{blue}. This process, known as \emph{grounding}, allows ASP solvers to operate on propositional representations while preserving the generality of the original rules. Practical ASP systems impose safety restrictions on variables to ensure that grounding can be performed over a finite domain.
 
 The semantics of ASP are defined through stable models. Given a ground normal program $P$ and a candidate interpretation $I$, the Gelfond--Lifschitz reduct $P^I$ is constructed by removing rules containing a default-negated atom belonging to $I$, and then removing the remaining default-negated literals. The interpretation $I$ is a stable model of $P$ if it is the least model of the positive rules in $P^I$ and satisfies the program's integrity constraints.
 
@@ -412,14 +533,14 @@ In the settings considered in this thesis, contexts are generally sets of ground
 \]
 An ordinary partial interpretation can be treated as a CDPI with an empty context. For an ILP task $\mathcal{T}=\langle B,S_M,E\rangle$ with $E=\langle E^+,E^-\rangle$, a valid hypothesis must cover every positive CDPI in $E^+$ and cover none of the negative CDPIs in $E^-$. Thus, a positive example requires a compatible answer set to exist, whereas a negative example excludes all compatible answer sets.
 
-In the DoorKey example, let $C_1$ describe a blue key \texttt{k1} and a blue door \texttt{d1}, and let $C_2$ describe a red key \texttt{k2} and the same blue door. Two positive CDPIs can express the desired presence and absence of the \texttt{sameColour} relation:
+In the DoorKey example, let $C_1$ describe a blue key \texttt{k1} and a blue door \texttt{d1}, and let $C_2$ describe a red key \texttt{k2} and the same blue door. Two positive CDPIs can express the desired presence and absence of the \texttt{samecolor} relation:
 \[
 \begin{aligned}
-    e_1 &= \left\langle\left\langle\{\mathit{sameColour}(k1,d1)\},\emptyset\right\rangle,C_1\right\rangle,\\
-    e_2 &= \left\langle\left\langle\emptyset,\{\mathit{sameColour}(k2,d1)\}\right\rangle,C_2\right\rangle.
+    e_1 &= \left\langle\left\langle\{\mathit{samecolor}(k1,d1)\},\emptyset\right\rangle,C_1\right\rangle,\\
+    e_2 &= \left\langle\left\langle\emptyset,\{\mathit{samecolor}(k2,d1)\}\right\rangle,C_2\right\rangle.
 \end{aligned}
 \]
-Both examples require a compatible answer set to exist, but the first specifies an atom that must be present and the second an atom that must be absent. If the intention is to prohibit the derivation of $\mathit{sameColour}(k2,d1)$ in any answer set, a negative CDPI can instead use that atom in its inclusion set with context $C_2$. For a program with a unique answer set in each context, the two encodings of the absence requirement are equivalent, provided that the program is satisfiable in the context.
+Both examples require a compatible answer set to exist, but the first specifies an atom that must be present and the second an atom that must be absent. If the intention is to prohibit the derivation of $\mathit{samecolor}(k2,d1)$ in any answer set, a negative CDPI can instead use that atom in its inclusion set with context $C_2$. For a program with a unique answer set in each context, the two encodings of the absence requirement are equivalent, provided that the program is satisfiable in the context.
 
 Examples collected from experience may be noisy or mutually inconsistent. Noise-tolerant extensions of inductive ASP learning allow penalties to be associated with examples that are not correctly covered, balancing these penalties against the cost of the hypothesis rather than requiring perfect consistency with every observation.
 
@@ -439,8 +560,7 @@ Existing XRL methods address different explanatory objectives, from identifying 
 
 The terms \emph{interpretability} and \emph{explainability} are often used interchangeably, although they can describe different properties of a learning system. Interpretability generally refers to the extent to which a model can be understood directly, whereas explainability concerns the ability to provide information that makes its behaviour understandable. In RL, this distinction is reflected in the difference between intrinsically interpretable policies and post-hoc explanations of more complex models \cite{glanois2024survey}. The former directly determine the agent's decisions, while the latter provide an additional description whose correspondence with the original policy must be assessed.
 
-Explanations also differ in scope. A \emph{local explanation} addresses a particular decision, while a \emph{global explanation} characterises policy behaviour across multiple situations. In DoorKey, a local explanation might indicate that the agent selected the pickup action because a suitable key was directly in front of it, whereas a global explanation might describe the conditions under which it generally collects keys or approaches doors. The sequential nature of RL also matters: moving away from the goal may be necessary to collect a key, even if the action appears counterproductive in isolation.
-
+Explanations also differ in scope. A \emph{local explanation} addresses a particular decision, while a \emph{global explanation} characterises policy behaviour across multiple situations. In DoorKey, a local explanation might indicate that the agent decided to collect a particular key because its colour matches that of a locked door, whereas a global explanation might describe the conditions under which it generally collects keys or opens doors. The sequential nature of RL also matters: moving away from the goal may be necessary to collect a key, even if the action appears counterproductive in isolation.
 
 \subsection{Approaches to Explaining Reinforcement Learning Policies}
 \label{sec:background-xrl-methods}
@@ -449,17 +569,28 @@ Feature-attribution methods investigate which environmental features influence t
 
 Causal approaches model relationships between actions, environmental changes, and the objectives pursued by the agent. Madumal et al.\ \cite{madumal2020causal} use structural causal models to generate counterfactual explanations of RL behaviour, addressing questions such as why an agent selected one action rather than another or what might have happened had it acted differently. The validity of such explanations depends on the assumptions and accuracy of the causal model.
 
-Other approaches characterise behaviour at the policy level. Topin and Veloso \cite{topin2019generation} proposed abstracted policy graphs that summarise behaviour through abstract states and transitions, allowing decisions to be understood in relation to possible future behaviour. The level of abstraction determines which behavioural distinctions are retained in the summary.
+Other approaches characterise behaviour at the policy level rather than explaining individual decisions in isolation. Policy summarisation methods investigate how to select representative states or trajectories that communicate the strategy followed by an agent~\cite{amir2019summarizing}. Sequeira and Gervasio~\cite{sequeira2020interestingness} analyse the agent's interaction history to identify situations that reveal its capabilities and limitations, using information such as state visitation frequencies, action preferences and value estimates. Topin and Veloso~\cite{topin2019generation} propose abstracted policy graphs that summarise behaviour through abstract states and transitions, allowing decisions to be understood in relation to possible future behaviour. In these approaches, the selection of representative experiences and the level of abstraction determine which behavioural distinctions are retained in the explanation.
 
 Policy-level explanations can also be expressed through interpretable models such as decision trees, logical rules, or programs. Verma et al.\ \cite{verma2018programmatically} use neural guidance to search for programmatic policies, while Bastani et al.\ \cite{bastani2018verifiable} extract decision-tree policies from neural RL agents. Unlike directly learning an interpretable policy, post-hoc extraction does not restrict the representation used during RL training but requires assessing how faithfully the extracted model describes the agent.
 
-Logical policy representations provide another form of policy-level explanation. In the Intersection environment, for instance, logical rules may associate acceleration or deceleration with the positions and movements of nearby vehicles. Such descriptions allow recurring decision patterns to be examined explicitly, provided that they capture the original policy with sufficient accuracy.
+Logical policy representations provide another form of policy-level explanation. As discussed in Section~\ref{sec:background-nesy}, approaches such as DERRL~\cite{hazra2023deep} and LEGIBLE~\cite{tappler2025rule} investigate the acquisition of interpretable rules to describe or improve the behaviour of RL agents. Relational logical representations can express recurring decision patterns independently of specific environmental configurations, while logical reasoning provides a means of evaluating their conclusions under different conditions. For instance, in the Intersection environment, logical rules may associate acceleration or deceleration with the positions and movements of nearby vehicles.
+
+In multi-agent settings, explanations must also account for the relationships between interacting agents. Boggess et al.~\cite{boggess2023explainable} investigate policy-level explanations that describe the temporal ordering of tasks and the cooperation required among agents, allowing users to formulate contrastive queries about their collective behaviour. Such approaches extend policy explanation beyond individual agents, addressing how their decisions contribute to shared objectives.
 
 
 \subsection{Evaluating Explanations and Analysing Agent Behaviour}
 \label{sec:background-xrl-evaluation}
-The evaluation of XRL methods depends on their explanatory objectives \cite{milani2024explainable,bekkemoen2024explainable}. For policy-level explanations, \emph{fidelity} measures how accurately the representation reproduces the behaviour of the original policy, for example by comparing selected actions or action distributions over a set of states or observations. Fidelity is distinct from task performance, since policies that achieve similar returns may select different actions. It also depends on the distribution of states used for evaluation. When an explanation is partial, its \emph{coverage} must be considered alongside fidelity. Measures of representation size and complexity, as well as human-centred evaluations, can provide complementary information about its interpretability.
 
-Explanations can also be used to investigate how agent behaviour changes during training. Saliency-based analyses, for example, have been used to examine the evolution of the features influencing RL decisions \cite{greydanus2018visualizing}. Conventional learning curves do not reveal whether changes in return correspond to changes in decision-making strategies. Comparing policy-level explanations can help address this limitation, although changes in the extracted representations may also reflect differences in the examples used to learn them. In multi-agent environments, changes in observed behaviour can additionally arise from changes in the policies of other agents or in the states encountered during their interactions.
+The evaluation of XRL methods depends on their explanatory objectives~\cite{milani2024explainable,bekkemoen2024explainable}. Human-centred evaluations investigate whether explanations improve users' understanding of the agent, their ability to anticipate its decisions or their ability to identify failures. Functionally grounded evaluations instead employ computational measures of explanation quality, without requiring the involvement of human subjects. The two forms of evaluation are complementary, since the quality of an explanation in terms of its correspondence with the original model does not necessarily determine its usefulness to a particular user.
 
-These considerations motivate the investigation of logical policy approximations in Chapter~\ref{ch:explainability}, with a focus on evaluating their explanatory quality and using them to analyse behavioural changes during training.
+For policy-level explanations, \emph{fidelity} measures how accurately the representation reproduces the behaviour of the original policy, for example by comparing selected actions or action distributions over a set of states or observations. Fidelity is distinct from task performance, since policies that achieve similar returns may select different actions. It also depends on the distribution of states used for evaluation. When an explanation is partial, its \emph{coverage} must be considered alongside fidelity. Measures of representation size and complexity can provide complementary information about its interpretability.
+
+Several frameworks have been proposed to systematise the quantitative evaluation of explanations. LEAF~\cite{amparore2021trust} introduces metrics for assessing the fidelity and stability of local linear explanations, while Nauta et al.~\cite{nauta2023anecdotal} identify twelve properties of explanation quality through the Co-12 categorisation scheme, including correctness, completeness, consistency and compactness. Although these properties are relevant to XRL, their evaluation must account for the sequential nature of RL and the distribution of states encountered by the agent.
+
+Recent work has also investigated quantitative evaluation specifically in the context of RL. Kohler et al.~\cite{kohler2025evaluating} distil trained RL policies into programmatic representations and propose computational proxies for assessing their simulatability. Terra et al.~\cite{terra2026textual} evaluate rules extracted from textual policy explanations according to their complexity, coverage, fidelity to the original policy and performance when executed in the environment. These approaches provide methodologies for assessing the quality of interpretable policy representations without relying exclusively on human-centred evaluations.
+
+A complementary objective is to use explanations to investigate how agent behaviour changes during training. Saliency-based analyses, for example, have been used to examine the evolution of the features influencing RL decisions~\cite{greydanus2018visualizing}. Conventional learning curves do not reveal whether changes in return correspond to changes in decision-making strategies, nor do they distinguish between behaviours associated with individual actions. Comparing policy-level explanations extracted at different training checkpoints can help address these limitations, although changes in the representations may also reflect differences in the examples used to learn them.
+
+Similar considerations apply to MARL, where agents pursuing the same objective may develop different strategies, and changes in individual policies may occur without significant changes in collective performance. Quantitative comparisons between policy representations can provide information about the evolution of these strategies and the relationships between agents.
+
+These considerations motivate the investigation of logical policy approximations in Chapter~\ref{ch:explainability}. Rather than focusing exclusively on the quality or interpretability of an individual explanation, this thesis investigate how quantitative measures of logical representations can support the analysis of action-specific learning dynamics, symbolic feature relevance, inter-agent policy similarity and generalisation across task configurations.

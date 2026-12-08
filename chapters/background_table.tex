@@ -1,0 +1,170 @@
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.3}
+
+\begin{longtable}{@{}L{0.22\linewidth}L{0.23\linewidth}L{0.29\linewidth}L{0.20\linewidth}@{}}
+
+    \caption{Comparison of representative neurosymbolic and related reinforcement learning approaches according to the type of symbolic knowledge employed, its integration level and the main objectives of the approach. Background colours distinguish groups of approaches according to their principal integration mechanism.}
+    \label{tab:nesy-rl-comparison}\\
+
+    \hline
+    \textbf{Approach} &
+    \textbf{Symbolic knowledge} &
+    \textbf{Integration level} &
+    \textbf{Main objectives} \\
+    \hline
+    \endfirsthead
+
+    \multicolumn{4}{c}{\tablename\ \thetable{} -- continued from previous page}\\
+    \hline
+    \textbf{Approach} &
+    \textbf{Symbolic knowledge} &
+    \textbf{Integration level} &
+    \textbf{Main objectives} \\
+    \hline
+    \endhead
+
+    \hline
+    \multicolumn{4}{r}{Continued on next page}\\
+    \endfoot
+
+    \hline
+    \endlastfoot
+
+    \rowcolor{nesyState}
+    Garnelo et al.~\cite{garnelo2016towards} &
+    Objects and spatio-temporal relations &
+    Relational state abstraction and Q-function decomposition &
+    Sample efficiency, generalisation and interpretability \\
+
+    \rowcolor{nesyState}
+    Badreddine and Spranger~\cite{badreddine2019injecting} &
+    First-order domain knowledge &
+    Input augmentation through Logic Tensor Networks &
+    Knowledge transfer \\
+
+    \rowcolor{nesyState}
+    INSIGHT~\cite{luo2024end} &
+    Object-centric state representations and symbolic policy expressions &
+    Joint perception and symbolic policy learning &
+    Learning efficiency and explainability \\
+
+    \rowcolor{nesyReward}
+    Jothimurugan et al.~\cite{jothimurugan2019composable} &
+    Compositional task specifications &
+    Reward construction and shaping &
+    Sample efficiency \\
+
+    \rowcolor{nesyReward}
+    Reward Machines~\cite{icarte2022exploiting} &
+    Reward automata &
+    State augmentation, reward shaping, counterfactual experience generation and task decomposition &
+    Sample efficiency \\
+
+    \rowcolor{nesyReward}
+    ISA~\cite{furelosblanco2021induction} &
+    Subgoal automata learned through ILP &
+    Online automaton induction, state augmentation, reward shaping and hierarchical RL &
+    Task structure discovery and sample efficiency \\
+
+    \rowcolor{nesyReward}
+    DeepSynth~\cite{hasanbeig2024symbolic} &
+    Inferred task automata &
+    Product MDP, modular value-function learning and exploration guidance &
+    Task structure discovery and sample efficiency \\
+
+    \rowcolor{nesyReward}
+    Neural Reward Machines~\cite{umili2024neural} &
+    Reward automata with learned symbolic grounding &
+    State augmentation and reward-supervised symbol grounding &
+    Non-Markovian RL from perceptual inputs \\
+
+    \rowcolor{nesyReward}
+    Deane and Ray (NSICRL)~\cite{deane2025neuro} &
+    Learned weighted first-order constraints &
+    State-action reward penalties &
+    Constraint and norm learning \\
+
+
+    \rowcolor{nesyHierarchy}
+    SDRL~\cite{lyu2019sdrl} &
+    Symbolic action and domain models &
+    High-level planning and subtask selection &
+    Sample efficiency and interpretability \\
+
+    \rowcolor{nesyHierarchy}
+    Detect, Understand, Act~\cite{mitchener2022detect} &
+    ASP meta-policies with weak constraints &
+    Hierarchical policy representation and skill selection &
+    Learning efficiency and interpretability \\
+
+    \rowcolor{nesyHierarchy}
+    DeepLTL~\cite{jackermeier2025deepltl} &
+    LTL specifications and limit-deterministic B\"uchi automata &
+    Policy conditioning on reach-avoid sequences &
+    Zero-shot task generalisation \\
+
+    \rowcolor{nesySafety}
+    Shielding~\cite{alshiekh2018shielding} &
+    Temporal logic safety specifications &
+    Action restriction or correction &
+    Safety \\
+
+    \rowcolor{nesySafety}
+    REVEL~\cite{anderson2020neurosymbolic} &
+    Verifiable symbolic policies &
+    Safe exploration and projection-based policy optimisation &
+    Provably safe exploration \\
+
+    \rowcolor{nesySafety}
+    PLPG~\cite{yang2023safe} &
+    Probabilistic logical safety specifications &
+    Modification of the action distribution and differentiable safety loss &
+    Safety under uncertainty \\
+
+    \rowcolor{nesySafety}
+    NSAM~\cite{han2026neuro} &
+    Domain constraints, action preconditions and learned symbolic grounding &
+    Action masking and masked-policy optimisation &
+    Action feasibility and sample efficiency \\
+
+
+    \rowcolor{nesyPolicy}
+    Torrey et al.~\cite{torrey2006skill} &
+    First-order action-selection rules learned through ILP &
+    Soft constraints in Q-function optimisation &
+    Knowledge transfer and sample efficiency \\
+    
+    \rowcolor{nesyPolicy}
+    LOA~\cite{kimura2021neuro} &
+    First-order logical policy rules &
+    Differentiable policy representation through LNNs &
+    Learning efficiency and interpretability \\
+
+    \rowcolor{nesyPolicy}
+    DERRL~\cite{hazra2023deep} &
+    Relational policy rules and semantic constraints &
+    Differentiable rule-based policy learning with semantic regularisation &
+    Interpretability and generalisation \\
+
+    \rowcolor{nesyPolicy}    
+    BlendRL~\cite{shindo2025blendrl} &
+    Learned weighted logical policy rules &
+    Joint optimisation and blending of neural and symbolic policies &
+    Performance, interpretability and robustness \\
+    
+    \rowcolor{nesyPolicy}
+    SymDQN~\cite{amador2025symdqn} &
+    Logical domain axioms and learned reward predictions &
+    LTN-based perception, Q-function regularisation and action filtering &
+    Learning efficiency and policy performance \\
+
+    \rowcolor{nesyPolicy}
+    LEGIBLE~\cite{tappler2025rule} &
+    Extracted decision rules and metamorphic relations &
+    Post-hoc policy analysis and rule-guided execution &
+    Generalisation assessment and policy improvement \\
+
+\end{longtable}
+\endgroup

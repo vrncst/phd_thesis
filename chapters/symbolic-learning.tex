@@ -7,14 +7,14 @@ The learned rules may provide only a partial description of the agent's policy, 
 
 This chapter investigates methods for learning symbolic policy representations from experience. We first introduce a common formalisation of symbolic policies and describe how ILP tasks are constructed from execution traces. We then extend this formulation to the learning of temporally extended macro-actions and investigate how symbolic policies can be learned and refined during RL training. Finally, we present the experimental evaluation of the proposed methods.
 
-\section{Symbolic Policy Representations}
+\section{Logical Policy Representations}
 \label{sec:learning-representations}
 
 Both the acquisition and exploitation of symbolic knowledge in RL rely on establishing a correspondence between the state and action spaces of the MDP and their symbolic representations. While an RL policy specifies how actions are selected in each state, a logical policy describes the conditions under which actions are selected through explicit rules. This correspondence allows the experience collected by the agent during its interaction with the environment to be used for inductive logic learning.
 
-Following the MDP formulation introduced in Section~\ref{sec:background-mdp}, let $S$ and $A$ denote the state and action spaces, respectively, and let $\pi$ be the policy followed by the agent. We consider two symbolic vocabularies: $\mathcal{F}$, containing predicates describing relevant environmental features, and $\mathcal{A}$, containing predicates representing the available actions. The former provides the vocabulary for expressing the conditions of action-selection rules, while the latter provides the vocabulary for expressing the actions selected under those conditions.
+Following the MDP formulation introduced in Section~\ref{sec:background-mdp}, let $S$ and $A$ denote the state and action spaces, respectively, and let $\pi$ be the policy followed by the agent. We consider two symbolic vocabularies: $\mathcal{F}$, containing predicates describing relevant environmental features, and $\mathcal{A}$, containing predicates representing executable MDP actions. The former provides the vocabulary for expressing the conditions of action-selection rules, while the latter provides the vocabulary for expressing primitive action recommendations.
 
-Following the notion of labelling functions commonly employed in the Reward Machines literature \cite{icarte2022exploiting}, we establish the correspondence between the MDP and its symbolic representation through two functions:
+Following the notion of labelling functions commonly employed in the Reward Machines literature~\cite{icarte2022exploiting}, we establish the correspondence between the MDP and its symbolic representation through two functions:
 \[
     \ell_{\mathcal{F}}:
     S \rightarrow 2^{\mathcal{H}(\mathcal{F})},
@@ -24,60 +24,68 @@ Following the notion of labelling functions commonly employed in the Reward Mach
 \]
 where $\mathcal{H}(\mathcal{F})$ and $\mathcal{H}(\mathcal{A})$ denote the Herbrand bases of the corresponding symbolic vocabularies, as defined in Section~\ref{sec:background-asp}.
 
-The feature labelling function $\ell_{\mathcal{F}}$ associates each environment state with a set of ground atoms describing its relevant properties, while the action labelling function $\ell_{\mathcal{A}}$ associates each executable action with a corresponding symbolic action atom. 
-In the following, as for standard neurosymbolic literature, we consider the symbolic vocabularies $\mathcal{F}$ and $\mathcal{A}$, together with their labelling functions, to be known in advance. This does not require a complete symbolic description of the environment: $\mathcal{F}$ may contain only a subset of the predicates relevant to the task. The automatic discovery and grounding of symbolic predicates are treated as separate problems, outside the scope of the methods considered here.
+The feature labelling function $\ell_{\mathcal{F}}$ associates each environment state with a set of ground atoms describing its relevant properties, while the action labelling function $\ell_{\mathcal{A}}$ associates each executable action with a corresponding symbolic action atom. In the following, we assume that the symbolic vocabularies $\mathcal{F}$ and $\mathcal{A}$, together with their labelling functions, are known in advance. This does not require a complete symbolic description of the environment: $\mathcal{F}$ may contain only a subset of the predicates relevant to the task. The automatic discovery and grounding of symbolic predicates are treated as separate problems, outside the scope of the methods considered here.
 
-We further want to restrict the set of symbolic features so that it operates only on information available to the agent. In fully observable environments, this information is provided by the MDP state, whereas in partially observable settings it may be obtained from observations or belief states. For instance, when the representation is constructed directly from observations, the labelling function is defined as
+We further require that the symbolic representation be constructed only from information available to the agent. In fully observable environments, this information is provided by the MDP state, whereas in partially observable settings it may be obtained from observations or belief states. For instance, when the representation is constructed directly from observations, the labelling function is defined as
 \[
     \ell_{\mathcal{F}}:
     O \rightarrow 2^{\mathcal{H}(\mathcal{F})}.
 \]
 
-Finally, we assume that $\ell_{\mathcal{A}}$ is surjective, ensuring that every ground symbolic action corresponds to at least one MDP action. The mapping need not be injective: multiple MDP actions may share the same symbolic representation, allowing a symbolic action to describe a more general action category. Thus, a single rule in the symbolic policy may correspond to a set of MDP actions, identified through the preimage of $\ell_{\mathcal{A}}$. 
+Finally, we assume that $\ell_{\mathcal{A}}$ is surjective, ensuring that every ground atom in $\mathcal{H}(\mathcal{A})$ corresponds to at least one MDP action. The mapping need not be injective: multiple MDP actions may share the same symbolic representation, allowing a symbolic action to describe a more general action category. Thus, a single symbolic action recommendation may correspond to a set of MDP actions, identified through the preimage of $\ell_{\mathcal{A}}$.
 
-As said before, the definition of $\mathcal{F}$ determines which environmental distinctions are preserved by the logical representation. In particular, the labelling function do not need to encode every property of the original state or observation. It may instead retain a selected set of features that are relevant to describing agent behaviour. Consequently, different states may correspond to the same symbolic description, and distinctions present in the original representation may no longer be available to the logical reasoning procedure.
+The definition of $\mathcal{F}$ determines which environmental distinctions are preserved by the logical representation. In particular, the labelling function does not need to encode every property of the original state or observation. It may instead retain a selected set of features that are relevant to describing agent behaviour. Consequently, different states may correspond to the same symbolic description, and distinctions present in the original representation may no longer be available to the logical reasoning procedure.
 
-Consider the DoorKey environment introduced in Section~\ref{sec:experimental-domains}. The agent must identify a key matching the colour of a locked door, collect it, open the door, and reach the goal. We adopt here a simplified version of the relational representation introduced by Hazra and De Raedt \cite{hazra2023deep}, adapting its action rules to establish a direct correspondence with the primitive MDP action space.
-The symbolic vocabulary includes predicates such as $\mathit{key}(K)$ and $\mathit{door}(D)$, identifying keys and doors, and $\mathit{samecolor}(K,D)$, indicating that two objects have the same colour.
+Consider the DoorKey environment introduced in Section~\ref{sec:experimental-domains}. The agent must identify a key matching the colour of a locked door, collect it, open the door, and reach the goal. We adopt the relational representation introduced by Hazra and De Raedt~\cite{hazra2023deep}, while retaining the primitive MDP action space of MiniGrid.
 
-For example, a state $s\in S$ may be represented through the symbolic facts
+The symbolic feature vocabulary includes predicates such as $\mathit{key}(X)$ and $\mathit{door}(X)$, identifying keys and doors, $\mathit{samecolor}(X,Y)$, indicating that two objects have the same colour, and $\mathit{notcarrying}$, indicating that the agent is not carrying any object. Additional predicates describe the spatial relationships between the agent and the objects in the environment. For instance, $\mathit{inFront}(X)$ indicates that object $X$ occupies the cell immediately ahead of the agent.
+
+Consider a state $s$ containing a blue key $k1$ and a blue door $d1$, with the agent not carrying any object and the key located immediately in front of it. Assuming that these properties are available to the agent, its symbolic description includes
 \[
-    \ell_{\mathcal{F}}(s)
-    =
     \{
         \mathit{key}(k1),
         \mathit{door}(d1),
-        \mathit{samecolor}(k1,d1)
-    \}.
+        \mathit{samecolor}(k1,d1),
+        \mathit{notcarrying},
+        \mathit{inFront}(k1)
+    \}
+    \subseteq \ell_{\mathcal{F}}(s).
 \]
-This representation describes a key and a door with matching colours, with the key directly in front of the agent, without retaining the complete grid-based encoding of the state. In partially observable configurations, the corresponding symbolic facts can instead be obtained from the information available in the current observation.
 
-The symbolic action vocabulary contains atoms corresponding to the primitive MDP actions, including turning left or right, moving forward, picking up an object, and opening a door. For example, the MDP action $\mathtt{pickup}\in A$ is associated with the symbolic atom $\mathit{pickup}$.
+The symbolic action vocabulary $\mathcal{A}$ contains predicates corresponding to the primitive MDP actions, including turning left or right, moving forward, picking up an object and opening a door. For example, the action $\mathtt{pickup}\in A$ is mapped to the corresponding symbolic atom through
+\[
+    \ell_{\mathcal{A}}(\mathtt{pickup})
+    =
+    \mathit{pickup}.
+\]
 
-Once the correspondence between environmental features and symbolic actions has been established, action preferences can be represented through logical rules. We consider ASP programs whose rules associate conditions over $\mathcal{F}$ with actions from $\mathcal{A}$. In particular, the head of each action-selection rule represents an action, while its body contains literals describing environmental conditions under which that action is recommended.
-
-For example, we can express a preference for picking up a matching key as follows:
+Logical rules may also express action recommendations at a higher level of abstraction. For instance, Hazra and De Raedt~\cite{hazra2023deep} introduce the following rule:
 
 \begin{verbatim}
-pickup(K) :-
-    key(K),
-    door(D),
-    samecolor(K,D).
+pickup(X) :- key(X), samecolor(X,Y), door(Y), notcarrying.
 \end{verbatim}
 
-The rule recommends to perform action $\mathtt{pickup}$ on a key $K$ when its colour matches that of the door $D$.
+The rule recommends collecting a key whose colour matches that of a door, provided that the agent is not already carrying an object. Given the symbolic context above, the rule derives the atom $\mathit{pickup}(k1)$. However, this atom does not directly correspond to a primitive MDP action. Additional rules in the background knowledge $B$ translate high-level recommendations into atoms belonging to $\mathcal{H}(\mathcal{A})$. For example, the rule
 
-A symbolic policy representation is then expressed as an ASP program $H$ containing a collection of such rules. Given a state $s\in S$, the corresponding symbolic facts can be combined with $H$ and additional background knowledge $B$. The resulting program is
+\begin{verbatim}
+pickup :- pickup(X), inFront(X).
+\end{verbatim}
+
+derives the primitive action recommendation $\mathit{pickup}$ when a recommended key is immediately in front of the agent. If the key is located elsewhere, navigation actions must instead be recommended. We discuss the translation of high-level recommendations into primitive actions in Section~\ref{sec:guidance-partial}.
+
+A symbolic policy representation is expressed as an ASP program $H$ containing rules that associate environmental conditions with action recommendations. The heads of these rules may contain predicates from $\mathcal{A}$ or auxiliary predicates representing high-level recommendations. In the latter case, background knowledge $B$ includes rules translating these recommendations into primitive action atoms, as illustrated in the DoorKey example. Given a state $s\in S$, the symbolic policy is evaluated through the ASP program
 \[
     P = B \cup H \cup \ell_{\mathcal{F}}(s),
 \]
-where the atoms in $\ell_{\mathcal{F}}(s)$ are interpreted as facts. In partially observable settings, the same construction applies using $\ell_{\mathcal{F}}(o)$.
+where the atoms in $\ell_{\mathcal{F}}(s)$ are interpreted as facts. In partially observable settings, the same construction applies using the symbolic description of the agent's observation or belief state.
 
-Evaluating this program through ASP reasoning determines which symbolic action atoms are supported by the available information, and thus identify the set of recommended MDP actions given a specific state or observation. These atoms can in fact be associated with executable actions through $\ell_{\mathcal{A}}$. 
+When high-level action recommendations are employed, we further assume that the translation rules in $B$ are defined such that each high-level recommendation derived in a given symbolic context produces at least one primitive action atom in $\mathcal{H}(\mathcal{A})$. Unlike the correspondence established by $\ell_{\mathcal{A}}$, this translation may depend on the environmental conditions described by the symbolic context. The surjectivity of $\ell_{\mathcal{A}}$ then ensures that every resulting primitive action atom corresponds to at least one executable MDP action.
 
-Importantly, for the methods developed in this thesis, we don't necessarily need the logical program to derive exactly one action in every situation. Different rules may apply simultaneously, producing multiple action recommendations, while other situations may not satisfy the conditions of any rule. The resulting representation therefore do not constitute a complete policy in the conventional reinforcement learning sense, where action-selection probabilities are defined for every state or observation. Rather than specifying the agent's complete behaviour, these partial symbolic policies describe the conditions under which particular actions are recommended. When no rule applies, the representation provides no action preference. 
+Evaluating this program through ASP reasoning determines which action recommendations are supported by the available information. Throughout the following, we assume that the program admits a unique answer set for each considered symbolic context. The atoms belonging to $\mathcal{H}(\mathcal{A})$ in that answer set identify the recommended symbolic actions, which can then be associated with executable MDP actions through the action labelling function $\ell_{\mathcal{A}}$. Auxiliary atoms may contribute to the derivation of these recommendations but do not directly correspond to executable actions.
 
-As we will see in the next section, a partial symbolic policy may also be a learned approximation of an existing RL policy $\pi$. In this case, the logical rules describe decision-making regularities identified from the agent's behaviour, but they are not guaranteed to reproduce its action selection strategy in every situation. 
+Importantly, the methods developed in this thesis do not require the logical program to derive exactly one action recommendation in every situation. Different rules may apply simultaneously, producing multiple action recommendations, while in other situations no primitive action recommendation may be derived. The resulting representation therefore need not constitute a complete policy in the conventional reinforcement learning sense, where action-selection probabilities are defined for every state or observation. Rather than specifying the agent's complete behaviour, these \emph{partial symbolic policies} describe the conditions under which particular actions are recommended. When no primitive action recommendation is derived, the representation provides no action preference.
+
+As we will see in the next section, a partial symbolic policy may also be a learned approximation of an existing RL policy $\pi$. In this case, the logical rules describe decision-making regularities identified from the agent's behaviour, but they are not guaranteed to reproduce its action selection strategy in every situation.
 
 These properties allow the same general representation to serve different purposes. A partial logical policy can express action preferences that may be exploited during learning, or provide a description of recurring decisions made by an existing agent. The usefulness of a representation for guiding decisions and its accuracy in reproducing the original policy are distinct properties, and their respective implications are investigated in the subsequent chapters.
 
@@ -133,33 +141,35 @@ The context $C_i$ contains the symbolic features describing the state in which t
 Each CDPI constructed in this way is treated as a positive learning example: the objective is to find a hypothesis admitting an answer set that includes the observed symbolic action and excludes the alternatives specified by the partial interpretation. The atoms in $e_i^{\mathrm{exc}}$ should not be confused with negative learning examples. They constrain the interpretation associated with an observed decision, but do not establish that the corresponding alternative actions would necessarily be inappropriate or suboptimal.
 
 
-Consider again the DoorKey representation introduced in the previous sections. Suppose that the agent observes a state $s_i$ described by
+Consider the DoorKey representation introduced in the previous section. Suppose that the agent observes a state $s_i$ whose symbolic description is given by
 \[
     \ell_{\mathcal{F}}(s_i)
     =
     \{
         \mathit{key}(k1),
-        \mathit{key}(k2),
         \mathit{door}(d1),
-        \mathit{samecolor}(k1,d1)
+        \mathit{samecolor}(k1,d1),
+        \mathit{notcarrying},
+        \mathit{inFront}(k1)
     \},
 \]
-and selects the MDP action $\mathtt{pickup(k1)}$. The corresponding learning example is
+and selects the primitive MDP action $\mathtt{pickup}$. Since $\ell_{\mathcal{A}}(\mathtt{pickup})=\mathit{pickup}$, the corresponding learning example is
 \[
     e_i =
     \left\langle
         \left\langle
-            \{\mathit{pickup(k1)}\},
+            \{\mathit{pickup}\},
             \mathcal{H}(\mathcal{A})
-                \setminus\{\mathit{pickup(k1)}\}
+                \setminus\{\mathit{pickup}\}
         \right\rangle,
         \ell_{\mathcal{F}}(s_i)
     \right\rangle.
 \]
 
-The example specifies that the symbolic representation should support the action $\mathit{pickup(k1)}$ under the given environmental conditions. By itself, however, it does not explain which of those conditions are responsible for the decision. Several rules could account for the same observation, including rules that depend only on the presence of a key or on its position relative to the agent. Identifying a more general relationship requires considering examples collected in different situations, including those in which the agent selects other actions.
+The example specifies that the combination of the learned hypothesis, the background knowledge and the symbolic context should support the primitive action $\mathit{pickup}$. Given the translation rules introduced in the previous section, a hypothesis deriving the high-level recommendation $\mathit{pickup}(k1)$ can satisfy this requirement through the background knowledge $B$. The learning examples therefore need not explicitly specify high-level recommendations, whose derivation is instead determined by the hypothesis.
 
-For example, observations involving keys and doors of different colours may help distinguish a rule based on colour matching from a rule that recommends collecting any available key. Similarly, examples in which the agent does not collect a matching key because it is not directly in front of it may provide evidence that the relative position of the object is relevant. The learning problem therefore involves identifying combinations of symbolic features that explain the observed decisions across multiple contexts, rather than reproducing individual examples. 
+Several hypotheses may explain the same observation. For instance, a rule recommending the collection of any key and a rule requiring the key to match the colour of a door may both cover this example. Observations involving keys and doors of different colours can help distinguish between these hypotheses. Similarly, examples collected when the agent is already carrying an object may help establish the relevance of the $\mathit{notcarrying}$ predicate. The learning problem therefore involves identifying conditions for action recommendations that account for the observed decisions across multiple symbolic contexts.
+
 
 \paragraph{Inducing logical policy approximations.}
 
@@ -171,9 +181,9 @@ Given a collection of execution traces, the corresponding learning examples are 
 \]
 following the formulation introduced in Section~\ref{sec:background-ilp}. Here, $E$ contains the CDPIs constructed from the observed state-action pairs, $B$ provides the additional knowledge about the environment that might be relevant for the learning task (in Doorkey this could be, for example, the size of the grid, or the number of keys), and $S_M$ defines the rules that may be included in the learned hypothesis.
 
-The hypothesis space $S_M$ is restricted to action-selection rules whose heads belong to the symbolic action vocabulary $\mathcal{A}$ and whose bodies express conditions over environmental predicates from $\mathcal{F}$. The precise language bias depends on the domain and may constrain the predicates, variables, constants, and comparisons permitted in the learned rules. Background knowledge may additionally define auxiliary predicates, object types, and variable domains.
+TThe hypothesis space is restricted to rules whose heads represent action recommendations and whose bodies express conditions over environmental features from $\mathcal{F}$. The head predicates may belong to $\mathcal{A}$ or represent high-level action recommendations, provided that the background knowledge $B$ contains the rules required to translate them into primitive action atoms. The precise language bias depends on the domain and may constrain the predicates, variables, constants, and comparisons permitted in the learned rules. Background knowledge may additionally define auxiliary predicates, object types, and variable domains.
 
-For example, when learning the DoorKey policy, the hypothesis space may allow rules whose head is $\mathit{pickup(K)}$ and whose bodies contain predicates such as the ones mentioned in the previous examples: $\mathit{key}(K)$, $\mathit{door}(D)$, $\mathit{samecolor}(K,D)$, and $\mathit{inFront}(K)$. 
+For example, when learning the DoorKey policy, the hypothesis space may allow rules whose heads have the form $\mathit{pickup}(X)$ and whose bodies contain predicates such as $\mathit{key}(X)$, $\mathit{door}(Y)$, $\mathit{samecolor}(X,Y)$, and $\mathit{notcarrying}$. A possible hypothesis is the rule introduced in Section~\ref{sec:learning-representations}, which recommends collecting a key whose colour matches that of a door when the agent is not already carrying an object. The background knowledge translates this recommendation into primitive action atoms, allowing the hypothesis to be evaluated against the observed MDP actions specified in the learning examples.
 
 Once the task is defined, the learning procedure searches for a hypothesis $H\subseteq S_M$ that explains the examples when combined with the background knowledge and their respective contexts. 
 

@@ -21,28 +21,47 @@
 \usepackage{xfrac}
 \usepackage{adjustbox}
 \usepackage{comment}
-\usepackage[dvipsnames]{xcolor}
+\usepackage[dvipsnames,table]{xcolor}
 \usepackage{longtable}
 
 % Causa inferno!
 \usepackage{ptmt}
 
+% for fancy tables
+\usepackage{array}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\definecolor{nesyState}{HTML}{F3F7FB}
+\definecolor{nesyReward}{HTML}{F5F9F3}
+\definecolor{nesyHierarchy}{HTML}{FDF9F1}
+\definecolor{nesySafety}{HTML}{FCF4F4}
+\definecolor{nesyPolicy}{HTML}{F7F4FA}
+\definecolor{nesyThesis}{HTML}{F0F7F6}
 
-% \usepackage{thmtools}
-% \declaretheorem[numberwithin=section]{theorem}
-% \declaretheorem[numberwithin=section]{lemma}
-% \declaretheorem[numberwithin=section]{proposition}
-% \declaretheorem[numberwithin=section]{definition}
-% % \declaretheorem[numberwithin=section]{example}
-% \declaretheorem[numberwithin=section]{corollary}
-% \declaretheorem[numberwithin=section]{remark}
 
-% \newtheorem{definition}{Definition}
-% \newtheorem{theorem}{Theorem}
-% \newtheorem{lemma}{Lemma}
-% \newtheorem{proposition}{Proposition}
-% \newtheorem{remark}{Remark}
-% \newtheorem{corollary}{Corollary}
+% fancy domain descriptions
+\usepackage{graphicx}
+\usepackage{caption}
+\newcommand{\domainexample}[4]{%
+    \par\medskip\noindent
+    \begin{minipage}[t]{0.66\linewidth}
+        \vspace{0pt}%
+        \noindent #4\par
+    \end{minipage}%
+    \hfill
+    \begin{minipage}[t]{0.30\linewidth}
+        \vspace{0pt}%
+        \centering
+        \IfFileExists{#1}{%
+            \includegraphics[width=\linewidth,height=0.16\textheight,keepaspectratio]{#1}%
+        }{%
+            \fbox{\parbox[c][0.12\textheight][c]{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\centering\footnotesize Image placeholder}}%
+        }\par
+        \captionsetup{hypcap=false}
+        \captionof{figure}{#2}
+        \label{#3}%
+    \end{minipage}%
+    \par\smallskip
+}
 
 
 %in the preamble

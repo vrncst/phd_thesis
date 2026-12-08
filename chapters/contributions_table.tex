@@ -1,0 +1,53 @@
+\begin{table}[tbp]
+    \centering
+    \footnotesize
+    \setlength{\tabcolsep}{3pt}
+    \renewcommand{\arraystretch}{1.5}
+    \begin{tabular}{@{}L{0.22\linewidth}L{0.23\linewidth}L{0.29\linewidth}L{0.20\linewidth}@{}}
+        \hline
+        \textbf{Contribution} &
+        \textbf{Symbolic knowledge} &
+        \textbf{Integration level} &
+        \textbf{Main objectives} \\
+        \hline
+
+        \rowcolor{nesyThesis}
+        Online symbolic policy learning (Chapter~3) &
+        ASP action-selection rules &
+        Online rule induction and exploration guidance &
+        Knowledge acquisition and sample efficiency \\
+
+        \rowcolor{nesyThesis}
+        Temporally extended policies (Chapter~3) &
+        Event Calculus action recommendations &
+        Temporal abstraction and macro-action generation for POMDP planning &
+        Acquisition of temporally extended policy knowledge \\
+
+        \rowcolor{nesyThesis}
+        SR-DQN (Chapter~4) &
+        Partial ASP policies &
+        Exploration bias and Q-value rescaling during action selection &
+        Knowledge transfer and sample efficiency \\
+
+        \rowcolor{nesyThesis}
+        H-PPO-Product (Chapter~4) &
+        Partial ASP policies &
+        Multiplicative combination of neural and symbolic action preferences &
+        Knowledge transfer and sample efficiency \\
+
+        \rowcolor{nesyThesis}
+        H-PPO-SymLoss (Chapter~4) &
+        Partial ASP policies &
+        Symbolic regularisation of the policy optimisation objective &
+        Knowledge transfer and sample efficiency \\
+
+        \rowcolor{nesyThesis}
+        Explainability metrics (Chapter~5) &
+        ASP policy approximations &
+        Post-hoc quantitative policy analysis &
+        Explainability, learning dynamics and policy comparison \\
+        \hline
+    \end{tabular}
+    \caption{Classification of the contributions of this thesis according to the criteria adopted in Table~\ref{tab:nesy-rl-comparison}.}
+    \label{tab:nesy-thesis-contributions}
+\end{table}
