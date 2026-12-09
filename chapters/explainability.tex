@@ -36,7 +36,7 @@ Unlike the symbolic policies employed in Chapter~\ref{ch:symbolic-guidance}, the
 
 \begin{figure}[tbp]
     \centering
-    %\includegraphics[width=\textwidth]{figures/jair_explainability_framework.pdf}
+    \includegraphics[width=\textwidth]{images/explainability/flowchart.png}
     \caption{Overview of the framework for extracting and evaluating logical policy approximations from RL execution traces. Reproduced from~\cite{veronese2026explaining}.}
     \label{fig:explanation-framework}
 \end{figure}
@@ -391,7 +391,7 @@ The symbolic feature vocabulary comprises the predicates:
 \end{itemize}
 For the positional predicates, we define $\texttt{Dir}\in\{\mathtt{north},\mathtt{south},\mathtt{east},\mathtt{west}\}$ and $\texttt{Dist}\in\{0,\ldots,3\}$, consistently with the observation range of each agent.
 
-We train the agents in the \emph{Small} configuration, consisting of an $11\times10$ warehouse containing 32 shelves, two of which are simultaneously marked for delivery. Multi-Agent PPO (MAPPO) is implemented using the EPyMARL library~\cite{papoudakis2021benchmarking}, and training is performed for $3\cdot10^7$ time steps. The explainability metrics are computed on logical policy approximations extracted at different training checkpoints, and the results are aggregated over ten training seeds.
+We train the agents in the \emph{Small} configuration, consisting of an $11\times10$ warehouse containing 32 shelves, two of which are simultaneously marked for delivery. Multi-Agent PPO (MAPPO) \cite{yu2022surprising} is implemented using the EPyMARL library~\cite{papoudakis2021benchmarking}, and training is performed for $3\cdot10^7$ time steps. The explainability metrics are computed on logical policy approximations extracted at different training checkpoints, and the results are aggregated over ten training seeds.
 
 An example of a rule extracted from one of the agents at the final training checkpoint is
 \begin{align*}
@@ -428,16 +428,15 @@ These rules illustrate how the logical approximation describes decisions associa
 
 Figure~\ref{fig:explanation-marl-environments} illustrates the two multi-agent environments and their training curves across different task configurations. The alternative configurations are introduced in the analysis of the generalisation capabilities of the learned logical policy approximations.
 
+%TODO mention intersection training curve in text, remove mentions to env instances
 \begin{figure}[tbp]
     \centering
-    % TODO: Insert Figure 5 from the JAIR paper.
-    \fbox{\parbox[c][6cm][c]{0.92\linewidth}{
-        \centering
-        \textit{RWARE and Simple Adversary}\\[8pt]
-        Environment visualisations\\
-        Training curves across task configurations
-    }}
-    \caption{The RWARE and Simple Adversary environments and their corresponding training curves across different task configurations. Returns are averaged across agents. Adapted from~\cite{veronese2026explaining}.}
+    \includegraphics[width=.32\textwidth]{images/explainability/highway/runs_highway.pdf}
+    \hfill
+    \includegraphics[width=.32\textwidth]{images/explainability/rware/runs2.pdf}
+    \hfill
+    \includegraphics[width=.32\textwidth]{images/explainability/simple_adversary/runs.pdf}
+    \caption{The Intersection (left), RWARE (center) and Simple Adversary (right) training curves across different task configurations. Returns are averaged across agents. Results from~\cite{veronese2026explaining}.}
     \label{fig:explanation-marl-environments}
 \end{figure}
 
@@ -450,18 +449,14 @@ Figure~\ref{fig:explanation-intersection-metrics} reports the action-specific ac
 
 The activation rates of \texttt{slower} and \texttt{faster} are generally higher and more stable than that of \texttt{idle}, indicating that the decisions to accelerate and decelerate are more consistently captured by the learned rules. A possible explanation is that maintaining a constant speed is appropriate in a wider variety of contexts, including situations in which the vehicle is travelling at substantially different speeds. Conversely, acceleration and deceleration tend to be associated with more specific environmental conditions, making these decisions easier to describe through logical rules.
 
-The feature coverage results show that \texttt{obs\_is\_far}, \texttt{obs\_is\_close} and \texttt{obs\_is\_crossing} are the most prominent predicates throughout training, whereas \texttt{obs\_front} and \texttt{same\_lane} receive substantially lower coverage. Consistently with the rules reported in Section~\ref{sec:explanation-metrics}, the extracted approximations describe the agent's speed regulation primarily in terms of the distance of surrounding vehicles and whether they are crossing the intersection.
+The feature coverage results show that the most prominent predicates throughout training are the ones related to other vehicles' positioning (e.g., \texttt{obs\_is\_close}, \texttt{obs\_is\_crossing}). Consistently with the rules reported in Section~\ref{sec:explanation-metrics}, the extracted approximations describe the agent's speed regulation primarily in terms of the distance of surrounding vehicles and whether they are crossing the intersection.
 
 \begin{figure}[tbp]
     \centering
-    % TODO: Insert Figure 3 from the JAIR paper.
-    \fbox{\parbox[c][5cm][c]{0.92\linewidth}{
-        \centering
-        \textit{Intersection: Explainability metrics}\\[8pt]
-        (a) Action-specific activation rate\\
-        (b) Feature coverage
-    }}
-    \caption{Action-specific activation rates and feature coverage of logical policy approximations extracted during training in the Intersection domain. Adapted from~\cite{veronese2026explaining}.}
+    \includegraphics[width=.48\textwidth]{images/explainability/highway/activation_rate.pdf}
+    \hfill
+    \includegraphics[width=.48\textwidth]{images/explainability/highway/feature_coverage.pdf}
+    \caption{Action-specific activation rates (left) and feature coverage (right) of logical policy approximations extracted during training in the Intersection domain. Results from~\cite{veronese2026explaining}.}
     \label{fig:explanation-intersection-metrics}
 \end{figure}
 
@@ -469,14 +464,10 @@ Figure~\ref{fig:explanation-intersection-distances} reports the syntactic and se
 
 \begin{figure}[tbp]
     \centering
-    % TODO: Insert Figure 4 from the JAIR paper.
-    \fbox{\parbox[c][5cm][c]{0.92\linewidth}{
-        \centering
-        \textit{Intersection: Policy convergence}\\[8pt]
-        (a) Syntactic distance from the final hypothesis\\
-        (b) Semantic distance from the final hypothesis
-    }}
-    \caption{Syntactic and semantic distances between logical policy approximations extracted at different training checkpoints and the final approximation in the Intersection domain. Adapted from~\cite{veronese2026explaining}.}
+    \includegraphics[width=.48\textwidth]{images/explainability/highway/syntactic_distance_sequential.pdf}
+    \hfill
+    \includegraphics[width=.48\textwidth]{images/explainability/highway/semantic_distance_sequential.pdf}
+    \caption{Syntactic (left) and semantic (right) distances between logical policy approximations extracted at different training checkpoints and the final approximation in the Intersection domain. Results from~\cite{veronese2026explaining}.}
     \label{fig:explanation-intersection-distances}
 \end{figure}
 
@@ -488,18 +479,17 @@ Figure~\ref{fig:explanation-activation-marl} reports the evolution of activation
 
 The action-specific results in Figure~\ref{fig:explanation-activation-marl}(b) show that this increase is mainly associated with the \texttt{load} action, while the activation rates of movement actions remain relatively stable. This difference can be explained by the nature of the actions. Loading a shelf is a specialised operation performed under relatively specific environmental conditions and is essential for obtaining rewards. Movement actions, instead, can serve different purposes and may be combined to achieve equivalent outcomes (e.g., turning right by performing three consecutive left turns). The corresponding decisions are therefore more difficult to describe through a compact set of logical rules.
 
+%TODO fix caption
 \begin{figure}[tbp]
     \centering
-    % TODO: Insert Figure 6 from the JAIR paper.
-    \fbox{\parbox[c][6cm][c]{0.92\linewidth}{
-        \centering
-        \textit{Multi-agent activation rate}\\[8pt]
-        (a) RWARE: Activation rate for each agent\\
-        (b) RWARE: Action-specific activation rate averaged over agents\\
-        (c) Simple Adversary: Adversarial agent\\
-        (d) Simple Adversary: Good agents
-    }}
-    \caption{Activation rates of logical policy approximations extracted during training in RWARE and Simple Adversary. Shaded regions represent $95\%$ confidence intervals over ten and five runs, respectively. The vertical grey lines indicate convergence of the training return. Adapted from~\cite{veronese2026explaining}.}
+    \includegraphics[width=.48\linewidth]{images/explainability/rware/activation_rate_agent.pdf}
+    \hfill
+    \includegraphics[width=.48\linewidth]{images/explainability/rware/activation_rate.pdf}
+    \\
+    \includegraphics[width=.48\linewidth]{images/explainability/simple_adversary/activation_rate_agent_0.pdf}
+    \hfill
+    \includegraphics[width=.48\linewidth]{images/explainability/simple_adversary/activation_rate_agent_same.pdf}
+    \caption{Activation rates of logical policy approximations extracted during training in RWARE and Simple Adversary. Shaded regions represent $95\%$ confidence intervals over ten and five runs, respectively. The vertical grey lines indicate convergence of the training return. Results from~\cite{veronese2026explaining}.}
     \label{fig:explanation-activation-marl}
 \end{figure}
 
@@ -509,7 +499,7 @@ Figure~\ref{fig:explanation-activation-marl}(c) shows that the activation rates 
 
 The good agents exhibit a different pattern, with activation rates increasing more uniformly across all four actions (Figure~\ref{fig:explanation-activation-marl}(d)). This suggests that their movement decisions are captured with comparable accuracy by the corresponding logical rules, potentially reflecting a more balanced distribution of actions in their execution traces.
 
-Overall, the action-specific analysis reveals differences in the learning dynamics of individual behaviours that are not apparent from either the return curve or the activation rate of the complete hypothesis. The results also highlight the importance of considering action frequencies when interpreting activation rate, as illustrated by the vertical movement actions of the adversarial agent.
+Overall, the action-specific analysis reveals differences in the learning dynamics of individual behaviours that are not noticeable from either the return curve or the activation rate of the complete hypothesis. The results also highlight the importance of considering action frequencies when interpreting activation rate, as illustrated by the vertical movement actions of the adversarial agent.
 
 \subsection{Policy Comparison in Multi-Agent Environments}
 \label{subsec:explanation-marl-comparison}
@@ -522,16 +512,19 @@ An exception is the \texttt{right} action, for which semantic distance does not 
 
 \begin{figure}[tbp]
     \centering
-    % TODO: Insert Figure 7 from the JAIR paper.
+    % TODO: fix missing subcaptions
     \fbox{\parbox[c][6cm][c]{0.92\linewidth}{
         \centering
         \textit{Multi-agent policy comparison}\\[8pt]
-        (a) RWARE: Syntactic distance\\
-        (b) RWARE: Semantic distance\\
-        (c) Simple Adversary: Semantic distance between different agent types\\
-        (d) Simple Adversary: Semantic distance between good agents
+        \includegraphics[width=.48\linewidth]{images/explainability/rware/syntactic_distance.pdf}
+        \hfill
+        \includegraphics[width=.48\linewidth]{images/explainability/rware/semantic_distance_actions.pdf} 
+        \\
+        \includegraphics[width=.48\linewidth]{images/explainability/simple_adversary/semantic_distance_actions_diff_agents.pdf}
+        \hfill
+        \includegraphics[width=.48\linewidth]{images/explainability/simple_adversary/semantic_distance_actions_same_agents.pdf}
     }}
-    \caption{Syntactic and semantic distances between logical policy approximations extracted from different agents during training in RWARE and Simple Adversary. Adapted from~\cite{veronese2026explaining}.}
+    \caption{Syntactic and semantic distances between logical policy approximations extracted from different agents during training in RWARE and Simple Adversary. Results from~\cite{veronese2026explaining}.}
     \label{fig:explanation-marl-distances}
 \end{figure}
 
@@ -554,16 +547,15 @@ The action-specific analysis provides further insight into the role of individua
 
 \begin{figure}[tbp]
     \centering
-    % TODO: Insert Figure 8 from the JAIR paper.
-    \fbox{\parbox[c][6cm][c]{0.92\linewidth}{
-        \centering
-        \textit{Feature coverage in multi-agent environments}\\[8pt]
-        (a) RWARE: Aggregate feature coverage\\
-        (b) RWARE: Load action\\
-        (c) Simple Adversary: Move left\\
-        (d) Simple Adversary: Move right
-    }}
-    \caption{Feature coverage averaged across agents in RWARE and Simple Adversary, considering both global and action-specific logical policy approximations. Shaded regions represent $95\%$ confidence intervals, while the vertical grey lines indicate convergence of the training return. Adapted from~\cite{veronese2026explaining}.}
+    % TODO: fix missing subcaptions.
+    \includegraphics[width=.48\linewidth]{images/explainability/rware/feature_coverage.pdf}
+    \hfill
+    \includegraphics[width=.48\linewidth]{images/explainability/rware/feature_coverage_action_load.pdf}
+    \\
+    \includegraphics[width=.48\linewidth]{images/explainability/simple_adversary/feature_coverage_action_move_left.pdf}
+    \hfill
+    \includegraphics[width=.48\linewidth]{images/explainability/simple_adversary/feature_coverage_action_move_right.pdf}
+    \caption{Feature coverage averaged across agents in RWARE and Simple Adversary, considering both global and action-specific logical policy approximations. Shaded regions represent $95\%$ confidence intervals, while the vertical grey lines indicate convergence of the training return. Results from~\cite{veronese2026explaining}.}
     \label{fig:explanation-feature-coverage-marl}
 \end{figure}
 
@@ -577,14 +569,11 @@ In Simple Adversary, perturbing individual predicates has a less pronounced effe
 
 \begin{figure}[tbp]
     \centering
-    % TODO: Insert Figure 9 from the JAIR paper.
-    \fbox{\parbox[c][5cm][c]{0.92\linewidth}{
-        \centering
-        \textit{Constant permutation analysis}\\[8pt]
-        (a) RWARE: Activation rate under constant permutation\\
-        (b) Simple Adversary: Activation rate under constant permutation
-    }}
-    \caption{Activation rate averaged across agents before and after applying constant permutation to individual symbolic features. Shaded regions represent $95\%$ confidence intervals, while the vertical grey lines indicate convergence of the training return. Adapted from~\cite{veronese2026explaining}.}
+    % TODO: subcaptions missing.
+    \includegraphics[width=\linewidth]{images/explainability/rware/activation_rate_permutation_predicate.pdf}
+    \hfill
+    \includegraphics[width=\linewidth]{images/explainability/simple_adversary/activation_rate_permutation_predicate.pdf}
+    \caption{Activation rate averaged across agents before and after applying constant permutation to individual symbolic features. Shaded regions represent $95\%$ confidence intervals, while the vertical grey lines indicate convergence of the training return. Results from~\cite{veronese2026explaining}.}
     \label{fig:explanation-feature-perturbation}
 \end{figure}
 
@@ -618,14 +607,10 @@ As shown in Figure~\ref{fig:explanation-generalisation}(b), the activation rates
 
 \begin{figure}[tbp]
     \centering
-    % TODO: Insert Figure 10 from the JAIR paper.
-    \fbox{\parbox[c][5cm][c]{0.92\linewidth}{
-        \centering
-        \textit{Generalisation of logical policy approximations}\\[8pt]
-        (a) RWARE: Small, Small/Hard, Large, Large/Hard\\
-        (b) Simple Adversary: Easy, Normal, Hard
-    }}
-    \caption{Action-specific activation rates of logical policy approximations extracted at convergence in the reference configurations and evaluated over execution traces collected in different configurations of RWARE and Simple Adversary. Activation rates are averaged across agents. Adapted from~\cite{veronese2026explaining}.}
+    \includegraphics[width=\linewidth]{images/explainability/rware/activation_rate_generalization.pdf}
+    \hfill
+    \includegraphics[width=\linewidth]{images/explainability/simple_adversary/activation_rate_generalization.pdf}
+    \caption{Action-specific activation rates of logical policy approximations extracted at convergence in the reference configurations and evaluated over execution traces collected in different configurations of RWARE (left) and Simple Adversary (right). Activation rates are averaged across agents. Results from~\cite{veronese2026explaining}.}
     \label{fig:explanation-generalisation}
 \end{figure}
 
