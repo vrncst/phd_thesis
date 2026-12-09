@@ -1,4 +1,4 @@
-\chapter{Background and Related Works}\label{ch:background}
+\chapter{Background and Related Work}\label{ch:background}
 
 This chapter introduces the background and state of the art needed for the rest of the thesis. It first reviews reinforcement learning, including value-based and policy-based methods, partial observability, and multi-agent settings. It then describes the experimental domains used in the thesis, which also provide examples for later chapters. The remaining sections review neurosymbolic reinforcement learning, the answer set programming and inductive logic programming foundations used to represent and learn policies, and approaches to explaining reinforcement learning agents.
 
@@ -16,7 +16,11 @@ An MDP provides a mathematical framework for sequential decision-making. An MDP 
 \[
     M = \langle S,A,T,R,\gamma\rangle,
 \]
-where $S$ is the set of environment states, $A$ is the set of available actions, $T:S\times A\times S\rightarrow[0,1]$ is the transition function, $R:S\times A\rightarrow\mathbb{R}$ is the reward function, and $\gamma\in[0,1)$ is the discount factor. The transition probability $T(s'|s,a)$ specifies the probability of reaching state $s'\in S$ after executing action $a\in A$ in state $s\in S$.
+where $S$ is the set of environment states, $A$ is the set of available actions, $T:S\times A\times S\rightarrow[0,1]$ is the transition function, $R:S\times A\rightarrow\mathbb{R}$ is the expected reward function, and $\gamma\in[0,1)$ is the discount factor. The transition probability $T(s'\mid s,a)$ specifies the probability of reaching state $s'\in S$ after executing action $a\in A$ in state $s\in S$, while
+\[
+    R(s,a)=\mathbb{E}[r_{t+1}\mid s_t=s,a_t=a]
+\]
+denotes the expected immediate reward associated with that action.
 
 An MDP satisfies the Markov property when the current state contains all information from the interaction history needed to predict the next state and reward. Given the current state and action, their joint distribution is independent of the preceding history. Formally,
 \[
@@ -24,7 +28,8 @@ An MDP satisfies the Markov property when the current state contains all informa
     =
     \Pr(s_{t+1}, r_{t+1} \mid s_t,a_t).
 \]
-Thus, the current state is sufficient to determine the transition and reward relevant to the agent's next decision.
+
+For simplicity, the following formulation considers discrete state and action spaces. The same framework extends to continuous spaces by replacing probability mass functions with probability densities, where they exist, and summations with integrals. Throughout this thesis, we consider agents with discrete action spaces, while state representations may be discrete or continuous.
 
 At each timestep $t$, the agent observes a state $s_t$, selects an action $a_t$, and receives a reward $r_{t+1}$ as the environment transitions to a new state $s_{t+1}$. The agent's behaviour is described by a policy $\pi$, which specifies how actions are selected in different states. A stochastic policy is represented by $\pi(a|s)$, denoting the probability of selecting action $a$ in state $s$, while a deterministic policy associates each state with a single action.
 
@@ -90,7 +95,7 @@ Tabular Q-learning explicitly stores a value for each state-action pair, which b
 \]
 The neural network receives a representation of the current state and produces estimates of the expected return associated with the available actions.
 
-A DQN combines Q-learning with mechanisms designed to improve training stability, including experience replay and a separate target network \cite{mnih2015humanlevel}. Experience replay stores previously observed transitions and samples them during training, reducing correlations between consecutive updates and allowing past experiences to be reused. The target network provides more stable estimates of the values used to construct the learning targets.
+A DQN combines Q-learning with mechanisms designed to improve training stability, including experience replay and a separate target network \cite{mnih2015human}. Experience replay stores previously observed transitions and samples them during training, reducing correlations between consecutive updates and allowing past experiences to be reused. The target network provides more stable estimates of the values used to construct the learning targets.
 
 For a sampled transition, the target value is
 \[
@@ -177,16 +182,18 @@ Partially Observable Markov Decision Processes (POMDPs) extend the MDP framework
 \]
 where $S$, $A$, $T$, $R$, and $\gamma$ have the same meaning as in an MDP, $O$ is the set of possible observations, and $Z$ is the observation function. The probability $Z(o|s',a)$ specifies the likelihood of receiving observation $o\in O$ after executing action $a$ and reaching state $s'$.
 
-A common approach to handling uncertainty in POMDPs is to maintain a belief state $b_t$, representing a probability distribution over possible environment states:
+A common approach to handling uncertainty in POMDPs is to maintain a belief state $b_t$, representing a probability distribution over possible environment states. Given the interaction history $h_t=(o_0,a_0,o_1,\ldots,a_{t-1},o_t)$, the belief state is defined as
 \[
-    b_t(s)
-    =
-    \Pr(s_t=s\mid h_t).
+    b_t(s)=\Pr(s_t=s\mid h_t).
 \]
-The belief state summarises the information available to the agent about the underlying state, allowing the POMDP to be formulated as a decision-making problem over belief distributions.
+The belief state summarises the information available to the agent about the underlying state, allowing the POMDP to be formulated as a decision-making problem over belief distributions. After executing action $a_t$ and receiving observation $o_{t+1}$, the belief is updated using the transition and observation functions according to Bayes' rule:
+\[
+    b_{t+1}(s')=\eta Z(o_{t+1}\mid s',a_t)
+    \sum_{s\in S}T(s'\mid s,a_t)b_t(s),
+\]
+where $\eta$ is a normalisation factor ensuring that the resulting belief is a probability distribution.
 
-Updating a belief state requires a model of the environment and can be costly when many states are possible. In model-free deep RL, partial observability is often addressed using observation histories, memory mechanisms, or recurrent neural networks that provide information about previous interactions.
-
+Updating a belief state requires a model of the environment and can be costly when many states are possible.
 Partial observability can affect both the learning process and the quality of the resulting policy. Two situations producing identical observations may require different actions depending on events that occurred earlier. Consequently, a policy based exclusively on the current observation may be unable to represent an optimal decision-making strategy, even when sufficient experience is available.
 
 The environments introduced in Section~\ref{sec:experimental-domains} include different forms of partial observability. In DoorKey, the agent observes only a limited portion of the grid, while RockSample and Pocman involve uncertainty about environmental properties or entities that cannot be directly observed. These environments illustrate how incomplete information can complicate exploration and action selection, particularly when successful behaviour depends on decisions whose consequences extend over several timesteps.
@@ -344,11 +351,15 @@ Other approaches augment the state representation with information about task pr
 
 Symbolic task specifications can provide information about intermediate objectives that would otherwise have to be discovered from sparse environmental rewards. Jothimurugan et al.~\cite{jothimurugan2019composable} propose a compositional specification language for RL tasks and a method for automatically deriving shaped reward functions from such specifications.
 
+De Giacomo et al.~\cite{de2019foundations} introduce restraining bolts, which express additional behavioural requirements in temporal logics over finite traces. Rewards associated with satisfying these specifications allow the agent to account for temporally extended requirements during learning.
+
 Similarly, RMs~\cite{icarte2022exploiting} expose the structure of the reward function to the learning algorithm. The automaton state augments the environmental state with information about task progression, while knowledge of the automaton transitions can be exploited through automatic reward shaping, counterfactual experience generation and hierarchical task decomposition. In particular, counterfactual experience generation allows an observed environmental transition to be reused to update policies associated with different automaton states.
 
 While these approaches generally assume that the reward structure is available in advance, Furelos-Blanco et al.~\cite{furelosblanco2021induction} propose the Induction and Exploitation of Subgoal Automata (ISA) framework, which learns automata from execution traces using ILP. The learned automata are revised when newly observed trajectories reveal inconsistencies with the current representation and can be exploited through reward shaping and hierarchical RL.
 
 Symbolic knowledge can also be used to penalise undesirable behaviour. Deane and Ray~\cite{deane2025neuro} combine ILP with deep Q-learning to infer first-order constraints from examples of expert behaviour. The learned constraints are incorporated into the reward function as weighted state-action penalties, allowing the agent to account for preferences and exceptions that emerge from additional examples.
+
+Symbolic knowledge used for reward shaping can also be incomplete or inaccurate. M\"uller et al.~\cite{muller2025using} investigate how incomplete and incorrect symbolic plans can improve sample efficiency in tasks with sparse rewards and long decision horizons.
 
 In these approaches, symbolic knowledge primarily influences the objective of the learning process. It specifies desirable outcomes or undesirable behaviour, rather than directly providing a policy for achieving the task.
 
@@ -357,6 +368,8 @@ In these approaches, symbolic knowledge primarily influences the objective of th
 Symbolic representations of environmental dynamics and task objectives can be exploited to organise sequential decision-making at different levels of abstraction. A symbolic planner can identify sequences of high-level actions, while RL is used to learn the policies required to execute them.
 
 Lyu et al.~\cite{lyu2019sdrl} introduce Symbolic Deep Reinforcement Learning (SDRL), which combines a symbolic planner, a controller responsible for learning low-level policies, and a meta-controller that evaluates the learned subtasks. This integration provides a structured approach to long-horizon tasks while retaining the ability of deep RL to process high-dimensional observations.
+
+Kokel et al.~\cite{kokel2023reprel} propose RePReL, a framework that combines relational planning with RL. The planner decomposes tasks into subtasks, and state abstraction identifies the information relevant to learning subtask policies in discrete and continuous domains.
 
 A related approach is proposed by Mitchener et al.~\cite{mitchener2022detect}, who combine neural object detection with ASP and ILP to learn a symbolic meta-policy over previously acquired skills. Rather than learning a policy directly over primitive actions, the symbolic component determines which skill should be executed under the current environmental conditions.
 
@@ -372,11 +385,13 @@ Anderson et al.~\cite{anderson2020neurosymbolic} combine neural policy optimisat
 
 More recently, Han et al.~\cite{han2026neuro} investigate the acquisition of symbolic state models during deep RL training and their use to learn action masks that exclude infeasible actions. This reduces the need to manually specify the complete mapping between symbolic conditions and admissible actions.
 
+Symbolic models of environmental dynamics can also guide exploration. Sreedharan and Katz~\cite{sreedharan2023optimistic} plan with optimistic estimates of symbolic transition models, using relational representations to generalise knowledge about action dynamics across objects.
+
 However, knowledge describing promising actions does not necessarily need to be enforced as a constraint. When learned from limited experience, such knowledge may be incomplete or inaccurate, and enforcing it can prevent the agent from exploring better alternatives. An alternative is to exploit symbolic rules as advice that influences action preferences without excluding other actions.
 
 The use of external knowledge to influence action selection has also been investigated in the context of reinforcement learning from human feedback. Griffith et al.~\cite{griffith2013policy} propose a policy shaping approach in which human feedback is used to construct an action probability distribution that is combined multiplicatively with the policy learned through RL, rather than modifying the reward function.
 
-In the related context of POMDP planning, Meli et al.~\cite{meli2024guidance} learn logical policy heuristics from execution traces and exploit them to bias action selection during Monte Carlo search. The learned rules describe promising decisions in terms of environmental features rather than explicitly specifying the task objectives or the transition model.
+In the related context of POMDP planning, Mazzi et al.~\cite{mazzi2023learning} and Meli et al.~\cite{meli2024guidance} learn logical policy heuristics from execution traces and use them to bias action selection during Monte Carlo search. The learned rules use symbolic features of belief states to identify promising actions.
 
 \paragraph{Policy and value-function representation and optimisation.}
 
@@ -386,9 +401,13 @@ Kimura et al.~\cite{kimura2021neuro} employ Logical Neural Networks (LNNs) to le
 
 Other methods retain both neural and symbolic components within the policy. BlendRL \cite{shindo2025blendrl} jointly learns a neural policy and a symbolic policy, combining their action preferences through a learned blending mechanism. The neural component can account for information that is difficult to represent symbolically, while the symbolic component provides interpretable descriptions of decision-making strategies.
 
-Symbolic knowledge can also be integrated into the optimisation of value functions without explicitly representing the policy through logical rules. Torrey et al.~\cite{torrey2006skill} employ ILP to learn first-order action-selection rules from execution traces collected in a source task. The learned rules are transferred to a related target task and translated into soft constraints on the Q-function, which are incorporated into its optimisation objective through Knowledge-Based Kernel Regression. The influence of these constraints is progressively reduced during training, allowing the agent to refine the transferred knowledge through further interaction with the environment.
+Symbolic knowledge can also be integrated into the optimisation of value functions without explicitly representing the policy through logical rules. Maclin et al.~\cite{maclin2005giving} introduce Preference Knowledge-Based Kernel Regression (Pref-KBKR), which incorporates advice about preferences between actions as soft constraints on the Q-function. Building on this approach, Torrey et al.~\cite{torrey2006skill} employ ILP to learn first-order action-selection rules from execution traces collected in a source task. The learned rules are transferred to a related target task and incorporated into the optimisation of its Q-function. The influence of these constraints is progressively reduced during training, allowing the agent to refine the transferred knowledge through further interaction with the environment.
 
-Symbolic information can similarly be incorporated into differentiable learning objectives in deep RL. Yang et al.~\cite{yang2023safe} propose Probabilistic Logic Policy Gradient (PLPG), which integrates probabilistic logic shields into policy-based RL. The shield modifies the action distribution according to the estimated safety of each action, while a differentiable semantic safety loss encourages the underlying policy to satisfy the safety specifications. Symbolic knowledge can therefore influence both action selection and policy optimisation.
+Prior knowledge can also be expressed through a heuristic value function. Cheng et al.~\cite{cheng2021heuristic} investigate how such heuristics can guide policy learning and reduce the amount of experience required to acquire effective policies.
+
+Xu et al.~\cite{xu2018semantic} introduce semantic loss to incorporate logical constraints into differentiable objectives for neural learning. The loss penalises predictions according to the probability that they satisfy a logical formula.
+
+In policy-based RL, Yang et al.~\cite{yang2023safe} propose Probabilistic Logic Policy Gradient (PLPG), which integrates probabilistic logic shields into policy-based RL. The shield modifies the action distribution according to the estimated safety of each action, while a differentiable semantic safety loss encourages the underlying policy to satisfy the safety specifications. Symbolic knowledge can therefore influence both action selection and policy optimisation.
 
 In the context of value-based deep RL, SymDQN~\cite{amador2025symdqn} integrates LTN-based reasoning modules into a Dueling DQN architecture to learn properties of the environment, predict rewards and guide action selection.
 
@@ -399,7 +418,7 @@ These integrations differ in the extent to which the symbolic component determin
 
 Symbolic representations are often provided by domain experts, but specifying complete task descriptions, environmental models or action-selection rules can be difficult when the environment is complex or its dynamics are not known in advance. Several approaches therefore investigate the acquisition of symbolic knowledge from experience.
 
-In specification-based RL, learning symbolic knowledge primarily concerns identifying the structure of a task. Approaches such as ISA~\cite{furelosblanco2021induction} and DeepSynth~\cite{hasanbeig2024symbolic} acquire automata representing dependencies between high-level events observed during interaction with the environment. The resulting representations describe task progression rather than the conditions under which individual primitive actions should be selected.
+In specification-based RL, learning symbolic knowledge primarily concerns identifying the structure of a task. Approaches such as ISA~\cite{furelosblanco2021induction} and DeepSynth~\cite{hasanbeig2024symbolic} acquire automata representing dependencies between high-level events observed during interaction with the environment. Subsequent work extends reward machine learning to hierarchical representations~\cite{furelosblanco2023hierarchies}, learning from noisy labels~\cite{parac2024learning}, and first-order logical representations that support transfer across task configurations~\cite{ardon2025form}. The learned representations describe task progression, leaving the choice of primitive actions to the RL policy.
 
 Other approaches focus on learning symbolic representations of agent behaviour. Torrey et al.~\cite{torrey2006skill} employ ILP to acquire relational action-selection advice from previous experience, while Mitchener et al.~\cite{mitchener2022detect} learn symbolic meta-policies over high-level skills. Meli et al.~\cite{meli2024guidance} instead extract rules describing individual action choices from execution traces generated by POMDP planners.
 
@@ -469,7 +488,7 @@ samecolor(K,D) :- key(K), door(D), color(K,C), color(D,C).
 
 The first four statements describe two objects and their properties, while the last rule defines a general relationship between keys and doors. Since the key \texttt{k1} and the door \texttt{d1} have the same colour, the program derives \texttt{samecolor(k1,d1)}. The variables \texttt{K}, \texttt{D}, and \texttt{C} allow the rule to express this relationship independently of the particular objects and colours involved.
 
-Before solving, ASP programs are typically transformed into ground programs by replacing variables with appropriate ground terms. In the DoorKey example, the variables in the \texttt{samecolor} rule can be instantiated with the constants \texttt{k1}, \texttt{d1}, and \texttt{blue}. This process, known as \emph{grounding}, allows ASP solvers to operate on propositional representations while preserving the generality of the original rules. Practical ASP systems impose safety restrictions on variables to ensure that grounding can be performed over a finite domain.
+Before solving, ASP programs are typically transformed into ground programs by replacing variables with appropriate ground terms. In the DoorKey example, the variables in the \texttt{samecolor} rule can be instantiated with the constants \texttt{k1}, \texttt{d1}, and \texttt{blue}. This process, known as \emph{grounding}, allows ASP solvers to operate on propositional representations while preserving the generality of the original rules. Practical ASP systems impose safety restrictions on variables to facilitate grounding. In the function-free setting with finite domains considered in this thesis, these restrictions allow the rules to be grounded over a finite set of constants.
 
 The semantics of ASP are defined through stable models. Given a ground normal program $P$ and a candidate interpretation $I$, the Gelfond--Lifschitz reduct $P^I$ is constructed by removing rules containing a default-negated atom belonging to $I$, and then removing the remaining default-negated literals. The interpretation $I$ is a stable model of $P$ if it is the least model of the positive rules in $P^I$ and satisfies the program's integrity constraints.
 
@@ -601,4 +620,4 @@ A complementary objective is to use explanations to investigate how agent behavi
 
 Similar considerations apply to MARL, where agents pursuing the same objective may develop different strategies, and changes in individual policies may occur without significant changes in collective performance. Quantitative comparisons between policy representations can provide information about the evolution of these strategies and the relationships between agents.
 
-These considerations motivate the investigation of logical policy approximations in Chapter~\ref{ch:explainability}. Rather than focusing exclusively on the quality or interpretability of an individual explanation, this thesis investigate how quantitative measures of logical representations can support the analysis of action-specific learning dynamics, symbolic feature relevance, inter-agent policy similarity and generalisation across task configurations.
+These considerations motivate the investigation of logical policy approximations in Chapter~\ref{ch:explainability}. Rather than focusing exclusively on the quality or interpretability of an individual explanation, this thesis investigates how quantitative measures of logical representations can support the analysis of action-specific learning dynamics, symbolic feature relevance, inter-agent policy similarity and generalisation across task configurations.

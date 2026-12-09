@@ -10,13 +10,11 @@ We first consider value-based reinforcement learning, integrating symbolic recom
 \section{Symbolic Knowledge as Partial Policy Guidance}
 \label{sec:guidance-partial}
 
-The exploitation of prior knowledge to improve the sample efficiency of RL is a central topic in transfer learning~\cite{taylor2009transfer}. Several approaches investigate how such knowledge can guide learning without requiring the transfer of a complete policy. Cheng et al.~\cite{cheng2021heuristic} propose a method that exploits heuristic value functions to guide policy learning, while Sreedharan and Katz~\cite{sreedharan2023optimistic} use optimistic symbolic models of the environment to guide exploration through planning.
+Transfer learning investigates how prior knowledge can improve sample efficiency in RL~\cite{taylor2009transfer}. As discussed in Section~\ref{sec:background-nesy}, heuristic value functions~\cite{cheng2021heuristic} and symbolic models of the environment~\cite{sreedharan2023optimistic} can guide learning without requiring a complete source policy. Task representations such as reward machines and subgoal automata describe progress towards task objectives~\cite{icarte2022exploiting,furelosblanco2021induction}. Symbolic plans can also guide learning through reward shaping, even when they are incomplete or incorrect~\cite{muller2025using}.
 
-In neurosymbolic RL, prior knowledge is often expressed through symbolic representations of the task structure. Reward Machines represent reward functions through automata whose states capture progress towards task objectives, allowing RL algorithms to exploit this structure during learning~\cite{icarte2022exploiting}. Such representations can also be acquired from experience, as in the induction of subgoal automata proposed by Furelos-Blanco et al.~\cite{furelosblanco2021induction}. Other approaches use temporal logic specifications to express additional requirements on agent behaviour~\cite{de2019foundations}, or exploit abstract symbolic plans through reward shaping. In particular, M\"uller et al.~\cite{muller2025using} investigate how incomplete and incorrect plans can be used to improve sample efficiency in tasks with sparse rewards and long decision horizons.
+Logical action-selection rules describe the conditions under which particular actions are preferred. Torrey et al.~\cite{torrey2006skill} learn and transfer relational action-selection advice, while Hazra and De Raedt~\cite{hazra2023deep} combine relational representations with neural learning to acquire interpretable policies. Mazzi et al.~\cite{mazzi2023learning} and Meli et al.~\cite{meli2024guidance} use logical action-selection rules to guide online POMDP solvers. The approach presented in Section~\ref{sec:learning-online} uses such rules to guide exploration during RL~\cite{veronese2025online}.
 
-Symbolic knowledge can also be exploited at the level of action selection. Kokel et al.~\cite{kokel2023reprel} combine relational planning with RL, using a symbolic planner to decompose tasks into subtasks solved by RL agents. Hazra and De Raedt~\cite{hazra2023deep} integrate relational representations with deep RL to learn interpretable and reusable policies. More closely related to the policy representations considered in this thesis, Mazzi et al.~\cite{mazzi2023learning} and Meli et al.~\cite{meli2024guidance} learn logical action-selection rules from execution traces and use them as heuristics in online POMDP planning. The approach presented in Section~\ref{sec:learning-online} extends the use of such rules to guide exploration during reinforcement learning~\cite{veronese2025online}.
-
-The methods developed in this chapter exploit partial symbolic policies independently of how they have been obtained. Unlike approaches based on reward shaping or symbolic task decomposition, we incorporate logical action preferences directly into action selection and policy optimisation, without modifying the reward function or requiring a symbolic description of the entire task.
+The methods developed in this chapter use partial symbolic policies independently of how they were obtained. We incorporate logical action preferences directly into action selection and policy optimisation. These integrations use the original reward function and require only action recommendations for the situations covered by the symbolic policy.
 
 \paragraph{Symbolic action recommendations.}
 
@@ -160,7 +158,8 @@ where $w(s,a)$ is the symbolic weight defined in Equation~\ref{eq:sr-dqn-weights
     \label{eq:sr-dqn-exploitation}
 \end{equation}
 
-Since the shifted Q-values are strictly positive, for $\rho>0.5$ and $\epsilon>0$ the rescaling assigns a larger multiplicative factor to recommended actions, independently of the sign of their original Q-values. Nevertheless, a non-recommended action may still be selected if its estimated Q-value is sufficiently high.
+Since the shifted Q-values are strictly positive, for $\rho>0.5$ and $\epsilon>0$ the rescaling assigns a larger multiplicative factor to recommended actions, independently of the sign of their original Q-values\footnote{In the experimental settings considered in~\cite{veronese2026transfer}, the estimated Q-values are positive and the introduction of the offset does not affect the reported results. This modification extends the original formulation to settings in which negative Q-values may occur, ensuring that the rescaling mechanism consistently favours recommended actions.}. Nevertheless, a non-recommended action may still be selected if its estimated Q-value is sufficiently high.
+
 
 \begin{algorithm}[t]
     \caption{SR-Exploitation}
@@ -264,7 +263,7 @@ For action-selection rules whose bodies can be evaluated directly against the sy
     \right),
     \label{eq:sr-dqn-asp-complexity}
 \end{equation}
-where $|\mathcal{B}_r|$ denotes the number of literals in the body of rule $r$.
+where $|\mathcal{B}_r|$ denotes the number of literals in the body of rule $r$. This expression accounts for the evaluation of the action-selection rules but does not include additional reasoning over the background knowledge $B$, such as the translation of high-level recommendations into primitive action atoms.
 
 In the considered domains, each rule refers to a small subset of environmental features, such as objects within the agent's field of view, limiting the number of relevant ground instances. Furthermore, since $\pi_{\mathrm{sym}}$ remains fixed throughout training, its grounding can be computed before training when the domain of constants is known in advance. This avoids repeated grounding at each decision step, although the initial grounding cost and the size of the resulting program remain dependent on the number of possible variable instantiations.
 
@@ -277,19 +276,21 @@ Once the recommended actions have been identified, both the construction of the 
         + |A|
     \right),
 \]
-excluding the cost of constructing the symbolic context through $\ell_{\mathcal{F}}$. Neither integration mechanism introduces additional operations into the value-learning procedure. The computational overhead of symbolic guidance is evaluated empirically in Section~\ref{sec:guidance-evaluation}.
+excluding the cost of constructing the symbolic context through $\ell_{\mathcal{F}}$ and any additional reasoning required by the background knowledge $B$. Neither integration mechanism introduces additional operations into the value-learning procedure. The computational overhead of symbolic guidance is evaluated empirically in Section~\ref{sec:guidance-evaluation}.
 
 
 \section{Symbolic Guidance in Policy-Based RL}
 \label{sec:guidance-policy}
 
-Unlike DQN, policy-based reinforcement learning algorithms such as Proximal Policy Optimization (PPO)~\cite{schulman2017ppo} select actions by sampling from a parameterised policy $\pi_\theta(a\mid s)$. Exploration is therefore inherent in the stochastic policy rather than implemented through a separate action-selection mechanism. The symbolic guidance strategies introduced for DQN cannot be directly applied to PPO, but the available action recommendations can be exploited during either action sampling or policy optimisation.
+Unlike DQN, policy-based reinforcement learning algorithms such as Proximal Policy Optimization (PPO)~\cite{schulman2017proximal} select actions by sampling from a parameterised policy $\pi_\theta(a\mid s)$. Exploration is therefore inherent in the stochastic policy rather than implemented through a separate action-selection mechanism. The symbolic guidance strategies introduced for DQN cannot be directly applied to PPO, but the available action recommendations can be exploited during either action sampling or policy optimisation.
 
 The approach proposed in~\cite{murari2026ppo} investigates two integrations of symbolic knowledge into PPO. The first, H-PPO-Product, biases the action probability distribution towards actions recommended by the symbolic policy. The second, H-PPO-SymLoss, introduces an auxiliary term into the PPO objective based on a symbolic reference policy.
 
 H-PPO-Product is related to the policy shaping approach proposed by Griffith et al.~\cite{griffith2013policy}, in which action preferences derived from human feedback are combined multiplicatively with the policy learned through RL. In H-PPO-Product, action preferences are instead derived from a partial logical policy through ASP reasoning, and their influence on action selection is progressively reduced during PPO training.
 
 H-PPO-SymLoss is related to approaches that incorporate symbolic knowledge into neural optimisation objectives. In particular, Xu et al.~\cite{xu2018semantic} introduce semantic loss to encourage neural predictions to satisfy logical constraints. Rather than measuring the probability of satisfying a logical formula, H-PPO-SymLoss incorporates symbolic action preferences into an advantage-weighted surrogate objective.
+
+Probabilistic Logic Policy Gradient (PLPG)~\cite{yang2023safe} combines two mechanisms related to these integrations. It adjusts the action distribution and adds a differentiable safety loss to the policy optimisation objective. H-PPO-Product and H-PPO-SymLoss use symbolic action preferences to improve sample efficiency, keeping alternative actions available during training.
 
 As in Section~\ref{sec:guidance-value}, we assume that a partial symbolic policy $\pi_{\mathrm{sym}}$ is available before training begins and remains fixed throughout training. Given the current state $s$, both methods exploit the set $A_{\mathrm{sym}}(s)$ of recommended actions obtained through ASP reasoning, as defined in Section~\ref{sec:guidance-partial}.
 
@@ -389,7 +390,7 @@ H-PPO-Product thus exploits symbolic knowledge to bias the collection of experie
 
 The second integration, H-PPO-SymLoss, incorporates symbolic knowledge into the policy optimisation objective rather than modifying the distribution used to sample actions. The method constructs a reference policy from the symbolic recommendations and uses it to define an auxiliary term in the PPO loss.
 
-Given a nonempty set $A_{\mathrm{sym}}(s)$, each action is assigned a symbolic weight
+When the symbolic policy recommends a nonempty proper subset of $A$, each action is assigned a symbolic weight
 \begin{equation}
     w_{\mathrm{sym}}(s,a)
     =
@@ -433,15 +434,15 @@ Following the clipped structure of the PPO surrogate objective, we define the co
     L_{\mathrm{sym},t}(\theta)
     =
     \begin{cases}
-        \min\left(
-            r_t^{\mathrm{sym}}(\theta)\hat{A}_t,\,
-            \operatorname{clip}\left(
+        \begin{aligned}[t]
+            &\min\bigl(r_t^{\mathrm{sym}}(\theta)\hat{A}_t,\\
+            &\quad \operatorname{clip}\bigl(
                 r_t^{\mathrm{sym}}(\theta),
                 1-\epsilon_{\mathrm{clip}},
                 1+\epsilon_{\mathrm{clip}}
-            \right)\hat{A}_t
-        \right),
-        & \text{if } A_{\mathrm{sym}}(s_t)\neq\emptyset,\\[8pt]
+            \bigr)\hat{A}_t\bigr),
+        \end{aligned}
+        & \text{if } \varnothing\subsetneq A_{\mathrm{sym}}(s_t)\subsetneq A,\\[8pt]
         0,
         & \text{otherwise},
     \end{cases}
@@ -455,7 +456,7 @@ where $\hat{A}_t$ is the advantage estimate and $\epsilon_{\mathrm{clip}}$ is th
     \label{eq:hppo-symbolic-objective}
 \end{equation}
 
-The symbolic objective uses the same advantage estimates as standard PPO. Its contribution to policy optimisation therefore depends on both the symbolic action preferences and the estimated advantages of the sampled actions. Rather than directly minimising a distance between $\pi_\theta$ and $\pi_{\mathrm{ref}}$, the objective incorporates symbolic preferences into an advantage-weighted policy update. When no symbolic recommendation is available, the corresponding sample contributes only to the original PPO loss.
+The symbolic objective uses the same advantage estimates as standard PPO. However, since experience is collected from the neural policy rather than from the symbolic reference policy, the ratio in Equation~\ref{eq:hppo-symbolic-ratio} does not constitute an importance-sampling correction. Instead, the reference probabilities affect the magnitude and clipping of the advantage-weighted updates. Depending on the sign of the advantage, the auxiliary objective may favour increasing or decreasing the probability of the sampled action. Symbolic recommendations therefore influence policy optimisation without imposing agreement between the neural and symbolic policies. When no actions or all actions are recommended, the symbolic policy expresses no relative preference between actions, and the corresponding sample contributes only to the original PPO loss.
 
 The complete loss to be minimised is defined as
 \begin{equation}
@@ -492,7 +493,7 @@ where $\Theta_i$ is the initial coefficient, $\Theta_f$ its lower bound, and $\k
         \For{each sample $(s_t,a_t,r_t,s_{t+1})\in\mathcal{D}$}
             \State $r_t(\theta)\gets\frac{\pi_\theta(a_t\mid s_t)}{\pi_{\theta_{\mathrm{old}}}(a_t\mid s_t)}$
             \State $L_{\mathrm{clip},t}(\theta)\gets\min(r_t(\theta)\hat{A}_t,\operatorname{clip}(r_t(\theta),1-\epsilon_{\mathrm{clip}},1+\epsilon_{\mathrm{clip}})\hat{A}_t)$
-            \If{$A_{\mathrm{sym}}(s_t)\neq\emptyset$}
+            \If{$\varnothing \subsetneq A_{\mathrm{sym}}(s_t) \subsetneq A$}
                 \State $w_{\mathrm{sym}}(s_t,\cdot)\gets$ \textbf{SymbolicWeights}$(A,A_{\mathrm{sym}}(s_t),\eta)$
                 \State $\pi_{\mathrm{ref}}(\cdot\mid s_t)\gets$ \textbf{Normalise}$(w_{\mathrm{sym}}(s_t,\cdot))$
                 \State $r_t^{\mathrm{sym}}(\theta)\gets\frac{\pi_\theta(a_t\mid s_t)}{\pi_{\mathrm{ref}}(a_t\mid s_t)}$
@@ -539,10 +540,11 @@ In the knowledge transfer experiments, symbolic policies acquired in simpler tas
 We compare the proposed methods against two types of baselines:
 \begin{itemize}
     \item \textbf{Standard DRL:} the original DQN and PPO algorithms, trained without symbolic guidance.
-    \item \textbf{Reward Machine-based DRL:} DQN and PPO augmented with reward shaping based on Reward Machines (RMs)~\cite{icarte2022exploiting}. These baselines exploit symbolic knowledge by modifying the reward signal rather than directly influencing action selection or policy optimisation.
+    \item \textbf{Reward Machine-based DRL:} DQN and PPO augmented with reward shaping based on Reward Machines (RMs)~\cite{icarte2022exploiting}. In both cases, a positive shaping reward is assigned when the selected action brings the agent closer to the accepting state of the RM, and a negative shaping reward is assigned otherwise. The RMs are used exclusively for reward shaping, without modifying the neural architecture or the learning algorithm. The additional shaping rewards are excluded from the reported returns.
 \end{itemize}
 
 For both families of algorithms, the main hyperparameters are tuned on simpler task configurations and retained in the more challenging ones. Training budgets and, in the PPO experiments, the number of parallel environments are adjusted to accommodate the increasing task complexity. This experimental protocol allows us to assess the benefits of transferring symbolic knowledge without independently retuning the main learning hyperparameters for each target configuration.
+Further implementation details and the complete hyperparameter configurations are provided in the original publications.
 
 \subsection{Symbolic Policies}
 \label{subsec:guidance-symbolic-policies}
@@ -600,13 +602,13 @@ For the room-visitation tasks, the SR-DQN experiments employ the policy associat
 \begin{verbatim}
 goto(a) :- not visited(a), not hittingDecors.
 
-goto(b) :- visited(a), not hittingDecors.
+goto(b) :- visited(a), not visited(b), not hittingDecors.
 \end{verbatim}
 
 The two rules recommend visiting room A and subsequently room B. When transferred to \emph{PatrolABC}, the policy provides no explicit recommendation concerning room C.
 The rules account for the order in which the rooms must be visited. The symbolic policy employed for PatrolABC in~\cite{murari2026ppo} includes an additional recommendation for visiting room C:
 \begin{verbatim}
-goto(c) :- visited(a), visited(b), not hittingDecors.
+goto(c) :- visited(a), visited(b), not visited(c), not hittingDecors.
 \end{verbatim}
 
 As in DoorKey, the high-level predicate $\mathit{goto}(X)$ does not correspond directly to a primitive MDP action. Its translation depends on the position of the target relative to the agent. In OfficeWorld, the resulting recommendations correspond to movements in the four cardinal directions.
@@ -634,7 +636,7 @@ The same symbolic policy is employed in the more challenging tasks \emph{RedGree
 
 The evaluation of SR-DQN~\cite{veronese2026transfer} considers the DoorKey and OfficeWorld domains, comparing the proposed approach against standard DQN and DQN augmented with Reward Machines (RM-DQN)~\cite{icarte2022exploiting}. For RM-DQN, different rewards associated with transitions between RM states are evaluated in the simpler task configurations, retaining the best-performing values for the subsequent experiments.
 
-For SR-DQN, we set $\epsilon_f=\epsilon_r=0.3$ in DoorKey and $\epsilon_f=0.05$, $\epsilon_r=0.1$ in OfficeWorld. Since the symbolic policies are acquired from previous works and no estimate of their accuracy is available, we empirically set the confidence parameter to $\rho=0.8$ in both domains. Learning performance is measured in terms of discounted return, reporting the mean and standard deviation over five random seeds. For RM-DQN, the additional rewards introduced by reward shaping are excluded from the reported returns to ensure a fair comparison.
+For SR-DQN, we set $\epsilon_i=1$ in both domains, with $\epsilon_f=\epsilon_r=0.3$ in DoorKey and $\epsilon_f=0.05$, $\epsilon_r=0.1$ in OfficeWorld. Since the symbolic policies are acquired from previous works and no estimate of their accuracy is available, we empirically set the confidence parameter to $\rho=0.8$ in both domains. Learning performance is measured in terms of discounted returns obtained during training, reporting the mean and standard deviation over five random seeds. Since symbolic guidance remains active throughout training when $\epsilon_f>0$, the reported results evaluate the performance of the combined neural and symbolic components rather than that of the learned Q-network in isolation.
 
 \medskip
 \noindent\textbf{OfficeWorld.}
@@ -647,7 +649,7 @@ Figure~\ref{fig:sr-dqn-officeworld} reports the learning curves for the two targ
     \includegraphics[width=0.48\linewidth]{images/sr-dqn/coffeeandmail.png}
     \hspace{.01\linewidth}
     \includegraphics[width=0.48\linewidth]{images/sr-dqn/patrolABC.png}
-    \caption{Performance of SR-DQN, DQN, and RM-DQN in the OfficeWorld DeliverCoffeeAndMail (left) and PatrolABC (right) tasks. Results from~\cite{veronese2026transfer}.}
+    \caption[SR-DQN training performance in OfficeWorld]{Average discounted return during training for SR-DQN, DQN and RM-DQN in the OfficeWorld tasks DeliverCoffeeAndMail (left) and PatrolABC (right). Shaded regions represent standard deviations over five independent runs. Results from~\cite{veronese2026transfer}.}
     \label{fig:sr-dqn-officeworld}
 \end{figure}
 
@@ -660,11 +662,11 @@ Figure~\ref{fig:sr-dqn-doorkey-simple} presents the results in the $8\times8$ si
 \begin{figure}[tbp]
     \centering
     \includegraphics[width=.7\linewidth]{images/sr-dqn/dk8x81k.png}
-    \caption{Training performance in the $8\times8$ single-key DoorKey configuration used for hyperparameter tuning. Results from~\cite{veronese2026transfer}.}
+    \caption[SR-DQN hyperparameter tuning in DoorKey]{Average discounted return during training for SR-DQN, DQN and RM-DQN in the $8\times8$ single-key DoorKey configuration used for hyperparameter tuning. Shaded regions represent standard deviations over five independent runs. Results from~\cite{veronese2026transfer}.}
     \label{fig:sr-dqn-doorkey-simple}
 \end{figure}
 
-Figure~\ref{fig:sr-dqn-doorkey-complex} reports the results in $8\times8$ environments with two and four keys and $16\times16$ environments with one and two keys. SR-DQN achieves higher average returns than both baselines across these configurations, showing that the transferred relational rules remain useful when increasing both the grid size and the number of objects. However, in the $16\times16$ configuration with four keys, all tested methods achieve similarly low performance. The results for this configuration are therefore omitted from the figure.
+Figure~\ref{fig:sr-dqn-doorkey-complex} reports the results in $8\times8$ environments with two and four keys and $16\times16$ environments with one and two keys. SR-DQN achieves higher average returns than both baselines across these configurations, showing that the transferred relational rules remain useful when increasing both the grid size and the number of objects. However, in the $16\times16$ configuration with four keys, none of the evaluated methods learns an effective policy within the considered training budget. The results for this configuration are therefore omitted from the figure.
 
 \begin{figure}[tbp]
     \centering
@@ -674,7 +676,7 @@ Figure~\ref{fig:sr-dqn-doorkey-complex} reports the results in $8\times8$ enviro
     \includegraphics[width=0.48\linewidth]{images/sr-dqn/dk16x161k.png}
     \hspace{.01\linewidth}
     \includegraphics[width=0.48\linewidth]{images/sr-dqn/dk16x162k.png}
-    \caption{Performance of SR-DQN and the baselines in increasingly challenging DoorKey configurations, varying the grid size and number of keys. Results from~\cite{veronese2026transfer}.}
+    \caption[SR-DQN training performance across DoorKey configurations]{Average discounted return during training for SR-DQN, DQN and RM-DQN across different DoorKey configurations. The top row reports the results in $8\times8$ grids with two (left) and four (right) keys. The bottom row reports the results in $16\times16$ grids with one (left) and two (right) keys. Shaded regions represent standard deviations over five independent runs. Results from~\cite{veronese2026transfer}.}
     \label{fig:sr-dqn-doorkey-complex}
 \end{figure}
 
@@ -687,7 +689,7 @@ As shown in Figure~\ref{fig:sr-dqn-ablation}, both variants outperform standard 
 \begin{figure}[tbp]
     \centering
     \includegraphics[width=.7\linewidth]{images/sr-dqn/dk_comp.png}
-    \caption{Ablation study of symbolically guided exploration and exploitation in the $8\times8$ DoorKey environment with four keys. Results from~\cite{veronese2026transfer}.}
+    \caption[Ablation of symbolically guided exploration and exploitation]{Average discounted return during training for SR-DQN, standard DQN and the variants employing symbolic guidance exclusively during exploration or exploitation in the $8\times8$ DoorKey configuration with four keys. Shaded regions represent standard deviations over five independent runs. Results from~\cite{veronese2026transfer}.}
     \label{fig:sr-dqn-ablation}
 \end{figure}
 
@@ -700,7 +702,7 @@ Figure~\ref{fig:sr-dqn-parameters} (right) reports the performance obtained with
     \includegraphics[width=.48\linewidth]{images/sr-dqn/dk_params.png}
     \hfill
     \includegraphics[width=.48\linewidth]{images/sr-dqn/dk_rho.png}   
-    \caption{Sensitivity of SR-DQN to the exploration parameters $\epsilon_f$ and $\epsilon_r$ (left) and the symbolic confidence parameter $\rho$ (right) in the $8\times8$ DoorKey environment with four keys. Results from~\cite{veronese2026transfer}.}
+    \caption[Sensitivity of SR-DQN to symbolic guidance parameters]{Sensitivity of SR-DQN to the exploration parameters $\epsilon_f$ and $\epsilon_r$ (left) and the symbolic confidence parameter $\rho$ (right) in the $8\times8$ DoorKey configuration with four keys. Shaded regions represent standard deviations over five independent runs. Results from~\cite{veronese2026transfer}.}
     \label{fig:sr-dqn-parameters}
 \end{figure}
 
@@ -731,17 +733,44 @@ Table~\ref{tab:sr-dqn-execution-times} reports the training budgets and executio
 
 \subsection{Symbolic Guidance in Policy-Based Reinforcement Learning}
 
-The evaluation of H-PPO-Product and H-PPO-SymLoss~\cite{murari2026ppo} considers the DoorKey, OfficeWorld and WaterWorld domains, comparing the proposed methods against standard PPO and PPO augmented with Reward Machines (RM-PPO). In the latter baseline, reward shaping combines bonuses and penalties based on whether the selected actions are recommended by the symbolic policy with additional rewards and penalties associated with progress and regression through the corresponding RM states. As in the SR-DQN experiments, these additional rewards are excluded from the reported returns.
+The evaluation of H-PPO-Product and H-PPO-SymLoss~\cite{murari2026ppo} considers the DoorKey, OfficeWorld and WaterWorld domains, comparing the proposed methods against standard PPO and PPO augmented with Reward Machines (RM-PPO). 
 
-The complete hyperparameter configurations and implementation details are reported in Appendix~\ref{app:implementation-details}.
+Across all domains, we employ a learning rate of $3\times10^{-4}$ with linear annealing, a discount factor $\gamma=0.99$, a generalised advantage estimation coefficient $\lambda_{\mathrm{GAE}}=0.95$, and a clipping coefficient $\epsilon_{\mathrm{clip}}=0.2$. Experience is collected over $128$ timesteps per parallel environment before performing four optimisation epochs, each using four minibatches. The training budget and the number of parallel environments vary across task configurations, as reported in Table~\ref{tab:ppo-training-settings}. The remaining PPO hyperparameters are kept fixed across configurations.
 
-For both neuro-symbolic methods, the main experiments employ a decreasing guidance schedule, with $\beta_f=0$ for H-PPO-Product and $\Theta_i=1$, $\Theta_f=0$ for H-PPO-SymLoss. The influence of the symbolic policy therefore vanishes as training progresses. The effects of alternative guidance schedules are investigated in the ablation study.
+\begin{table}[t]
+    \centering
+    \begin{tabular}{llrr}
+        \hline
+        Domain & Configuration & Timesteps & Parallel envs. \\
+        \hline
+        DoorKey & $8\times8$, 1 key   & $5$M   & 4 \\
+                & $8\times8$, 2 keys  & $25$M  & 8 \\
+                & $8\times8$, 4 keys  & $50$M  & 16 \\
+                & $16\times16$, 1 key  & $5$M   & 16 \\
+                & $16\times16$, 2 keys & $25$M  & 32 \\
+                & $16\times16$, 4 keys & $100$M & 64 \\
+        \hline
+        OfficeWorld & DeliverCoffee        & $1$M  & 8 \\
+                    & DeliverCoffeeAndMail & $25$M & 32 \\
+                    & PatrolAB             & $5$M  & 8 \\
+                    & PatrolABC            & $10$M & 8 \\
+        \hline
+        WaterWorld & RG                  & $5$M  & 8 \\
+                   & RG+BC               & $10$M & 16 \\
+                   & RG+BC+MY            & $20$M & 32 \\
+        \hline
+    \end{tabular}
+    \caption{Training budgets and numbers of parallel environments used in the PPO experiments. In WaterWorld, RG, BC and MY denote the red--green, blue--cyan and magenta--yellow sequences, respectively. Further details in~\cite{murari2026ppo}.}
+    \label{tab:ppo-training-settings}
+\end{table}
+
+For both neurosymbolic methods, the main experiments employ a decreasing guidance schedule, with $\beta_i=1$ and $\beta_f=0$ for H-PPO-Product, and $\Theta_i=1$ and $\Theta_f=0$ for H-PPO-SymLoss. The influence of the symbolic policy therefore vanishes as training progresses. The effects of alternative guidance schedules are investigated in the ablation study. Further implementation details and the complete hyperparameter configurations are provided in the original publication~\cite{murari2026ppo}.
 
 \medskip
 \noindent\textbf{DoorKey.}
 As in the SR-DQN evaluation, we employ the symbolic policy described in Section~\ref{subsec:guidance-symbolic-policies}. The $8\times8$ single-key configuration is used for hyperparameter tuning, while the remaining configurations evaluate the effectiveness of symbolic guidance with increasing grid sizes and numbers of keys.
 
-Figure~\ref{fig:hppo-doorkey} reports the results for the six considered configurations. In the $8\times8$ environments, all methods rapidly achieve high returns when only one key is present, although RM-PPO exhibits greater variability. As the number of keys increases, both neuro-symbolic methods improve learning performance. H-PPO-Product achieves faster growth in the average return during the initial stages of training, while H-PPO-SymLoss reaches similarly high returns more slowly. In contrast, RM-PPO fails to obtain positive returns in the four-key configurations.
+Figure~\ref{fig:hppo-doorkey} reports the results for the six considered configurations. In the $8\times8$ environments, all methods rapidly achieve high returns when only one key is present, although RM-PPO exhibits greater variability. As the number of keys increases, both neurosymbolic methods improve learning performance. H-PPO-Product achieves faster growth in the average return during the initial stages of training, while H-PPO-SymLoss reaches similarly high returns more slowly. In contrast, RM-PPO fails to obtain positive returns in the four-key configurations.
 
 The advantages of symbolically guided action sampling become more pronounced in the $16\times16$ environments, where the agent must navigate longer distances before reaching the goal. In the most challenging configuration, containing four keys, H-PPO-Product is the only evaluated method that approaches optimal performance. This result highlights the importance of guiding trajectory collection in environments where successful strategies are difficult to discover through unguided exploration.
 
@@ -758,7 +787,7 @@ The advantages of symbolically guided action sampling become more pronounced in 
     \includegraphics[width=0.48\linewidth]{images/h-ppo/16x16_2k.png}
     \hfill
     \includegraphics[width=0.48\linewidth]{images/h-ppo/16x16_4k.png}
-    \caption{Performance of H-PPO-Product and H-PPO-SymLoss against PPO and RM-PPO across six DoorKey configurations. Results from~\cite{murari2026ppo}.}
+    \caption[PPO-based symbolic guidance in DoorKey]{Average return during training for H-PPO-Product, H-PPO-SymLoss, PPO and RM-PPO across six DoorKey configurations. The top row reports the results in $8\times8$ grids with one (left) and two (right) keys. The middle row reports the results in an $8\times8$ grid with four keys (left) and a $16\times16$ grid with one key (right). The bottom row reports the results in $16\times16$ grids with two (left) and four (right) keys. Results from~\cite{murari2026ppo}.}
     \label{fig:hppo-doorkey}
 \end{figure}
 
@@ -781,7 +810,7 @@ These results suggest that, when the experience collected by the neural policy i
     \includegraphics[width=0.48\linewidth]{images/h-ppo/delivercoffeeandmail.png}
     \hfill
     \includegraphics[width=0.48\linewidth]{images/h-ppo/patrolabc.png}
-    \caption{Performance of H-PPO-Product and H-PPO-SymLoss against PPO and RM-PPO across the OfficeWorld tasks. Results from~\cite{murari2026ppo}.}
+    \caption[PPO-based symbolic guidance in OfficeWorld]{Average return during training for H-PPO-Product, H-PPO-SymLoss, PPO and RM-PPO in OfficeWorld. The left column reports the results for DeliverCoffee (top) and DeliverCoffeeAndMail (bottom), while the right column reports the results for PatrolAB (top) and PatrolABC (bottom). Results from~\cite{murari2026ppo}.}
     \label{fig:hppo-officeworld}
 \end{figure}
 
@@ -803,7 +832,7 @@ Together with the DoorKey results, these experiments indicate that incorporating
     \hfill
     \includegraphics[width=0.32\linewidth]{images/h-ppo/redgreenandbluecyanandmagentayellow.png}
     
-    \caption{Performance of H-PPO-Product and H-PPO-SymLoss against PPO and RM-PPO across WaterWorld tasks with increasing numbers of subgoals. Results from~\cite{murari2026ppo}.}
+    \caption[PPO-based symbolic guidance in WaterWorld]{Average return during training for H-PPO-Product, H-PPO-SymLoss, PPO and RM-PPO in the WaterWorld tasks RedGreen (left), RedGreenAndBlueCyan (centre) and RedGreenAndBlueCyanAndMagentaYellow (right). Results from~\cite{murari2026ppo}.}
     \label{fig:hppo-waterworld}
 \end{figure}
 
@@ -815,7 +844,7 @@ For H-PPO-SymLoss, we compare the decreasing schedule introduced in Equation~\re
 
 For H-PPO-Product, we investigate the effect of retaining symbolic guidance throughout training by considering three final values of the guidance coefficient, $\beta_f\in\{0,0.2,0.4\}$, while keeping the decay schedule unchanged. In the simpler configurations, the choice of $\beta_f$ has little impact on learning performance. In the more challenging configurations, particularly the larger DoorKey environments, PatrolABC and the longest WaterWorld task, retaining a nonzero coefficient can improve stability and final returns. Conversely, in DeliverCoffee, higher values of $\beta_f$ can slightly reduce final performance.
 
-Since the differences between the considered values of $\beta_f$ are limited in most configurations, we adopt $\beta_f=0$ in the main experiments. The complete ablation results are reported in Appendix~\ref{app:additional-results}.
+Since the differences between the considered values of $\beta_f$ are limited in most configurations, we adopt $\beta_f=0$ in the main experiments. The complete ablation results and experimental configurations are reported in the original publication~\cite{murari2026ppo}.
 
 \subsection{Discussion}
 

@@ -2595,6 +2595,62 @@
       \verb 10.1609/aaai.v33i01.33012970
       \endverb
     \endentry
+    \entry{maclin2005giving}{inproceedings}{}{}
+      \name{author}{5}{}{%
+        {{hash=67e7e9ccee4a8236d263b7c55fbc33d6}{%
+           family={Maclin},
+           familyi={M\bibinitperiod},
+           given={Richard},
+           giveni={R\bibinitperiod}}}%
+        {{hash=b9e25e84bba9c0b453dfaa3f5cd6127b}{%
+           family={Shavlik},
+           familyi={S\bibinitperiod},
+           given={Jude},
+           giveni={J\bibinitperiod}}}%
+        {{hash=13395ed5c40241851a130e97b6b8386b}{%
+           family={Torrey},
+           familyi={T\bibinitperiod},
+           given={Lisa},
+           giveni={L\bibinitperiod}}}%
+        {{hash=71178ef5ff924351a64561ed8a4fd1b3}{%
+           family={Walker},
+           familyi={W\bibinitperiod},
+           given={Trevor},
+           giveni={T\bibinitperiod}}}%
+        {{hash=9359f4bdb593f61942223fb007a0fde4}{%
+           family={Wild},
+           familyi={W\bibinitperiod},
+           given={Edward},
+           giveni={E\bibinitperiod}}}%
+      }
+      \list{publisher}{1}{%
+        {AAAI Press}%
+      }
+      \strng{namehash}{0d03f396f357cbc3df44628f723c8831}
+      \strng{fullhash}{c6f552cc5a21791d184f4d7a6d7e7ee8}
+      \strng{fullhashraw}{c6f552cc5a21791d184f4d7a6d7e7ee8}
+      \strng{bibnamehash}{0d03f396f357cbc3df44628f723c8831}
+      \strng{authorbibnamehash}{0d03f396f357cbc3df44628f723c8831}
+      \strng{authornamehash}{0d03f396f357cbc3df44628f723c8831}
+      \strng{authorfullhash}{c6f552cc5a21791d184f4d7a6d7e7ee8}
+      \strng{authorfullhashraw}{c6f552cc5a21791d184f4d7a6d7e7ee8}
+      \field{labelalpha}{Mac+05}
+      \field{sortinit}{M}
+      \field{sortinithash}{4625c616857f13d17ce56f7d4f97d451}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{Proceedings of the Twentieth National Conference on Artificial Intelligence}
+      \field{title}{Giving Advice about Preferred Actions to Reinforcement Learners via Knowledge-Based Kernel Regression}
+      \field{year}{2005}
+      \field{pages}{819\bibrangedash 824}
+      \range{pages}{6}
+      \verb{urlraw}
+      \verb https://www.aaaipress.org/Library/AAAI/2005/aaai05-129.php
+      \endverb
+      \verb{url}
+      \verb https://www.aaaipress.org/Library/AAAI/2005/aaai05-129.php
+      \endverb
+    \endentry
     \entry{madumal2020causal}{inproceedings}{}{}
       \name{author}{4}{}{%
         {{hash=d76c44c9feff91588db53fa620c0934f}{%
@@ -2969,134 +3025,9 @@
       \strng{authornamehash}{aff24b211b34cdd515b2fd148ce0c920}
       \strng{authorfullhash}{29e1f598b04c2ec7e97aaeb02f70e0c8}
       \strng{authorfullhashraw}{29e1f598b04c2ec7e97aaeb02f70e0c8}
-      \field{extraname}{1}
       \field{labelalpha}{Mni+15}
       \field{sortinit}{M}
       \field{sortinithash}{4625c616857f13d17ce56f7d4f97d451}
-      \field{extraalpha}{1}
-      \field{labelnamesource}{author}
-      \field{labeltitlesource}{title}
-      \field{journaltitle}{Nature}
-      \field{title}{Human-level control through deep reinforcement learning}
-      \field{volume}{518}
-      \field{year}{2015}
-      \field{pages}{529\bibrangedash 533}
-      \range{pages}{5}
-      \verb{doi}
-      \verb 10.1038/nature14236
-      \endverb
-    \endentry
-    \entry{mnih2015humanlevel}{article}{}{}
-      \name{author}{19}{}{%
-        {{hash=f7d23cfe4ca0e6bf7a8c251bfa78aca6}{%
-           family={Mnih},
-           familyi={M\bibinitperiod},
-           given={Volodymyr},
-           giveni={V\bibinitperiod}}}%
-        {{hash=481308b301166b521c74fde6566e97e6}{%
-           family={Kavukcuoglu},
-           familyi={K\bibinitperiod},
-           given={Koray},
-           giveni={K\bibinitperiod}}}%
-        {{hash=89dbd30410c2085cd059f32c57d4593e}{%
-           family={Silver},
-           familyi={S\bibinitperiod},
-           given={David},
-           giveni={D\bibinitperiod}}}%
-        {{hash=677dfee41a39b5ac7e138f5ce14467e9}{%
-           family={Rusu},
-           familyi={R\bibinitperiod},
-           given={Andrei\bibnamedelima A.},
-           giveni={A\bibinitperiod\bibinitdelim A\bibinitperiod}}}%
-        {{hash=1cbd91f7404b2298b46bb46c47c08251}{%
-           family={Veness},
-           familyi={V\bibinitperiod},
-           given={Joel},
-           giveni={J\bibinitperiod}}}%
-        {{hash=eae3aa0ab9cb8b33a1ade80739e79e57}{%
-           family={Bellemare},
-           familyi={B\bibinitperiod},
-           given={Marc\bibnamedelima G.},
-           giveni={M\bibinitperiod\bibinitdelim G\bibinitperiod}}}%
-        {{hash=dfca94b0427da7f9088af596e23b46c0}{%
-           family={Graves},
-           familyi={G\bibinitperiod},
-           given={Alex},
-           giveni={A\bibinitperiod}}}%
-        {{hash=9449802bcb467309c0ebced658096818}{%
-           family={Riedmiller},
-           familyi={R\bibinitperiod},
-           given={Martin},
-           giveni={M\bibinitperiod}}}%
-        {{hash=be3d55306c5ab7ee716f96f137dddba6}{%
-           family={Fidjeland},
-           familyi={F\bibinitperiod},
-           given={Andreas\bibnamedelima K.},
-           giveni={A\bibinitperiod\bibinitdelim K\bibinitperiod}}}%
-        {{hash=46cc21fb5dec973c05ceb0f321e02ca0}{%
-           family={Ostrovski},
-           familyi={O\bibinitperiod},
-           given={Georg},
-           giveni={G\bibinitperiod}}}%
-        {{hash=4e381e44037009b1cd834d794735c311}{%
-           family={Petersen},
-           familyi={P\bibinitperiod},
-           given={Stig},
-           giveni={S\bibinitperiod}}}%
-        {{hash=03cf4f0976cc27112d267a8916a2d169}{%
-           family={Beattie},
-           familyi={B\bibinitperiod},
-           given={Charles},
-           giveni={C\bibinitperiod}}}%
-        {{hash=b827d5121d467eeb30ccac8c61094591}{%
-           family={Sadik},
-           familyi={S\bibinitperiod},
-           given={Amir},
-           giveni={A\bibinitperiod}}}%
-        {{hash=af540e84ef1ecdaa70b1f7c90f59fd7d}{%
-           family={Antonoglou},
-           familyi={A\bibinitperiod},
-           given={Ioannis},
-           giveni={I\bibinitperiod}}}%
-        {{hash=59998a15386f62e4d2776176ab58d49c}{%
-           family={King},
-           familyi={K\bibinitperiod},
-           given={Helen},
-           giveni={H\bibinitperiod}}}%
-        {{hash=a425c81c03d315597e3f92690763e24d}{%
-           family={Kumaran},
-           familyi={K\bibinitperiod},
-           given={Dharshan},
-           giveni={D\bibinitperiod}}}%
-        {{hash=d7805381550fb5f8360345f7f72c0b49}{%
-           family={Wierstra},
-           familyi={W\bibinitperiod},
-           given={Daan},
-           giveni={D\bibinitperiod}}}%
-        {{hash=afdf5ed50a24cdca0f42433e4f4848d5}{%
-           family={Legg},
-           familyi={L\bibinitperiod},
-           given={Shane},
-           giveni={S\bibinitperiod}}}%
-        {{hash=b160026950ebb1e2286dfb40c15482f5}{%
-           family={Hassabis},
-           familyi={H\bibinitperiod},
-           given={Demis},
-           giveni={D\bibinitperiod}}}%
-      }
-      \strng{namehash}{aff24b211b34cdd515b2fd148ce0c920}
-      \strng{fullhash}{29e1f598b04c2ec7e97aaeb02f70e0c8}
-      \strng{fullhashraw}{29e1f598b04c2ec7e97aaeb02f70e0c8}
-      \strng{bibnamehash}{aff24b211b34cdd515b2fd148ce0c920}
-      \strng{authorbibnamehash}{aff24b211b34cdd515b2fd148ce0c920}
-      \strng{authornamehash}{aff24b211b34cdd515b2fd148ce0c920}
-      \strng{authorfullhash}{29e1f598b04c2ec7e97aaeb02f70e0c8}
-      \strng{authorfullhashraw}{29e1f598b04c2ec7e97aaeb02f70e0c8}
-      \field{extraname}{2}
-      \field{labelalpha}{Mni+15}
-      \field{sortinit}{M}
-      \field{sortinithash}{4625c616857f13d17ce56f7d4f97d451}
-      \field{extraalpha}{2}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
       \field{journaltitle}{Nature}
@@ -3439,11 +3370,9 @@
       \strng{authornamehash}{8d6613ae59595910252a86a61babf6c8}
       \strng{authorfullhash}{a6c6ed5a5aeb74e536f16291276ae392}
       \strng{authorfullhashraw}{a6c6ed5a5aeb74e536f16291276ae392}
-      \field{extraname}{1}
       \field{labelalpha}{Sch+17}
       \field{sortinit}{S}
       \field{sortinithash}{b164b07b29984b41daf1e85279fbc5ab}
-      \field{extraalpha}{1}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
       \field{eprintclass}{cs.LG}
@@ -3453,59 +3382,6 @@
       \verb{eprint}
       \verb 1707.06347
       \endverb
-      \verb{urlraw}
-      \verb https://arxiv.org/abs/1707.06347
-      \endverb
-      \verb{url}
-      \verb https://arxiv.org/abs/1707.06347
-      \endverb
-    \endentry
-    \entry{schulman2017ppo}{article}{}{}
-      \name{author}{5}{}{%
-        {{hash=3e09bd2a25d237ebdaed560a07c0451e}{%
-           family={Schulman},
-           familyi={S\bibinitperiod},
-           given={John},
-           giveni={J\bibinitperiod}}}%
-        {{hash=674ede0b9cd02a2bf5fc662972efb9f0}{%
-           family={Wolski},
-           familyi={W\bibinitperiod},
-           given={Filip},
-           giveni={F\bibinitperiod}}}%
-        {{hash=4164e43d8cf919f5e3f8d80f5ea23f36}{%
-           family={Dhariwal},
-           familyi={D\bibinitperiod},
-           given={Prafulla},
-           giveni={P\bibinitperiod}}}%
-        {{hash=a812c46caad94fc8701be37871f303ba}{%
-           family={Radford},
-           familyi={R\bibinitperiod},
-           given={Alec},
-           giveni={A\bibinitperiod}}}%
-        {{hash=be38507da6ab98e7ac01ac2c6b7e13eb}{%
-           family={Klimov},
-           familyi={K\bibinitperiod},
-           given={Oleg},
-           giveni={O\bibinitperiod}}}%
-      }
-      \strng{namehash}{8d6613ae59595910252a86a61babf6c8}
-      \strng{fullhash}{a6c6ed5a5aeb74e536f16291276ae392}
-      \strng{fullhashraw}{a6c6ed5a5aeb74e536f16291276ae392}
-      \strng{bibnamehash}{8d6613ae59595910252a86a61babf6c8}
-      \strng{authorbibnamehash}{8d6613ae59595910252a86a61babf6c8}
-      \strng{authornamehash}{8d6613ae59595910252a86a61babf6c8}
-      \strng{authorfullhash}{a6c6ed5a5aeb74e536f16291276ae392}
-      \strng{authorfullhashraw}{a6c6ed5a5aeb74e536f16291276ae392}
-      \field{extraname}{2}
-      \field{labelalpha}{Sch+17}
-      \field{sortinit}{S}
-      \field{sortinithash}{b164b07b29984b41daf1e85279fbc5ab}
-      \field{extraalpha}{2}
-      \field{labelnamesource}{author}
-      \field{labeltitlesource}{title}
-      \field{journaltitle}{arXiv preprint arXiv:1707.06347}
-      \field{title}{Proximal Policy Optimization Algorithms}
-      \field{year}{2017}
       \verb{urlraw}
       \verb https://arxiv.org/abs/1707.06347
       \endverb
@@ -4047,57 +3923,6 @@
       \verb https://papers.nips.cc/paper_files/paper/2019/hash/532435c44bec236b471a47a88d63513d-Abstract.html
       \endverb
     \endentry
-    \entry{icarte2022reward}{article}{}{}
-      \name{author}{4}{}{%
-        {{hash=4d8d1c1efefeb9c1757fc7d576c4cda8}{%
-           family={Toro\bibnamedelima Icarte},
-           familyi={T\bibinitperiod\bibinitdelim I\bibinitperiod},
-           given={Rodrigo},
-           giveni={R\bibinitperiod}}}%
-        {{hash=9b7c89136c9d998576bf147e6e7854ae}{%
-           family={Klassen},
-           familyi={K\bibinitperiod},
-           given={Toryn\bibnamedelima Q.},
-           giveni={T\bibinitperiod\bibinitdelim Q\bibinitperiod}}}%
-        {{hash=f74a91dbe44cdd5596967deb87490e54}{%
-           family={Valenzano},
-           familyi={V\bibinitperiod},
-           given={Richard},
-           giveni={R\bibinitperiod}}}%
-        {{hash=a502f0250e544fbb725c646170ab1dc2}{%
-           family={McIlraith},
-           familyi={M\bibinitperiod},
-           given={Sheila\bibnamedelima A.},
-           giveni={S\bibinitperiod\bibinitdelim A\bibinitperiod}}}%
-      }
-      \strng{namehash}{ecd8a41a9cfd5a0aaa1d0f73dae068eb}
-      \strng{fullhash}{ee70a1cf66c25704e39b9efd378f98b3}
-      \strng{fullhashraw}{ee70a1cf66c25704e39b9efd378f98b3}
-      \strng{bibnamehash}{ecd8a41a9cfd5a0aaa1d0f73dae068eb}
-      \strng{authorbibnamehash}{ecd8a41a9cfd5a0aaa1d0f73dae068eb}
-      \strng{authornamehash}{ecd8a41a9cfd5a0aaa1d0f73dae068eb}
-      \strng{authorfullhash}{ee70a1cf66c25704e39b9efd378f98b3}
-      \strng{authorfullhashraw}{ee70a1cf66c25704e39b9efd378f98b3}
-      \field{extraname}{3}
-      \field{labelalpha}{Tor+22}
-      \field{sortinit}{T}
-      \field{sortinithash}{9af77f0292593c26bde9a56e688eaee9}
-      \field{extraalpha}{1}
-      \field{labelnamesource}{author}
-      \field{labeltitlesource}{title}
-      \field{journaltitle}{Journal of Artificial Intelligence Research}
-      \field{title}{Reward Machines: Exploiting Reward Function Structure in Reinforcement Learning}
-      \field{volume}{73}
-      \field{year}{2022}
-      \field{pages}{173\bibrangedash 208}
-      \range{pages}{36}
-      \verb{urlraw}
-      \verb https://www.cs.toronto.edu/~toryn/docs/ToroIcarteJAIR2022machines.pdf
-      \endverb
-      \verb{url}
-      \verb https://www.cs.toronto.edu/~toryn/docs/ToroIcarteJAIR2022machines.pdf
-      \endverb
-    \endentry
     \entry{icarte2022exploiting}{article}{}{}
       \name{author}{4}{}{%
         {{hash=4d8d1c1efefeb9c1757fc7d576c4cda8}{%
@@ -4129,11 +3954,10 @@
       \strng{authornamehash}{ecd8a41a9cfd5a0aaa1d0f73dae068eb}
       \strng{authorfullhash}{094a3c005dd2ba882d57c904b4869505}
       \strng{authorfullhashraw}{094a3c005dd2ba882d57c904b4869505}
-      \field{extraname}{4}
+      \field{extraname}{3}
       \field{labelalpha}{Tor+22}
       \field{sortinit}{T}
       \field{sortinithash}{9af77f0292593c26bde9a56e688eaee9}
-      \field{extraalpha}{2}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
       \field{journaltitle}{Journal of Artificial Intelligence Research}
@@ -4828,8 +4652,6 @@
       \endverb
     \endentry
   \enddatalist
-  \missing{meli2024learning}
-  \missing{silver2010monte}
 \endrefsection
 \endinput
 

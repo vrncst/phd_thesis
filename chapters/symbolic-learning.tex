@@ -22,7 +22,7 @@ Following the notion of labelling functions commonly employed in the Reward Mach
     \ell_{\mathcal{A}}:
     A \rightarrow \mathcal{H}(\mathcal{A}),
 \]
-where $\mathcal{H}(\mathcal{F})$ and $\mathcal{H}(\mathcal{A})$ denote the Herbrand bases of the corresponding symbolic vocabularies, as defined in Section~\ref{sec:background-asp}.
+where $\mathcal{H}(\mathcal{F})$ and $\mathcal{H}(\mathcal{A})$ denote the Herbrand bases of the corresponding symbolic vocabularies, as defined in Section~\ref{sec:background-asp}. For parameterised symbolic actions, we associate each predicate argument with a domain of admissible constants. Throughout the thesis, $\mathcal{H}(\mathcal{A})$ denotes the set of ground symbolic action atoms obtained by grounding action predicates over their respective argument domains.
 
 The feature labelling function $\ell_{\mathcal{F}}$ associates each environment state with a set of ground atoms describing its relevant properties, while the action labelling function $\ell_{\mathcal{A}}$ associates each executable action with a corresponding symbolic action atom. In the following, we assume that the symbolic vocabularies $\mathcal{F}$ and $\mathcal{A}$, together with their labelling functions, are known in advance. This does not require a complete symbolic description of the environment: $\mathcal{F}$ may contain only a subset of the predicates relevant to the task. The automatic discovery and grounding of symbolic predicates are treated as separate problems, outside the scope of the methods considered here.
 
@@ -101,7 +101,7 @@ A closer methodological precedent is the use of ILP to extract action-selection 
 
 \paragraph{Constructing learning examples from execution traces.}
 
-Consider an agent following a policy $\pi$ in an environment. During execution, the agent generates trajectories consisting of successive states, actions, and rewards. Let
+Consider an agent following a policy $\pi$ in an environment. During execution, the agent generates execution traces consisting of successive states, actions, and rewards. Let
 \[
     \tau =
     \langle
@@ -111,7 +111,7 @@ Consider an agent following a policy $\pi$ in an environment. During execution, 
         (s_{T-1},a_{T-1})
     \rangle
 \]
-denote the sequence of state-action pairs extracted from one such trajectory. The observed actions provide examples of the agent's decisions, while the corresponding states describe the environmental conditions under which those decisions were made.
+denote the sequence of state-action pairs extracted from one such execution trace. The observed actions provide examples of the agent's decisions, while the corresponding states describe the environmental conditions under which those decisions were made.
 
 Using the labelling functions introduced in Section~\ref{sec:learning-representations}, each state-action pair $(s_i,a_i)$ can be translated into a Context-Dependent Partial Interpretation (CDPI), as defined in Section~\ref{sec:background-ilasp}. In particular, we construct
 \[
@@ -179,15 +179,15 @@ Given a collection of execution traces, the corresponding learning examples are 
     =
     \langle B,S_M,E\rangle,
 \]
-following the formulation introduced in Section~\ref{sec:background-ilp}. Here, $E$ contains the CDPIs constructed from the observed state-action pairs, $B$ provides the additional knowledge about the environment that might be relevant for the learning task (in Doorkey this could be, for example, the size of the grid, or the number of keys), and $S_M$ defines the rules that may be included in the learned hypothesis.
+following the formulation introduced in Section~\ref{sec:background-ilp}. Here, $E$ contains the CDPIs constructed from the observed state-action pairs, $B$ provides the additional knowledge about the environment that might be relevant for the learning task (in DoorKey this could be, for example, the size of the grid, or the number of keys), and $S_M$ defines the rules that may be included in the learned hypothesis.
 
-TThe hypothesis space is restricted to rules whose heads represent action recommendations and whose bodies express conditions over environmental features from $\mathcal{F}$. The head predicates may belong to $\mathcal{A}$ or represent high-level action recommendations, provided that the background knowledge $B$ contains the rules required to translate them into primitive action atoms. The precise language bias depends on the domain and may constrain the predicates, variables, constants, and comparisons permitted in the learned rules. Background knowledge may additionally define auxiliary predicates, object types, and variable domains.
+The hypothesis space is restricted to rules whose heads represent action recommendations and whose bodies express conditions over environmental features from $\mathcal{F}$. The head predicates may belong to $\mathcal{A}$ or represent high-level action recommendations, provided that the background knowledge $B$ contains the rules required to translate them into primitive action atoms. The precise language bias depends on the domain and may constrain the predicates, variables, constants, and comparisons permitted in the learned rules. Background knowledge may additionally define auxiliary predicates, object types, and variable domains.
 
 For example, when learning the DoorKey policy, the hypothesis space may allow rules whose heads have the form $\mathit{pickup}(X)$ and whose bodies contain predicates such as $\mathit{key}(X)$, $\mathit{door}(Y)$, $\mathit{samecolor}(X,Y)$, and $\mathit{notcarrying}$. A possible hypothesis is the rule introduced in Section~\ref{sec:learning-representations}, which recommends collecting a key whose colour matches that of a door when the agent is not already carrying an object. The background knowledge translates this recommendation into primitive action atoms, allowing the hypothesis to be evaluated against the observed MDP actions specified in the learning examples.
 
 Once the task is defined, the learning procedure searches for a hypothesis $H\subseteq S_M$ that explains the examples when combined with the background knowledge and their respective contexts. 
 
-Under the semantics of positive CDPIs, this requires that, for each example $e_i\in E$, there exists an answer set
+Under the semantics of positive CDPIs, an example $e_i\in E$ is covered if there exists an answer set
 \[
     I \in
     \mathit{AS}(B\cup H\cup C_i)
@@ -198,6 +198,8 @@ such that
     \qquad
     e_i^{\mathrm{exc}}\cap I=\emptyset.
 \]
+
+While all hard examples must be covered, uncovered weighted examples contribute a penalty to the learning objective, as described in Section~\ref{sec:background-ilasp}.
 
 The induced hypothesis is therefore a collection of logical rules that accounts for the observed decisions through relationships expressed in the chosen symbolic vocabulary. Since several hypotheses may satisfy the same examples, inductive learning systems typically favour compact representations, for instance by minimising the number or complexity of the learned rules.
 
@@ -233,7 +235,7 @@ Event Calculus (EC) is a logical formalism for reasoning about events, their eff
 
 In this work, we adapt EC to represent temporally extended action recommendations by explicitly specifying continuation conditions rather than termination conditions. The representation is expressed in ASP and introduces a discrete temporal variable $t$, together with predicates specifying when an action recommendation is initiated, when it is maintained, and whether it holds at a given timestep.
 
-Let $\alpha\in\mathcal{H}(\mathcal{A})$ denote a ground symbolic action. We use $\mathit{init}(\alpha,t)$ to express that the action should be initiated at timestep $t$, and $\mathit{contd}(\alpha,t)$ to express that an already initiated action should continue at timestep $t$. The predicate $\mathit{holds}(\alpha,t)$ indicates that the action is recommended at that timestep.
+Let $\alpha\in\mathcal{H}(\mathcal{A})$ denote a ground symbolic action. We use $\mathit{init}(\alpha,t)$ to express that the action should be initiated at timestep $t$, and $\mathit{ctd}(\alpha,t)$ to express that an already initiated action should continue at timestep $t$. The predicate $\mathit{holds}(\alpha,t)$ indicates that the action is recommended at that timestep.
 
 The corresponding temporal relationships are expressed through the following rules:
 \[
@@ -244,7 +246,7 @@ The corresponding temporal relationships are expressed through the following rul
     \mathit{holds}(\alpha,t)
     &\leftarrow
     \mathit{holds}(\alpha,t-1),
-    \mathit{contd}(\alpha,t).
+    \mathit{ctd}(\alpha,t).
 \end{aligned}
 \]
 
@@ -252,7 +254,7 @@ The first rule establishes that an action becomes active when its initiation con
 
 This formulation adapts the persistence mechanism of Event Calculus to the representation of action recommendations. Rather than learning explicit termination conditions, we learn the conditions under which an action should continue. If the continuation condition is no longer satisfied, the action is no longer recommended unless its initiation condition is satisfied again.
 
-Unlike time-independent rules, this representation allows learned symbolic policy approximations to depend on both the current state representation and whether the same action was active at the previous timestep. Learning separate initiation and continuation conditions allows to distinguish between the conditions required to start an action and those required to maintain it. For example, an agent may require strong evidence of an object's location to start moving towards it, but continue moving even when the available evidence becomes less reliable.
+Unlike time-independent rules, this representation allows learned symbolic policy approximations to depend on both the current state representation and whether the same action was active at the previous timestep. Learning separate initiation and continuation conditions makes it possible to distinguish between the conditions required to start an action and those required to maintain it. For example, an agent may require strong evidence of an object's location to start moving towards it, but continue moving even when the available evidence becomes less reliable.
 
 Given this setting, this work focuses on macro-actions that correspond to consecutive repetitions of a single primitive action $a \in A$, rather than arbitrary sequences of primitive actions.
 
@@ -279,11 +281,13 @@ Consider a maximal segment of an execution trace
         \ldots,
         (b_n,\bar a)
     \rangle,
-    \qquad n>1,
+    \qquad n\geq1,
 \]
 in which the same MDP action $\bar a\in A$ is selected at $n$ consecutive timesteps. Let $\alpha = \ell_{\mathcal{A}}(\bar a)$ denote its symbolic representation.
 
-For each timestep $i\in\{1,\ldots,n\}$, we construct two Context-Dependent Partial Interpretations (CDPIs), corresponding to the initiation and continuation of symbolic actions:
+Since each learning context describes an individual timestep, the initiation and continuation predicates used in the learning task omit the temporal argument. This argument is introduced when the learned rules are combined with the persistence rules to generate macro-actions.
+
+For segments of length $n>1$, we construct two Context-Dependent Partial Interpretations (CDPIs) for each timestep $i\in\{1,\ldots,n\}$, corresponding to the initiation and continuation of symbolic actions:
 \[
     e_i^{\mathrm{init}}
     =
@@ -346,7 +350,9 @@ For both types of examples, the exclusion sets contain the atoms corresponding t
         \beta\neq\alpha
     \}.
 \]
-Thus, the selection of an action provides negative evidence for both the initiation and continuation of alternative actions, independently of its position within the trace segment.
+For segments of length $n>1$, the selection of an action provides negative evidence for both the initiation and continuation of alternative actions, independently of its position within the trace segment.
+
+For segments of length $n=1$, only the initiation example $e_1^{\mathrm{init}}$ is constructed, following the same definition of the inclusion and exclusion sets. No continuation example is generated, since the observed action is not repeated.
 
 \paragraph{An example in RockSample.}
 
@@ -362,13 +368,13 @@ Consider the RockSample domain introduced in Section~\ref{sec:experimental-domai
 The symbolic representations of the two belief states include the atoms
 \[
 \begin{aligned}
-    \mathit{deltaX}(r_2,2)
+    \mathit{delta\_x}(r_2,2)
         &\in \ell_{\mathcal{F}}(b_1),\\
-    \mathit{deltaX}(r_2,1)
+    \mathit{delta\_x}(r_2,1)
         &\in \ell_{\mathcal{F}}(b_2),
 \end{aligned}
 \]
-where $\mathit{deltaX}(R,D)$ denotes the relative horizontal position $D$ of rock $R$ with respect to the agent.
+where $\mathit{delta\_x}(R,D)$ denotes the relative horizontal position $D$ of rock $R$ with respect to the agent.
 
 The first belief-action pair generates an initiation example with $\mathit{init}(\mathit{east})$ in its inclusion set, while the second generates a continuation example with $\mathit{ctd}(\mathit{east})$ in its inclusion set. At both timesteps, the initiation and continuation atoms corresponding to all other actions are included in the respective exclusion sets. From multiple such trace segments, the learner may derive different conditions for initiating and continuing eastward movement, based on the relative positions of the rocks and their estimated values.
 
@@ -376,9 +382,9 @@ The first belief-action pair generates an initiation example with $\mathit{init}
 
 Once the hypothesis $H_{\mathrm{temp}}$ has been learned, it is combined with the temporal persistence rules and a symbolic representation of action effects, derived from the POMDP transition model. The latter allows us to reason about how the features relevant to the learned rules change following the execution of an action.
 
-Given an initial belief state, a macro-action can be generated by computing an answer set of the resulting ASP program. The initiation rules determine which actions can be selected initially, while the continuation rules are evaluated against the predicted evolution of the symbolic features to determine the length of the macro-action.
+Given an initial belief state, a macro-action can be generated by computing an answer set of the resulting ASP program. The initiation rules determine which actions can be selected initially, while the continuation rules are evaluated against the predicted evolution of the symbolic features. The macro-action terminates as soon as its continuation condition is no longer satisfied, even if the initiation condition still holds. In this case, a new macro-action corresponding to the same primitive action may subsequently be initiated. The length of a macro-action is therefore not specified in advance but is determined using the transition model and the learned continuation conditions.
 
-In~\cite{veronese2025macro}, the learned macro-actions are integrated into two online POMDP solvers, POMCP~\cite{silver2010monte} and DESPOT~\cite{ye2017despot}, following the integration strategies proposed by Meli et al.~\cite{meli2024learning} for time-independent logical policies. Since these integrations are adaptations of existing methods, their implementation is not discussed in this thesis. They are used to evaluate the effectiveness of the learned macro-actions in guiding sequential decision-making, with the experimental results presented in Section~\ref{sec:learning-evaluation}.
+In~\cite{veronese2025macro}, the learned macro-actions are integrated into two online POMDP solvers, POMCP~\cite{silver2010montecarlo} and DESPOT~\cite{ye2017despot}, following the integration strategies proposed by Meli et al.~\cite{meli2024guidance} for time-independent logical policies. Since these integrations are adaptations of existing methods, their implementation is not discussed in this thesis. The applicability of the learned macro-actions is discussed in Section~\ref{sec:learning-evaluation}, while the detailed evaluation of their integration into POMDP solvers is reported in the original publication~\cite{veronese2025macro}.
 
 
 \section{Online Learning of Symbolic Policies}
@@ -386,13 +392,13 @@ In~\cite{veronese2025macro}, the learned macro-actions are integrated into two o
 
 The approaches discussed so far learn symbolic policy representations from previously collected execution traces. However, during reinforcement learning, the agent's policy changes as it acquires experience, and the learned rules may no longer describe its behaviour accurately. This section therefore investigates how symbolic policy representations can be learned and refined during RL training by periodically constructing and solving new ILP tasks from the agent's experience.
 
-The online acquisition of symbolic knowledge should be distinguished from its use in online planning. The logical heuristics proposed by Mazzi et al.~\cite{mazzi2023learning} and Meli et al.~\cite{meli2024guidance}, for instance, are learned offline and subsequently used to guide online POMDP solvers. Other approaches interleave inductive learning with reinforcement learning to acquire symbolic representations of the task. Furelos-Blanco et al.~\cite{furelosblanco2021induction} interleave RL with the induction of subgoal automata, whose structure is revised when new execution traces are inconsistent with the current hypothesis. Subsequent work extends the induction of reward machines to hierarchical representations~\cite{furelosblanco2023hierarchies}, learning from noisy execution traces~\cite{parac2024learning}, and first-order logical representations~\cite{ardon2025form}. ILP has also been used to learn symbolic policies: Mitchener et al.~\cite{mitchener2022detect} learn an ASP meta-policy for selecting among pre-trained RL options. In contrast, we focus on learning logical rules describing the selection of primitive actions as the RL policy evolves.
+The online acquisition of symbolic knowledge should be distinguished from its use in online planning. Mazzi et al.~\cite{mazzi2023learning} and Meli et al.~\cite{meli2024guidance} learn logical heuristics offline and subsequently use them to guide online POMDP solvers. As discussed in Section~\ref{sec:background-nesy-learning}, other approaches interleave RL with the induction of symbolic task representations, including subgoal automata~\cite{furelosblanco2021induction} and related reward machine extensions~\cite{furelosblanco2023hierarchies,parac2024learning,ardon2025form}. ILP has also been used to learn symbolic meta-policies for selecting among previously acquired skills~\cite{mitchener2022detect}. Our approach learns logical rules for selecting primitive actions as the RL policy evolves.
 
 In~\cite{veronese2025online}, the learning procedure introduced in Section~\ref{sec:learning-experience} is integrated into approximate Q-learning. At regular intervals during training, a new ILP task is constructed from the experience collected by the agent and solved to obtain an updated symbolic policy. The refinement of the symbolic policy is achieved by updating the learning examples rather than by incrementally modifying the previously learned rules. The resulting symbolic policy is used to guide subsequent exploration, as discussed in Chapter~\ref{ch:symbolic-guidance}. 
 
 \paragraph{Iterative acquisition of symbolic knowledge.}
 
-During RL training, the agent collects execution traces while updating its value-function approximation. We divide training into iterations, each consisting of a reinforcement learning phase followed by a symbolic learning phase. Let $k$ index these iterations and let $\mathcal{D}_k$ denote the batch of trajectories collected during the $k$-th reinforcement learning phase.
+During RL training, the agent collects execution traces while updating its value-function approximation. We divide training into iterations, each consisting of a reinforcement learning phase followed by a symbolic learning phase. Let $k$ index these iterations and let $\mathcal{D}_k$ denote the batch of execution traces collected during the $k$-th reinforcement learning phase.
 
 At each iteration, a collection $\mathcal{R}_k$ of execution traces is selected from the experience accumulated up to that point. The corresponding set of ILP examples $E_k$ is constructed using the labelling functions introduced in Section~\ref{sec:learning-representations} and the procedure described in Section~\ref{sec:learning-experience}.
 
@@ -409,36 +415,15 @@ The rules in $H_k$ are made available to the agent during the subsequent reinfor
 
 \paragraph{Updating the learning task.}
 
-To limit the number of examples processed at each symbolic learning iteration, only a subset of the execution traces collected during training is retained. Following~\cite{veronese2025online}, after each reinforcement learning phase, the newly collected trajectories $\mathcal{D}_k$ are combined with the previously retained trajectories $\mathcal{R}_{k-1}$. The trajectories are ranked according to their episodic return, and at most $\sigma$ trajectories with the highest returns are retained in $\mathcal{R}_k$. This strategy limits the size of the learning task while prioritising examples of successful behaviour.
+To limit the number of examples processed at each symbolic learning iteration, only a subset of the execution traces collected during training is retained. Following~\cite{veronese2025online}, after each reinforcement learning phase, the newly collected execution traces $\mathcal{D}_k$ are combined with the previously retained traces $\mathcal{R}_{k-1}$. The traces are ranked according to their episodic return, and at most $\sigma$ episodes with the highest returns are retained in $\mathcal{R}_k$. This strategy limits the size of the learning task while prioritising examples of successful behaviour.
 
-The retained trajectories are converted into weighted Context-Dependent Partial Interpretations (WCDPIs) following the procedure described in Section~\ref{sec:learning-experience}. Each example is assigned a weight equal to the return of the trajectory from which it is extracted, with negative returns clipped to zero. As discussed in Section~\ref{sec:background-ilasp}, weighted examples associate a penalty with incorrect coverage. This allows us to prioritise the coverage of examples extracted from trajectories with higher returns.
+The retained execution traces are converted into weighted CDPIs following the procedure described in Section~\ref{sec:learning-experience}. Each example is assigned a weight given by the discounted return of the execution trace from which it is extracted, rounded to the nearest integer. When negative rewards are present, the rewards are rescaled to obtain non-negative weights. As discussed in Section~\ref{sec:background-ilasp}, weighted examples associate a penalty with incorrect coverage, allowing us to prioritise examples extracted from execution traces with higher returns.
 
-During RL training, the collected traces contain both exploratory actions and actions selected according to the current value-function approximation. Consequently, examples with the same symbolic context may specify different actions. The use of weighted examples allows FastLAS to learn a hypothesis in the presence of such inconsistencies, giving greater importance to decisions observed in higher-return trajectories.
+During RL training, the collected traces contain both exploratory actions and actions selected according to the current value-function approximation. Consequently, examples with the same symbolic context may specify different actions. The use of weighted examples allows FastLAS to learn a hypothesis in the presence of such inconsistencies, giving greater importance to decisions observed in higher-return episodes.
 
 In~\cite{veronese2025online}, the first hypothesis is learned after the initial training episode, making symbolic knowledge available from the early stages of training. Subsequent hypotheses are learned at regular intervals.
 
-\paragraph{An example in Pac-Man.}
-
-Consider the Pac-Man domain introduced in Section~\ref{sec:experimental-domains}. The agent navigates through a maze, collecting food pellets and power capsules while avoiding ghosts. The symbolic representation used in~\cite{veronese2025online} includes predicates describing the presence of walls and the distances of food pellets, ghosts, and power capsules in different directions. The symbolic actions are represented by atoms of the form $\mathit{move}(Dir)$, where $Dir$ denotes a movement direction. Distance comparisons are expressed through predicates such as $\mathit{food\_dist\_leq}(Dir,Dist,D)$, indicating that food in direction $Dir$ is at a distance $Dist \leq D$ from the agent.
-
-After the first training episode, the learner may induce the following rule:
-
-\begin{verbatim}
-move(Dir) :-
-    food_dist_leq(Dir,Dist,1).
-\end{verbatim}
-
-The rule recommends moving in a direction where food is located within one step of the agent. As further experience is collected, the learner may identify additional conditions under which movement in a particular direction is preferable. For instance, the final hypothesis reported for the smaller Pac-Man environment in~\cite{veronese2025online} contains the following rules:
-
-\begin{verbatim}
-move(Dir) :-
-    food_dist_leq(Dir,Dist,1).
-
-move(Dir) :-
-    caps_dist_leq(Dir,Dist,1).
-\end{verbatim}
-
-In this case, the final hypothesis retains the initial preference for moving towards nearby food and introduces an analogous preference for power capsules. Note that although the initial hypothesis is a subset of the final one in this example, the learning procedure does not impose this constraint on successive hypotheses.
+\paragraph{An example in Pac-Man.} Consider the Pac-Man domain introduced in Section~\ref{sec:experimental-domains}. The symbolic representation used in~\cite{veronese2025online} includes predicates describing the presence of walls and the distances of food pellets, ghosts and power capsules in different directions. The symbolic actions are represented by atoms of the form $\mathit{move}(Dir)$, where $Dir$ denotes a movement direction. Distance comparisons are expressed through predicates such as $\mathit{food\_dist\_leq}(Dir,Dist,D)$, indicating that food in direction $Dir$ is at a distance $Dist\leq D$ from the agent. These predicates allow the learner to express action-selection conditions in terms of the relative positions of objects. The hypotheses acquired during RL training are discussed in Section~\ref{sec:learning-evaluation}.
 
 \paragraph{Integration with reinforcement learning.}
 
@@ -448,66 +433,219 @@ In~\cite{veronese2025online}, the symbolic policy learned at each iteration is u
 \section{Experimental Validation and Discussion}
 \label{sec:learning-evaluation}
 
-We summarise the experimental results presented in~\cite{veronese2025macro,veronese2025online}, focusing on the acquisition of symbolic policy representations, their applicability across different environmental configurations, and the computational cost of learning and exploiting them.
+We investigate the acquisition of logical policy representations in the experimental settings considered in~\cite{veronese2025macro,veronese2025online}. The evaluation focuses on two aspects of symbolic policy learning: the acquisition of initiation and continuation conditions for temporally extended actions, and the refinement of logical action-selection rules during reinforcement learning. In the latter case, we also evaluate the effect of the acquired knowledge on RL training and the computational cost of repeatedly learning and exploiting symbolic policies.
 
 \subsection{Learning Persistent Macro-Actions}
 
-The learning procedure introduced in Section~\ref{sec:learning-temporal} is evaluated in RockSample and Pocman~\cite{veronese2025macro}. Execution traces are collected using POMCP in relatively simple configurations of the two domains: $12\times12$ grids with four rocks in RockSample and a $10\times10$ grid with two ghosts in Pocman. The learned theories are subsequently evaluated in larger environments with more rocks or ghosts and, in Pocman, under different conditions of ghost aggressiveness and food availability.
+The learning procedure introduced in Section~\ref{sec:learning-temporal} is evaluated in RockSample and Pocman~\cite{veronese2025macro}. In both domains, execution traces are generated using POMCP with $2^{15}$ simulations and an equal number of particles for belief approximation. Traces achieving a discounted return above the average are selected to construct the ILP learning examples. The experiments investigate whether initiation and continuation rules can be acquired from experience collected in relatively simple environmental configurations and subsequently applied in more challenging settings.
 
-The learned macro-actions are used as heuristics in POMCP and DESPOT, following the integration strategies proposed by Meli et al.~\cite{meli2024guidance}. Their performance is compared with that of time-independent logical heuristics and handcrafted heuristics in terms of discounted return and computational time per decision step.
+\paragraph{RockSample.} The execution traces used for learning are collected in $12\times12$ grids containing four rocks, whose positions and values are randomly initialised. The symbolic feature vocabulary includes the following predicates:
+\begin{itemize}
+    \item \texttt{dist(R,D)}, representing the Manhattan distance \texttt{D} between the agent and rock \texttt{R};
+    \item \texttt{delta\_x(R,D)} and \texttt{delta\_y(R,D)}, representing the relative horizontal and vertical positions of rock \texttt{R} with respect to the agent, respectively;
+    \item \texttt{guess(R,V)}, representing the estimated probability \texttt{V}, expressed as a percentage, that rock \texttt{R} is valuable.
+\end{itemize}
 
-Figure~\ref{fig:temporal-rocksample} reports the results obtained in RockSample. The temporal heuristics achieve returns comparable to those obtained using time-independent logical heuristics while reducing the computational time required by POMCP. In DESPOT, the two learned representations yield comparable performance in terms of both discounted return and computational time.
+The hypothesis space also allows comparisons between numerical variables and constants. Although the symbolic action vocabulary includes movement, checking and sampling actions, temporal rules are learned only for the four movement directions, as these are the actions whose consecutive execution sequences have an average length greater than one.
 
-\begin{figure}
+The learned theories associate movement directions with the relative positions and estimated values of rocks. For instance, the following rules describe the initiation and continuation of eastward movement:
+
+\begin{lstlisting}
+init(east) :-
+    delta_y(R,D1), delta_x(R,D2), guess(R,V),
+    V > 70, D1 < 1, D2 > 0.
+
+ctd(east) :-
+    delta_y(R,D1), delta_x(R,D2), guess(R,V),
+    V > 70, D1 < 1, D2 > 0.
+\end{lstlisting}
+
+In this case, the learner identifies the same conditions for initiating and continuing the action. Eastward movement is recommended when a rock satisfying the relative position conditions has an estimated probability of being valuable greater than $70\%$. Although the two rules have identical bodies, a macro-action can be generated by repeatedly evaluating the continuation condition against the predicted evolution of the symbolic features.
+
+For northward movement, instead, the learned initiation and continuation conditions differ:
+
+\begin{lstlisting}
+init(north) :-
+    dist(R,D1), delta_y(R,D2), guess(R,V),
+    V > 60, D1 > 1, D2 > 0.
+
+ctd(north) :-
+    dist(R,D1), delta_y(R,D2), guess(R,V),
+    V > 50, D1 < 3, D2 > 0.
+\end{lstlisting}
+
+The initiation rule recommends moving north when a rock located to the north of the agent has an estimated probability of being valuable greater than $60\%$ and is at a Manhattan distance greater than one. The continuation rule instead allows movement to persist at shorter distances and with a lower estimated probability of the rock being valuable. The two rules therefore capture different conditions for initiating movement and maintaining it as the agent approaches a rock.
+
+Consider, for instance, a rock located three cells directly north of the agent, with an estimated probability of being valuable of $70\%$. The initiation condition is satisfied in the initial belief state. Assuming that this probability remains unchanged during movement, the continuation condition is satisfied when the distance decreases to two and subsequently to one. Once the agent reaches the rock, its relative vertical position becomes zero and neither rule is satisfied for that rock. Assuming that no other rock satisfies the conditions for northward movement, the resulting macro-action consists of three consecutive movements, although its length is not explicitly specified in the learned theory.
+
+The learned rules refer to rock properties and relative positions rather than to specific rock identifiers or absolute coordinates. Consequently, the same rules can be evaluated in grids of different sizes and with different numbers of rocks without modifying the learned hypothesis.
+
+\paragraph{Pocman.} The execution traces used for learning are collected in a $10\times10$ grid containing two ghosts. When their distance from the agent is less than four, ghosts chase it with a probability of $75\%$, while each cell not occupied by a wall initially contains a food pellet with a probability of $50\%$.
+
+The symbolic representation describes the information available in the agent's belief state through the following predicates:
+\begin{itemize}
+    \item \texttt{food(C,D,V)}, representing the estimated probability \texttt{V} of finding food within Manhattan distance \texttt{D} in direction \texttt{C};
+    \item \texttt{ghost(C,D,V)}, representing the corresponding probability of finding a ghost;
+    \item \texttt{wall(C)}, indicating the presence of a wall in direction \texttt{C}.
+\end{itemize}
+
+Probabilities are discretised as percentages in $\{0,10,\ldots,100\}$, and directions correspond to the four cardinal directions. Symbolic actions are represented by atoms of the form \texttt{move(C)}.
+
+The learning procedure produces the following temporal rules:
+
+\begin{lstlisting}
+init(move(C)) :-
+    food(C,D1,V1), V1 > 30, D1 < 4,
+    ghost(C,D2,V2), V2 < 80, D2 < 6,
+    not wall(C).
+
+ctd(move(C)) :-
+    food(C,D1,V1), V1 > 30, D1 < 4,
+    ghost(C,D2,V2), V2 < 80, D2 < 6,
+    not wall(C).
+\end{lstlisting}
+
+The rules combine information about the availability of food, the estimated presence of ghosts and the presence of walls. Movement is recommended in directions where nearby food is sufficiently likely to be present, the estimated probability of finding a ghost satisfies the specified conditions, and no wall is present in the immediate direction of movement.
+
+As in the rules for eastward movement in RockSample, the learned initiation and continuation conditions coincide. The length of the resulting macro-action depends on how the corresponding symbolic features evolve during the predicted execution. For instance, movement in a given direction may cease to be recommended when a wall is reached or when the conditions concerning the presence of food or ghosts are no longer satisfied.
+
+The learned theory does not explicitly depend on the number of ghosts or the dimensions of the maze. Furthermore, it expresses action preferences in terms of estimated probabilities rather than assuming a particular probability of food availability or ghost aggressiveness. The same theory can therefore be evaluated under different environmental configurations.
+
+\paragraph{Coverage of the learning examples.} To assess how well the learned theories account for the learning examples, we compute the coverage ratio as
+\[
+    \operatorname{cov}(H,E) = \frac{|E|-n_{\mathrm{ce}}(H,E)}{|E|},
+\]
+where $E$ is the set of learning examples and $n_{\mathrm{ce}}(H,E)$ is the number of uncovered examples, returned as counterexamples by ILASP for the learned hypothesis $H$. The coverage ratio thus measures the proportion of learning examples correctly covered by the hypothesis.
+
+Table~\ref{tab:temporal-coverage} reports the coverage of the learned temporal theories for the four movement directions in RockSample, together with the coverage of the time-independent theories learned by Meli et al.~\cite{meli2024guidance}.
+
+\begin{table}[t]
     \centering
-    \includegraphics[width=0.32\linewidth]{images/pomcp/ret_size_8rocks.png}
-    \includegraphics[width=0.32\linewidth]{images/pomcp/ret_part_8rocks.png}
-    \includegraphics[width=0.32\linewidth]{images/despot/ret_full_8rocks.png}
-    \\
-    \includegraphics[width=0.32\linewidth]{images/pomcp/tps_size_8rocks.png}
-    \includegraphics[width=0.32\linewidth]{images/pomcp/tps_part_8rocks.png}
-    \includegraphics[width=0.32\linewidth]{images/despot/tps_full_8rocks.png}
-    \caption{Discounted return and computational time per decision step in RockSample, varying the grid size and the number of simulations. Results from~\cite{veronese2025macro}.}
-    \label{fig:temporal-rocksample}
-\end{figure}
+    \begin{tabular}{lcc}
+        \hline
+        Action & Time-independent theory & Temporal theory \\
+        \hline
+        North & $65\%$ & $96\%$ \\
+        East  & $57\%$ & $89\%$ \\
+        South & $65\%$ & $83\%$ \\
+        West  & $73\%$ & $99\%$ \\
+        \hline
+    \end{tabular}
+    \caption{Coverage of the learning examples by the time-independent and temporal theories in RockSample. Results from~\cite{veronese2025macro}.}
+    \label{tab:temporal-coverage}
+\end{table}
 
-%TODO add pocman results
-Similar computational benefits are observed in Pocman when using POMCP, particularly in larger environments. The results obtained with DESPOT also show that temporal heuristics can improve discounted return over time-independent logical heuristics, although their relative performance depends on the experimental configuration.
+The temporal theories achieve higher coverage for all four movement directions, with differences ranging from $18$ to $32$ percentage points. These results show that the temporal theories account for a large proportion of the examples constructed to describe action initiation and continuation. However, since the temporal and time-independent formulations differ in both their symbolic representations and the construction of their learning examples, the reported differences cannot be attributed exclusively to the introduction of temporal conditions.
 
-These experiments show that the learned initiation and continuation rules can generate useful macro-actions beyond the environmental configurations in which they were acquired. In particular, their relational formulation allows the same theories to be applied without further symbolic learning when the size of the environment or the number of objects changes. A detailed analysis of the planning performance is provided in~\cite{veronese2025macro}.
+In Pocman, the learned temporal theory achieves a coverage ratio of $75\%$. In both domains, coverage is computed over the examples used for induction and therefore measures the consistency of the learned hypotheses with their learning examples rather than their ability to generalise to unseen execution traces.
+
+\paragraph{Applicability of the learned macro-actions.} The experiments reported in~\cite{veronese2025macro} also evaluate the learned temporal theories as heuristics in POMCP and DESPOT, following the integration strategies proposed by Meli et al.~\cite{meli2024guidance}. The theories are evaluated without further symbolic learning in larger RockSample grids containing eight rocks and in Pocman configurations with larger grids, more ghosts and different conditions of ghost aggressiveness and food availability.
+
+The results show that the learned temporal theories can provide useful guidance outside the configurations in which they were acquired. In particular, the use of macro-actions reduces the frequency with which symbolic recommendations need to be computed, leading to a reduction in computational time in POMCP compared with time-independent logical heuristics. The effect on discounted return and the computational benefits observed in DESPOT depend on the experimental configuration. Since the integration with POMDP solvers is not a contribution of this thesis, we refer to~\cite{veronese2025macro} for the detailed evaluation of planning performance.
 
 \subsection{Online Acquisition of Symbolic Policies}
 
-The online learning procedure introduced in Section~\ref{sec:learning-online} is evaluated in two Pac-Man environments of increasing complexity, using approximate Q-learning as reinforcement learning method~\cite{veronese2025online}. Training consists of $20\,000$ episodes divided into batches of $100$ episodes, with results averaged over five random seeds. The number of trajectories retained for symbolic learning is bounded by $\sigma=5$ in the smaller $18\times9$ grid and $\sigma=3$ in the larger one ($25\times26$).
+\paragraph{Experimental settings.} The online learning procedure introduced in Section~\ref{sec:learning-online} is evaluated in two Pac-Man environments of increasing complexity, using approximate Q-learning as the reinforcement learning algorithm~\cite{veronese2025online}. The smaller environment consists of an $18\times9$ grid containing two ghosts and two power capsules, while the larger environment consists of a $25\times26$ grid containing four ghosts and four power capsules.
 
-In both environments, the agent acquires useful logical rules from its first training episode. As discussed in Section~\ref{sec:learning-online}, subsequent hypotheses incorporate additional action preferences as more experience becomes available. The ILP tasks contain approximately $650$ weighted examples on average, with a fixed hypothesis space of $226$ candidate rules.
+Training consists of $20\,000$ episodes divided into batches of $100$ episodes, with results aggregated over five random seeds. Both standard approximate Q-learning (ApproxQ) and its neurosymbolic extension (NeuroQ) use a learning rate $\alpha=0.2$, a discount factor $\gamma=0.8$ and an exploration probability $\epsilon=0.05$. The number of execution traces retained for symbolic learning is bounded by $\sigma=5$ in the smaller environment and $\sigma=3$ in the larger one, where episodes tend to be longer.
 
-Figure~\ref{fig:online-convergence} shows the evolution of the learned hypotheses during training, measured using a normalised Hamming distance over the literals appearing in rule bodies. Most changes occur during the early stages of training, although variations between hypotheses persist in the larger environment for one of the considered seeds. The stability of the learned rules does not necessarily imply convergence of the underlying RL policy. The relationship between symbolic policy approximations and agent behaviour is investigated further in Chapter~\ref{ch:explainability}.
+The symbolic vocabulary is the one introduced in Section~\ref{sec:learning-online}, describing walls and distances to food pellets, power capsules and ghosts. In both environments, the hypothesis space consists of $226$ candidate rules and remains fixed throughout training. Each ILP task solved by FastLAS contains approximately $650$ weighted CDPIs on average.
+
+\paragraph{Acquisition and refinement of symbolic policies.} A first logical hypothesis is acquired after the initial training episode, allowing symbolic recommendations to be exploited from the early stages of RL training. In the smaller environment, the following rule is learned:
+
+\begin{lstlisting}
+move(Dir) :-
+    food_dist_leq(Dir,Dist,1).
+\end{lstlisting}
+
+The rule captures a preference for moving towards nearby food, although the agent has collected only a single episode of experience. Similar rules are acquired in the larger environment, with variations depending on the training seed, such as the inclusion of a condition concerning the absence of a wall in the corresponding direction.
+
+As training progresses, the learner acquires additional action preferences. The final hypothesis reported for the smaller environment contains two rules:
+
+\begin{lstlisting}
+move(Dir) :-
+    food_dist_leq(Dir,Dist,1).
+
+move(Dir) :-
+    caps_dist_leq(Dir,Dist,1).
+\end{lstlisting}
+
+The preference acquired after the first training episode is retained, while the second rule introduces an analogous preference for nearby power capsules. Although the initial hypothesis is a subset of the final one in this case, the learning procedure does not impose this constraint on successive hypotheses.
+
+In the larger environment, the learned hypothesis contains additional conditions:
+
+\begin{lstlisting}
+move(Dir) :-
+    caps_dist_leq(Dir,Dist,1).
+
+move(Dir) :-
+    food_dist_leq(Dir,Dist,1).
+
+move(Dir) :-
+    not wall(Dir), food_dist_leq(Dir,Dist,2).
+
+move(Dir) :-
+    ghost_dist_geq(Dir,Dist,4).
+\end{lstlisting}
+
+In addition to the preferences acquired in the smaller environment, the rules describe movement towards food at a greater distance when no wall is present in the corresponding direction, and movement in directions where ghosts are sufficiently distant. The same symbolic vocabulary and hypothesis space thus allow the acquisition of different sets of rules depending on the experience collected by the agent.
+
+These results also illustrate the partial nature of the learned policies. Each rule specifies a sufficient condition for recommending a particular movement direction, without defining all the conditions that determine whether the corresponding action is appropriate. Multiple rules may recommend different actions in the same state, and the absence of a recommendation does not prevent an action from being selected by the RL agent.
+
+\paragraph{Evolution of the learned hypotheses.} Figure~\ref{fig:online-convergence} shows the evolution of the learned hypotheses during training. In~\cite{veronese2025online}, we compute the Hamming distance between consecutive hypotheses $H_{k-1}$ and $H_k$, considering differences between the literals in their rule bodies. The comparison preserves the association between literals and their corresponding rules but is independent of both the ordering of rules within a hypothesis and the ordering of literals within each rule body. The distance is normalised by the number of literals in the final hypothesis.
 
 \begin{figure}[t]
     \centering
     \includegraphics[width=.49\textwidth]{images/online_learning/mediumClassic_softBias_hamming.png}
     \includegraphics[width=.49\textwidth]{images/online_learning/originalClassic_softBias_hamming.png}
-    \caption{Evolution of the learned symbolic hypotheses during RL training in the two Pac-Man environments, measured using normalised Hamming distance. Results from~\cite{veronese2025online}.}
+    \caption[Evolution of online learned symbolic hypotheses]{Normalised Hamming distance between consecutive logical hypotheses learned during RL training in the $18\times9$ (left) and $25\times26$ (right) Pac-Man environments. Results from~\cite{veronese2025online}.}
     \label{fig:online-convergence}
 \end{figure}
 
-Figure~\ref{fig:online-pacman} reports the discounted returns obtained when the learned rules are used to guide exploration. The improvement over standard approximate Q-learning shows that symbolic knowledge acquired during training can be useful even before the RL policy has converged.
+In both environments, the largest variations in the learned hypotheses occur within the first $70$ of the $200$ training batches. In the smaller environment, the hypotheses subsequently stabilise, whereas variations persist in the larger environment for one of the considered seeds. In the latter case, the learner alternates between hypotheses that differ in the presence of the rule recommending movement towards food within one step. Both hypotheses retain the rule concerning movement towards food within two steps in the absence of a wall.
+
+Although the two hypotheses are syntactically different, they express similar action preferences in contexts where the conditions of the two food-related rules overlap. This illustrates a limitation of comparing logical policy representations exclusively in terms of their syntactic structure. Different sets of rules may describe similar behaviours, an aspect that motivates the distinction between syntactic and semantic distances introduced in Chapter~\ref{ch:explainability}.
+
+Furthermore, the stabilisation of the learned hypotheses does not necessarily imply convergence of the underlying RL policy. The learner operates on a limited set of selected execution traces, and changes in the agent's behaviour may not be captured by the available symbolic representation.
+
+\paragraph{Effect of symbolic knowledge on RL training.} The learned hypotheses are exploited to guide exploration during approximate Q-learning, using the integration mechanism described in Chapter~\ref{ch:symbolic-guidance}. Since symbolic recommendations influence the actions selected during training, they also influence the experience from which subsequent hypotheses are learned.
+
+Figure~\ref{fig:online-pacman} reports the discounted returns obtained by ApproxQ and NeuroQ. In both environments, the introduction of symbolic guidance leads to higher returns from the early stages of training. The improvement persists throughout training and is particularly pronounced in the larger environment. These results show that logical rules acquired from a limited amount of experience can provide useful guidance even before the RL policy has converged.
 
 \begin{figure}[t]
     \centering
     \includegraphics[width=.49\textwidth]{images/online_learning/mediumClassic_softBias.png}
     \includegraphics[width=.49\textwidth]{images/online_learning/originalClassic_softBias.png}
-    \caption{Average discounted return during training in the two Pac-Man environments, comparing standard approximate Q-learning (ApproxQ) and its neurosymbolic extension (NeuroQ). Results from~\cite{veronese2025online}.}
+    \caption[NeuroQ training performance in Pac-Man]{Average discounted return during training for standard approximate Q-learning (ApproxQ) and its neurosymbolic extension (NeuroQ) in the $18\times9$ (left) and $25\times26$ (right) Pac-Man environments. Results from~\cite{veronese2025online}.}
     \label{fig:online-pacman}
 \end{figure}
 
-The acquisition and exploitation of symbolic knowledge introduce an additional computational cost. The average execution time per training batch increases from $4.77$ to $7.51$ seconds in the smaller environment and from $20.07$ to $25.78$ seconds in the larger one. Within the considered experimental settings, repeated rule induction is therefore computationally feasible throughout RL training.
+\paragraph{Computational cost.} The online acquisition and exploitation of symbolic knowledge introduce an additional computational cost due to both inductive learning and ASP reasoning. Table~\ref{tab:online-learning-times} reports the average execution time per training batch for ApproxQ and NeuroQ in the two environments.
+
+\begin{table}[t]
+    \centering
+    \begin{tabular}{lccc}
+        \hline
+        Environment & ApproxQ (s) & NeuroQ (s) & Relative increase \\
+        \hline
+        Pac-Man $18\times9$ & $4.77$ & $7.51$ & $57.4\%$ \\
+        Pac-Man $25\times26$ & $20.07$ & $25.78$ & $28.5\%$ \\
+        \hline
+    \end{tabular}
+    \caption{Average execution time per training batch for ApproxQ and NeuroQ in the two Pac-Man environments. Results from~\cite{veronese2025online}.}
+    \label{tab:online-learning-times}
+\end{table}
+
+Although the relative increase in execution time is smaller in the larger environment, the absolute computational overhead associated with the introduction of the symbolic component is greater. Note that the reported execution times include both RL training and symbolic learning and reasoning, without isolating their individual costs. An alternative is to acquire symbolic policies offline from experience collected in simpler task configurations and subsequently transfer them to more challenging instances. This avoids the need to repeatedly solve ILP tasks during training in the target environment while allowing the agent to exploit previously acquired policy approximations. This approach is investigated in Chapter~\ref{ch:symbolic-guidance}.
 
 \subsection{Discussion}
 
-The two approaches extend different aspects of symbolic policy learning: the first extends the hypothesis language to represent temporal dependencies between action recommendations, while the second allows symbolic policies to be learned and refined during RL training.
+The two approaches investigate different aspects of symbolic policy learning. The first extends the representation of action-selection rules by introducing separate conditions for initiating and maintaining primitive actions. The second investigates how time-independent logical policies can be acquired and refined during reinforcement learning, rather than relying exclusively on previously collected experience.
 
-Both approaches rely on predefined symbolic vocabularies and labelling functions. The information captured by the learned policies is therefore limited by the available features and the expressiveness of the hypothesis space. Moreover, generating macro-actions requires a symbolic representation of action effects, while the applicability of online symbolic learning depends on the computational cost of repeatedly solving ILP tasks.
+The experiments in RockSample and Pocman illustrate how temporal rules can describe persistent behaviours without explicitly specifying the length of the corresponding macro-actions. In particular, the rules learned for northward movement in RockSample show that the conditions under which an action is initiated need not coincide with those under which its execution is maintained. The coverage results show that the learned temporal theories are consistent with a large proportion of the learning examples, while their evaluation as planning heuristics demonstrates their applicability beyond the configurations in which they were acquired.
 
-The experimental results show that even partial symbolic policy representations can provide useful guidance in sequential decision-making. Their usefulness as heuristics, however, does not necessarily imply that they accurately describe the agent's policy. These two aspects are investigated separately in Chapter~\ref{ch:symbolic-guidance}, which addresses the exploitation of symbolic knowledge in RL, and Chapter~\ref{ch:explainability}, which addresses the evaluation of symbolic policy approximations.
+The experiments in Pac-Man show that useful action preferences can be acquired from the early stages of RL training and refined as the agent collects additional experience. The hypotheses learned in the two configurations also illustrate how different sets of rules can be acquired from the same hypothesis space. The improvement in training performance demonstrates the usefulness of the combined symbolic learning and guidance mechanism. However, the comparison with standard approximate Q-learning does not isolate the benefit of periodically refining the symbolic policy relative to exploiting a fixed set of logical rules.
+
+Both approaches rely on predefined symbolic vocabularies and labelling functions. The knowledge that can be acquired is therefore limited by the information retained in the symbolic representation and by the expressiveness of the hypothesis space. Generating macro-actions additionally requires a symbolic representation of action effects. In online symbolic learning, the computational cost of repeatedly solving ILP tasks motivates investigating whether knowledge acquired in simpler environments can be reused in more complex configurations without further symbolic learning. This requires integration mechanisms that can exploit transferred action preferences even when they provide only a partial description of the target policy.
+
+The usefulness of the acquired rules as heuristics does not necessarily imply that they accurately describe the policies from which they are learned. Chapter~\ref{ch:symbolic-guidance} investigates further mechanisms for exploiting partial symbolic policies in RL, while Chapter~\ref{ch:explainability} introduces quantitative methods for evaluating logical policy approximations and analysing the behaviour they describe.

@@ -10,11 +10,11 @@ This chapter presents the framework introduced in~\cite{veronese2026explaining},
 \section{Quantifying Policy Explainability}
 \label{sec:explanation-metrics}
 
-Several approaches to Explainable Reinforcement Learning (XRL) aim to provide interpretable representations of learned policies. These include the extraction of decision trees~\cite{bastani2018verifiable}, programmatic policy representations~\cite{verma2018programmatically}, and symbolic rules learned through ILP~\cite{hazra2023deep}. Other approaches summarise agent behaviour by identifying representative states or trajectories~\cite{amir2019summarizing,sequeira2020interestingness}. While these methods provide different ways of inspecting learned policies, the systematic evaluation of the resulting explanations remains an open problem.
+As discussed in Section~\ref{sec:background-xrl}, XRL approaches use decision trees~\cite{bastani2018verifiable}, programmatic policies~\cite{verma2018programmatically}, logical rules~\cite{hazra2023deep}, and representative states or trajectories~\cite{amir2019summarizing,sequeira2020interestingness} to make learned behaviour easier to inspect. Interpretability and fidelity are distinct properties. A compact representation may omit relevant aspects of the agent's behaviour, while a more faithful approximation may be harder to interpret.
 
-An important distinction is that between the interpretability of a representation and its fidelity to the original policy. A compact logical representation may be easy to inspect without accurately describing the agent's decisions. Conversely, a representation that closely reproduces observed behaviour may contain numerous rules or complex combinations of features, making it difficult to interpret. The availability of an interpretable policy representation therefore does not, by itself, establish the quality of the explanation.
+General frameworks such as LEAF~\cite{amparore2021trust} and Co-12~\cite{nauta2023anecdotal} consider properties such as fidelity, completeness, complexity and stability. In RL, Kohler et al.~\cite{kohler2025evaluating} propose computational measures of the simulatability of programmatic policy representations. Terra et al.~\cite{terra2026textual} evaluate rules extracted from textual explanations in terms of complexity, coverage, fidelity and performance when executed in the environment.
 
-The evaluation of explanations has traditionally considered properties such as comprehensibility, fidelity, completeness and stability. Recent frameworks, such as LEAF~\cite{amparore2021trust} and Co-12~\cite{nauta2023anecdotal}, have investigated more systematic approaches to evaluating these properties. However, quantitative evaluation in XRL introduces additional requirements related to the sequential nature of decision-making and the evolution of policies during training. For instance, agents achieving similar returns may follow different strategies, and different parts of a policy may stabilise at different stages of learning. In multi-agent settings, understanding the training process also requires examining the relationships between the policies of interacting agents.
+We extend the analysis of individual policy approximations by examining how the behaviour associated with each action changes during training, which symbolic features the rules use, and how well the rules generalise across task configurations. Agents with similar returns may follow different strategies, and the behaviours associated with different actions may stabilise at different stages of training. Comparing policy approximations across training checkpoints and across agents helps characterise these differences, including in settings where agents interact.
 
 To address these aspects, we introduce four quantitative metrics for logical policy approximations~\cite{veronese2026explaining}: activation rate, feature coverage, syntactic distance and semantic distance. Activation rate measures the correspondence between logical rules and observed action choices, while feature coverage quantifies the occurrence of symbolic features in the learned rules. Syntactic and semantic distances compare logical approximations in terms of their structure and the conclusions they derive, respectively. These metrics can be computed for individual actions or entire policy representations, supporting a more fine-grained analysis of agent behaviour than that provided by aggregate performance measures alone.
 
@@ -37,7 +37,7 @@ Unlike the symbolic policies employed in Chapter~\ref{ch:symbolic-guidance}, the
 \begin{figure}[tbp]
     \centering
     \includegraphics[width=\textwidth]{images/explainability/flowchart.png}
-    \caption{Overview of the framework for extracting and evaluating logical policy approximations from RL execution traces. Reproduced from~\cite{veronese2026explaining}.}
+    \caption[Framework for extracting and evaluating logical policy approximations]{Overview of the framework for extracting and evaluating logical policy approximations from RL execution traces. Reproduced from~\cite{veronese2026explaining}.}
     \label{fig:explanation-framework}
 \end{figure}
 
@@ -137,11 +137,11 @@ Finally, the activation rate of the complete logical policy approximation is def
 \end{equation}
 This measure quantifies the overall correspondence between the logical approximation and the observed behaviour of the agent. Equivalently, it can be expressed as a weighted average of the action-level activation rates, where the weight of each action is proportional to its frequency in the execution traces.
 
-Consider the logical policy approximation learned in the Intersection domain. A high activation rate for the rule associated with $\mathtt{slower}$ indicates that the agent frequently decelerates in situations where another vehicle is crossing the intersection within the specified distance threshold. Conversely, a lower activation rate for $\mathtt{idle}$ indicates that the corresponding rule captures a smaller proportion of the situations in which the agent maintains its current speed.
+Consider the logical policy approximation learned in the Intersection domain. A high activation rate for the rule associated with \texttt{slower} indicates that a large proportion of the agent's deceleration decisions occur when another vehicle is crossing the intersection within the specified distance threshold. Conversely, a lower activation rate for $\mathtt{idle}$ indicates that the corresponding rule captures a smaller proportion of the situations in which the agent maintains its current speed.
 
 Activation rate therefore provides information about the quality of individual parts of the logical approximation that may be concealed by its aggregate value. Tracking this metric during training allows us to investigate whether the behaviour associated with specific actions becomes more consistently represented as the agent learns. Moreover, evaluating the same rules over execution traces collected in different task configurations provides a means of assessing their generalisation.
 
-Importantly, activation rate measures the correspondence between symbolic recommendations and observed actions, independently of their optimality. It does not penalise the derivation of actions other than the one selected by the agent and therefore measures coverage of the observed behaviour rather than complete policy fidelity.
+Importantly, activation rate measures the correspondence between symbolic recommendations and observed actions, independently of their optimality. It does not penalise the derivation of actions other than the one selected by the agent and therefore measures coverage of the observed behaviour rather than complete policy fidelity. For instance, a hypothesis recommending every possible action in every context would achieve an activation rate of one, despite providing no information about the conditions under which individual actions are selected.
 
 \paragraph{Feature coverage.}
 
@@ -366,7 +366,7 @@ We consider three of the experimental domains introduced in Section~\ref{sec:exp
 \subsection{Experimental Settings}
 \label{subsec:explanation-settings}
 
-We consider the Intersection, RWARE and Simple Adversary domains introduced in Section~\ref{sec:experimental-domains}. For each domain, we define a symbolic representation of the information available to the agents and extract logical policy approximations at different training checkpoints.
+For each experimental domain, we define a symbolic representation of the information available to the agents and extract logical policy approximations at different training checkpoints. At each checkpoint, we construct an ILP task from the collected execution traces and solve it using ILASP, following the procedure introduced in Section~\ref{sec:learning-experience}. In the multi-agent domains, a separate logical policy approximation is learned for each agent.
 
 \paragraph{Intersection.}
 
@@ -376,11 +376,11 @@ The agent controls the speed of a vehicle approaching an intersection, with symb
     \item \texttt{obs\_is\_crossing(Id)} and \texttt{ego\_is\_crossing}, indicating whether another vehicle or the ego vehicle is crossing the intersection;
     \item \texttt{same\_lane(Id)} and \texttt{obs\_front(Id)}, indicating whether another vehicle occupies the same lane as the ego vehicle or is directly in front of it, respectively.
 \end{itemize}
-The variable \texttt{Id} ranges from 0 to 14, corresponding to the vehicle identifiers, while $\texttt{Dist}\in[0,100]$. Logical policy approximations are extracted from batches of 100 episodes collected throughout training. This setting allows us to illustrate the interpretation of the proposed metrics and the differences between syntactic and semantic convergence.
+The variable $Id$ ranges from $0$ to $14$, corresponding to the vehicle identifiers, while $Dist\in[0,100]$. We train a DQN agent for $4000$ training steps and extract logical policy approximations from batches of $100$ evaluation episodes collected throughout training. This setting allows us to illustrate the interpretation of the proposed metrics and the differences between syntactic and semantic convergence.
 
 \paragraph{RWARE.}
 
-The cooperative multi-agent experiments involve two agents operating in a partially observable warehouse environment. Each episode lasts 100 time steps, and each agent observes a $7\times7$ region centred on its position. A reward of 1 is received whenever a requested shelf is delivered to a goal cell. The symbolic action vocabulary is $\mathcal{A}=\{\mathtt{forward},\mathtt{left},\mathtt{right},\mathtt{load}\}$, where the action \texttt{load} also unloads a shelf if the agent is already carrying one.
+The cooperative multi-agent experiments involve two agents operating in a partially observable warehouse environment. Each episode lasts 100 timesteps, and each agent observes a $7\times7$ region centred on its position. A reward of 1 is received whenever a requested shelf is delivered to a goal cell. The symbolic action vocabulary is $\mathcal{A}=\{\mathtt{forward},\mathtt{left},\mathtt{right},\mathtt{load}\}$, where the action \texttt{load} also unloads a shelf if the agent is already carrying one.
 
 The symbolic feature vocabulary comprises the predicates:
 \begin{itemize}
@@ -391,7 +391,7 @@ The symbolic feature vocabulary comprises the predicates:
 \end{itemize}
 For the positional predicates, we define $\texttt{Dir}\in\{\mathtt{north},\mathtt{south},\mathtt{east},\mathtt{west}\}$ and $\texttt{Dist}\in\{0,\ldots,3\}$, consistently with the observation range of each agent.
 
-We train the agents in the \emph{Small} configuration, consisting of an $11\times10$ warehouse containing 32 shelves, two of which are simultaneously marked for delivery. Multi-Agent PPO (MAPPO) \cite{yu2022surprising} is implemented using the EPyMARL library~\cite{papoudakis2021benchmarking}, and training is performed for $3\cdot10^7$ time steps. The explainability metrics are computed on logical policy approximations extracted at different training checkpoints, and the results are aggregated over ten training seeds.
+We train the agents in the \emph{Small} configuration, consisting of an $11\times10$ warehouse containing 32 shelves, two of which are simultaneously marked for delivery. Multi-Agent PPO (MAPPO) \cite{yu2022surprising} is implemented using the EPyMARL library~\cite{papoudakis2021benchmarking}, and training is performed for $3\cdot10^7$ timesteps. The explainability metrics are computed on logical policy approximations extracted at different training checkpoints, and the results are aggregated over ten training seeds.
 
 An example of a rule extracted from one of the agents at the final training checkpoint is
 \begin{align*}
@@ -414,7 +414,7 @@ The symbolic action vocabulary is $\mathcal{A}=\{\mathtt{move\_up},\mathtt{move\
 \end{itemize}
 For the good agents, \texttt{agent\_0} represents the adversary and \texttt{landmark\_0} represents the target landmark. As in RWARE, $\texttt{Dir}\in\{\mathtt{north},\mathtt{south},\mathtt{east},\mathtt{west}\}$. The continuous coordinates are scaled and discretised to obtain integer distance values, with distance thresholds in $\{0,5,\ldots,20\}$ considered in the symbolic representation.
 
-The agents are trained using MAPPO in the \emph{Normal} configuration, in which the two landmarks are randomly positioned within a $[-1,1]\times[-1,1]$ square. Training is performed for $10^6$ time steps, and the explainability metrics are aggregated over five training seeds.
+The agents are trained using MAPPO in the \emph{Normal} configuration, in which the two landmarks are randomly positioned within a $[-1,1]\times[-1,1]$ square. Training is performed for $10^6$ timesteps, and the explainability metrics are aggregated over five training seeds.
 
 An example of a rule extracted from the policy of a good agent at the final training checkpoint is
 \begin{align*}
@@ -426,7 +426,7 @@ This rule associates the agent's downward movement with the presence of the adve
 \end{align*}
 These rules illustrate how the logical approximation describes decisions associated with the two objectives of the good agents.
 
-Figure~\ref{fig:explanation-marl-environments} illustrates the two multi-agent environments and their training curves across different task configurations. The alternative configurations are introduced in the analysis of the generalisation capabilities of the learned logical policy approximations.
+Figure~\ref{fig:explanation-marl-environments} reports the training returns in the three experimental domains, including the alternative configurations considered in the multi-agent experiments. The alternative configurations are introduced in the analysis of the generalisation capabilities of the learned logical policy approximations.
 
 %TODO mention intersection training curve in text, remove mentions to env instances
 \begin{figure}[tbp]
@@ -436,9 +436,11 @@ Figure~\ref{fig:explanation-marl-environments} illustrates the two multi-agent e
     \includegraphics[width=.32\textwidth]{images/explainability/rware/runs2.pdf}
     \hfill
     \includegraphics[width=.32\textwidth]{images/explainability/simple_adversary/runs.pdf}
-    \caption{The Intersection (left), RWARE (center) and Simple Adversary (right) training curves across different task configurations. Returns are averaged across agents. Results from~\cite{veronese2026explaining}.}
+    \caption[Training returns across the experimental domains]{Training returns in Intersection (left), RWARE (centre) and Simple Adversary (right). The RWARE and Simple Adversary results are reported across different task configurations, with returns averaged across agents. Results from~\cite{veronese2026explaining}.}
     \label{fig:explanation-marl-environments}
 \end{figure}
+
+Further experimental results and the code used to reproduce the experiments are available in the original publication~\cite{veronese2026explaining}.
 
 \subsection{Policy Evolution during Training}
 \label{subsec:explanation-policy-evolution}
@@ -456,7 +458,7 @@ The feature coverage results show that the most prominent predicates throughout 
     \includegraphics[width=.48\textwidth]{images/explainability/highway/activation_rate.pdf}
     \hfill
     \includegraphics[width=.48\textwidth]{images/explainability/highway/feature_coverage.pdf}
-    \caption{Action-specific activation rates (left) and feature coverage (right) of logical policy approximations extracted during training in the Intersection domain. Results from~\cite{veronese2026explaining}.}
+    \caption[Activation rate and feature coverage in Intersection]{Action-specific activation rates (left) and feature coverage of the complete logical policy approximation (right) at different training checkpoints in the Intersection domain. Results from~\cite{veronese2026explaining}.}
     \label{fig:explanation-intersection-metrics}
 \end{figure}
 
@@ -467,7 +469,7 @@ Figure~\ref{fig:explanation-intersection-distances} reports the syntactic and se
     \includegraphics[width=.48\textwidth]{images/explainability/highway/syntactic_distance_sequential.pdf}
     \hfill
     \includegraphics[width=.48\textwidth]{images/explainability/highway/semantic_distance_sequential.pdf}
-    \caption{Syntactic (left) and semantic (right) distances between logical policy approximations extracted at different training checkpoints and the final approximation in the Intersection domain. Results from~\cite{veronese2026explaining}.}
+    \caption[Syntactic and semantic distances during training in Intersection]{Syntactic (left) and semantic (right) distances between the logical policy approximations extracted at different training checkpoints and the final logical policy approximation in the Intersection domain. Results from~\cite{veronese2026explaining}.}
     \label{fig:explanation-intersection-distances}
 \end{figure}
 
@@ -477,7 +479,7 @@ These results illustrate how the proposed metrics complement the information pro
 
 Figure~\ref{fig:explanation-activation-marl} reports the evolution of activation rate during training in RWARE and Simple Adversary. In RWARE, the activation rate of the complete logical approximation increases for both agents, from approximately $8\%$ at the beginning of training to almost $30\%$ at convergence. Interestingly, activation rate stabilises before the training return does, suggesting that some regularities in the agents' behaviour become established before their performance reaches its final level.
 
-The action-specific results in Figure~\ref{fig:explanation-activation-marl}(b) show that this increase is mainly associated with the \texttt{load} action, while the activation rates of movement actions remain relatively stable. This difference can be explained by the nature of the actions. Loading a shelf is a specialised operation performed under relatively specific environmental conditions and is essential for obtaining rewards. Movement actions, instead, can serve different purposes and may be combined to achieve equivalent outcomes (e.g., turning right by performing three consecutive left turns). The corresponding decisions are therefore more difficult to describe through a compact set of logical rules.
+The action-specific results in Figure~\ref{fig:explanation-activation-marl} (top right) show that this increase is mainly associated with the \texttt{load} action, while the activation rates of movement actions remain relatively stable. This difference can be explained by the nature of the actions. Loading a shelf is a specialised operation performed under relatively specific environmental conditions and is essential for obtaining rewards. Movement actions, instead, can serve different purposes and may be combined to achieve equivalent outcomes (e.g., turning right by performing three consecutive left turns). The corresponding decisions are therefore more difficult to describe through a compact set of logical rules.
 
 %TODO fix caption
 \begin{figure}[tbp]
@@ -489,15 +491,15 @@ The action-specific results in Figure~\ref{fig:explanation-activation-marl}(b) s
     \includegraphics[width=.48\linewidth]{images/explainability/simple_adversary/activation_rate_agent_0.pdf}
     \hfill
     \includegraphics[width=.48\linewidth]{images/explainability/simple_adversary/activation_rate_agent_same.pdf}
-    \caption{Activation rates of logical policy approximations extracted during training in RWARE and Simple Adversary. Shaded regions represent $95\%$ confidence intervals over ten and five runs, respectively. The vertical grey lines indicate convergence of the training return. Results from~\cite{veronese2026explaining}.}
+    \caption[Activation rates in multi-agent environments]{Activation rates of logical policy approximations extracted during training in RWARE (top row) and Simple Adversary (bottom row). In RWARE, activation rates are reported for the complete logical approximation of each agent (left) and for individual actions, averaged across agents (right). In Simple Adversary, action-specific activation rates are reported separately for the adversarial agent (left) and the good agents (right). Shaded regions represent 95\% confidence intervals over ten and five runs, respectively. The vertical grey lines indicate stabilisation of the training return. Results from~\cite{veronese2026explaining}.}
     \label{fig:explanation-activation-marl}
 \end{figure}
 
 Unlike RWARE, movement actions in Simple Adversary directly change the position of the agent rather than its orientation. The corresponding activation rates are generally higher, suggesting that the movement strategies learned in this domain are more consistently captured by the logical rules.
 
-Figure~\ref{fig:explanation-activation-marl}(c) shows that the activation rates of \texttt{move\_up} and \texttt{move\_down} for the adversarial agent decrease to zero during training. Inspecting the execution traces reveals that the adversary rarely selects these actions at later training stages. Since the landmarks are frequently positioned approximately along the horizontal axis, the adversary tends to move laterally between them. Furthermore, an initial preference in the logical approximation for \texttt{move\_right} becomes less pronounced as the activation rates of the two horizontal movement actions approach similar values.
+Figure~\ref{fig:explanation-activation-marl} (bottom left) shows that the activation rates of \texttt{move\_up} and \texttt{move\_down} for the adversarial agent decrease to zero during training. Inspecting the execution traces reveals that the adversary rarely selects these actions at later training stages. Since the landmarks are frequently positioned approximately along the horizontal axis, the adversary tends to move laterally between them. Furthermore, an initial preference in the logical approximation for \texttt{move\_right} becomes less pronounced as the activation rates of the two horizontal movement actions approach similar values. The low frequency of these actions also reduces the number of examples available for learning and makes their estimated activation rates less representative of the underlying policy.
 
-The good agents exhibit a different pattern, with activation rates increasing more uniformly across all four actions (Figure~\ref{fig:explanation-activation-marl}(d)). This suggests that their movement decisions are captured with comparable accuracy by the corresponding logical rules, potentially reflecting a more balanced distribution of actions in their execution traces.
+The good agents exhibit a different pattern, with activation rates increasing more uniformly across all four actions (Figure~\ref{fig:explanation-activation-marl} (bottom right)). This suggests that their movement decisions are captured with comparable accuracy by the corresponding logical rules, potentially reflecting a more balanced distribution of actions in their execution traces.
 
 Overall, the action-specific analysis reveals differences in the learning dynamics of individual behaviours that are not noticeable from either the return curve or the activation rate of the complete hypothesis. The results also highlight the importance of considering action frequencies when interpreting activation rate, as illustrated by the vertical movement actions of the adversarial agent.
 
@@ -506,16 +508,13 @@ Overall, the action-specific analysis reveals differences in the learning dynami
 
 Figure~\ref{fig:explanation-marl-distances} reports the syntactic and semantic distances between logical policy approximations extracted from different agents during training in RWARE and Simple Adversary.
 
-In RWARE, the syntactic distance between the approximations of the two agents remains relatively high throughout training (Figure~\ref{fig:explanation-marl-distances}(a)). Differences in the conditions and constants appearing in the learned rules contribute to the structural dissimilarity of the hypotheses. However, the action-specific semantic distances exhibit a decreasing trend for most actions (Figure~\ref{fig:explanation-marl-distances}(b)), indicating that the two approximations increasingly derive similar actions under the same environmental conditions. The agents therefore appear to develop similar decision-making strategies despite differences in their logical representations.
+In RWARE, the syntactic distance between the approximations of the two agents remains relatively high throughout training (Figure~\ref{fig:explanation-marl-distances} (top left)). Differences in the conditions and constants appearing in the learned rules contribute to the structural dissimilarity of the hypotheses. However, the action-specific semantic distances exhibit a decreasing trend for most actions (Figure~\ref{fig:explanation-marl-distances} (top right)), indicating that the two approximations increasingly derive similar actions under the same environmental conditions. The agents therefore appear to develop similar decision-making strategies despite differences in their logical representations.
 
-An exception is the \texttt{right} action, for which semantic distance does not exhibit the same decreasing trend. This result should be interpreted in conjunction with the relatively low activation rate of this action, reported in Figure~\ref{fig:explanation-activation-marl}(b). Since the corresponding rules account for only a limited proportion of the observed decisions, their semantic distance provides less reliable evidence about differences between the underlying policies.
+An exception is the \texttt{right} action, for which semantic distance does not exhibit the same decreasing trend. This result should be interpreted in conjunction with the relatively low activation rate of this action, reported in Figure~\ref{fig:explanation-activation-marl} (top right). Since the corresponding rules account for only a limited proportion of the observed decisions, their semantic distance provides less reliable evidence about differences between the underlying policies.
 
 \begin{figure}[tbp]
     \centering
     % TODO: fix missing subcaptions
-    \fbox{\parbox[c][6cm][c]{0.92\linewidth}{
-        \centering
-        \textit{Multi-agent policy comparison}\\[8pt]
         \includegraphics[width=.48\linewidth]{images/explainability/rware/syntactic_distance.pdf}
         \hfill
         \includegraphics[width=.48\linewidth]{images/explainability/rware/semantic_distance_actions.pdf} 
@@ -523,14 +522,13 @@ An exception is the \texttt{right} action, for which semantic distance does not 
         \includegraphics[width=.48\linewidth]{images/explainability/simple_adversary/semantic_distance_actions_diff_agents.pdf}
         \hfill
         \includegraphics[width=.48\linewidth]{images/explainability/simple_adversary/semantic_distance_actions_same_agents.pdf}
-    }}
-    \caption{Syntactic and semantic distances between logical policy approximations extracted from different agents during training in RWARE and Simple Adversary. Results from~\cite{veronese2026explaining}.}
+    \caption[Multi-agent policy comparison]{Action-specific distances between logical policy approximations extracted from different agents during training. The top row reports syntactic (left) and semantic (right) distances between the two agents in RWARE. The bottom row reports semantic distances between agents of different types (left) and between the two good agents (right) in Simple Adversary. Shaded regions represent 95\% confidence intervals, while the vertical grey lines indicate stabilisation of the training return. Results from~\cite{veronese2026explaining}.}
     \label{fig:explanation-marl-distances}
 \end{figure}
 
-In Simple Adversary, the semantic distances between the approximations of the adversary and the good agents remain high throughout training (Figure~\ref{fig:explanation-marl-distances}(c)). This is consistent with the different objectives pursued by the two types of agents, which require different strategies under similar environmental conditions.
+In Simple Adversary, the semantic distances between the approximations of the adversary and the good agents remain high throughout training (Figure~\ref{fig:explanation-marl-distances} (bottom left)). This is consistent with the different objectives pursued by the two types of agents, which require different strategies under similar environmental conditions.
 
-Interestingly, the semantic distances between the two good agents are almost as high as those between agents of different types (Figure~\ref{fig:explanation-marl-distances}(d)). A possible explanation is that the good agents develop complementary strategies, for instance by covering different landmarks. Unlike in RWARE, where the agents appear to acquire similar behaviours for most actions, cooperation in Simple Adversary may lead to specialisation despite the agents sharing the same objective.
+Interestingly, the semantic distances between the two good agents are almost as high as those between agents of different types (Figure~\ref{fig:explanation-marl-distances} (bottom right)). A possible explanation is that the good agents develop complementary strategies, for instance by covering different landmarks. Unlike in RWARE, where the agents appear to acquire similar behaviours for most actions, cooperation in Simple Adversary may lead to specialisation despite the agents sharing the same objective.
 
 Furthermore, the inter-agent distances continue to evolve after the training return has stabilised. This suggests that the strategies adopted by the agents may continue to change without significantly affecting their overall performance.
 
@@ -543,7 +541,7 @@ Figure~\ref{fig:explanation-feature-coverage-marl} reports the evolution of feat
 
 In RWARE, the coverage of \texttt{ego} remains relatively stable throughout training, while that of \texttt{good\_shelf} increases as learning progresses. The coverage of \texttt{goal} decreases slightly, from approximately $25\%$ to $20\%$, although the predicate remains prominent in the learned rules. These results suggest that information about shelves requested for delivery becomes increasingly relevant to describing the agents' behaviour as they learn to identify, collect and deliver them.
 
-The action-specific analysis provides further insight into the role of individual features. In particular, the coverage of \texttt{good\_shelf} is substantially higher for the \texttt{load} action (Figure~\ref{fig:explanation-feature-coverage-marl}(b)) than for the complete logical approximation. This is consistent with the specialised nature of the action, whose usefulness depends on the availability of a shelf to collect. Conversely, the predicate \texttt{agent} exhibits relatively low and stable coverage throughout training, suggesting that information about other agents is less prominent in the learned explanations than information about shelves, carrying status and delivery locations.
+The action-specific analysis provides further insight into the role of individual features. In particular, the coverage of \texttt{good\_shelf} is substantially higher for the \texttt{load} action (Figure~\ref{fig:explanation-feature-coverage-marl} (top right)) than for the complete logical approximation. This is consistent with the specialised nature of the action, whose usefulness depends on the availability of a shelf to collect. Conversely, the predicate \texttt{agent} exhibits relatively low and stable coverage throughout training, suggesting that information about other agents is less prominent in the learned explanations than information about shelves, carrying status and delivery locations.
 
 \begin{figure}[tbp]
     \centering
@@ -555,11 +553,11 @@ The action-specific analysis provides further insight into the role of individua
     \includegraphics[width=.48\linewidth]{images/explainability/simple_adversary/feature_coverage_action_move_left.pdf}
     \hfill
     \includegraphics[width=.48\linewidth]{images/explainability/simple_adversary/feature_coverage_action_move_right.pdf}
-    \caption{Feature coverage averaged across agents in RWARE and Simple Adversary, considering both global and action-specific logical policy approximations. Shaded regions represent $95\%$ confidence intervals, while the vertical grey lines indicate convergence of the training return. Results from~\cite{veronese2026explaining}.}
+    \caption[Feature coverage in multi-agent environments]{Feature coverage of logical policy approximations extracted during training, averaged across agents. The top row reports feature coverage in RWARE for the complete logical policy approximation (left) and the \texttt{load} action (right). The bottom row reports action-specific feature coverage in Simple Adversary for \texttt{move\_left} (left) and \texttt{move\_right} (right). Shaded regions represent 95\% confidence intervals, while the vertical grey lines indicate stabilisation of the training return. Results from~\cite{veronese2026explaining}.}
     \label{fig:explanation-feature-coverage-marl}
 \end{figure}
 
-In Simple Adversary, most predicates exhibit comparable feature coverage, with the notable exception of \texttt{agent\_0}, as illustrated for the \texttt{move\_left} and \texttt{move\_right} actions in Figures~\ref{fig:explanation-feature-coverage-marl}(c) and (d). In the adopted symbolic representation, this predicate refers to an agent of the opposite type, regardless of whether the policy under examination belongs to a good or an adversarial agent. Its higher coverage is consistent with the objectives of the task, as both types of agents must account for the position of their opponents when attempting to protect or approach the target landmark.
+In Simple Adversary, most predicates exhibit comparable feature coverage, with the notable exception of \texttt{agent\_0}, as illustrated for the \texttt{move\_left} and \texttt{move\_right} actions in Figure~\ref{fig:explanation-feature-coverage-marl} (bottom row). In the adopted symbolic representation, this predicate refers to an agent of the opposite type, regardless of whether the policy under examination belongs to a good or an adversarial agent. Its higher coverage is consistent with the objectives of the task, as both types of agents must account for the position of their opponents when attempting to protect or approach the target landmark.
 
 To investigate whether the prominence of a feature in the learned rules corresponds to its contribution to the quality of the logical approximation, we apply the constant permutation procedure described in Section~\ref{sec:explanation-dynamics}. Figure~\ref{fig:explanation-feature-perturbation} compares the activation rate computed over the original symbolic contexts with those obtained after randomly modifying the constants associated with each predicate independently.
 
@@ -570,10 +568,10 @@ In Simple Adversary, perturbing individual predicates has a less pronounced effe
 \begin{figure}[tbp]
     \centering
     % TODO: subcaptions missing.
-    \includegraphics[width=\linewidth]{images/explainability/rware/activation_rate_permutation_predicate.pdf}
+    \includegraphics[width=.48\linewidth]{images/explainability/rware/activation_rate_permutation_predicate.pdf}
     \hfill
-    \includegraphics[width=\linewidth]{images/explainability/simple_adversary/activation_rate_permutation_predicate.pdf}
-    \caption{Activation rate averaged across agents before and after applying constant permutation to individual symbolic features. Shaded regions represent $95\%$ confidence intervals, while the vertical grey lines indicate convergence of the training return. Results from~\cite{veronese2026explaining}.}
+    \includegraphics[width=.48\linewidth]{images/explainability/simple_adversary/activation_rate_permutation_predicate.pdf}
+    \caption[Constant permutation of symbolic features]{Activation rates before and after applying constant permutation to individual symbolic features in RWARE (left) and Simple Adversary (right), averaged across agents. Shaded regions represent 95\% confidence intervals, while the vertical grey lines indicate stabilisation of the training return. Results from~\cite{veronese2026explaining}.}
     \label{fig:explanation-feature-perturbation}
 \end{figure}
 
@@ -582,7 +580,7 @@ The combined analysis of feature coverage and constant permutation therefore pro
 \subsection{Generalisation across Task Configurations}
 \label{subsec:explanation-generalisation}
 
-To evaluate the generalisation of logical policy approximations, we extract the hypotheses at the final training checkpoint in the reference configurations and compute their action-specific activation rates over execution traces collected in alternative configurations of the same domain. The learned rules remain unchanged throughout this evaluation.
+To evaluate the generalisation of logical policy approximations, we extract the hypotheses at the final training checkpoint in the reference configurations and compute their action-specific activation rates over execution traces collected from agents trained independently in alternative configurations of the same domain. The learned rules remain unchanged throughout this evaluation. This allows us to investigate whether the logical representations capture behavioural knowledge shared by policies learned under different environmental conditions.
 
 For RWARE, we consider four configurations:
 \begin{itemize}
@@ -593,7 +591,7 @@ For RWARE, we consider four configurations:
 \end{itemize}
 These configurations introduce two sources of difficulty: increasing the size of the environment and reducing the number of shelves available for delivery.
 
-Figure~\ref{fig:explanation-generalisation}(a) reports the activation rates of the logical policy approximations extracted in the Small configuration and evaluated in all four environments. Activation rates generally decrease outside the reference configuration, particularly in the larger warehouses. However, the activation rate of \texttt{load} remains comparatively high across all configurations, consistently with the results obtained in the analysis of learning dynamics. The logical rules associated with shelf loading therefore appear to capture a relatively generalisable aspect of the agents' behaviour, whereas the rules associated with movement actions are more sensitive to changes in the environment.
+Figure~\ref{fig:explanation-generalisation} (left) reports the activation rates of the logical policy approximations extracted in the Small configuration and evaluated in all four environments. Activation rates generally decrease outside the reference configuration, particularly in the larger warehouses. However, the activation rate of \texttt{load} remains comparatively high across all configurations, consistently with the results obtained in the analysis of learning dynamics. The logical rules associated with shelf loading therefore appear to capture a relatively generalisable aspect of the agents' behaviour, whereas the rules associated with movement actions are more sensitive to changes in the environment.
 
 For Simple Adversary, we consider three configurations that differ in the region within which the landmarks are randomly positioned at the beginning of each episode:
 \begin{itemize}
@@ -601,16 +599,16 @@ For Simple Adversary, we consider three configurations that differ in the region
     \item \emph{Easy}: landmarks sampled within $[-0.5,0.5]\times[-0.5,0.5]$;
     \item \emph{Hard}: landmarks sampled within $[-2,2]\times[-2,2]$.
 \end{itemize}
-The distance between landmarks affects the difficulty of the task, particularly for the good agents, which can more easily protect both landmarks when they are close to each other. This is also reflected in the training curves reported in Figure~\ref{fig:explanation-marl-environments}(d).
+The distance between landmarks affects the difficulty of the task, particularly for the good agents, which can more easily protect both landmarks when they are close to each other. This is also reflected in the training curves reported in Figure~\ref{fig:explanation-marl-environments} (right).
 
-As shown in Figure~\ref{fig:explanation-generalisation}(b), the activation rates of the logical approximations extracted in the Normal configuration exhibit smaller variations across environments than those observed in RWARE. This suggests that the learned rules remain relatively representative of the agents' behaviour despite changes in the spatial distribution of the landmarks.
+As shown in Figure~\ref{fig:explanation-generalisation} (right), the activation rates of the logical approximations extracted in the Normal configuration exhibit smaller variations across environments than those observed in RWARE. This suggests that the learned rules remain relatively representative of the agents' behaviour despite changes in the spatial distribution of the landmarks.
 
 \begin{figure}[tbp]
     \centering
-    \includegraphics[width=\linewidth]{images/explainability/rware/activation_rate_generalization.pdf}
+    \includegraphics[width=.48\linewidth]{images/explainability/rware/activation_rate_generalization.pdf}
     \hfill
-    \includegraphics[width=\linewidth]{images/explainability/simple_adversary/activation_rate_generalization.pdf}
-    \caption{Action-specific activation rates of logical policy approximations extracted at convergence in the reference configurations and evaluated over execution traces collected in different configurations of RWARE (left) and Simple Adversary (right). Activation rates are averaged across agents. Results from~\cite{veronese2026explaining}.}
+    \includegraphics[width=.48\linewidth]{images/explainability/simple_adversary/activation_rate_generalization.pdf}
+    \caption[Generalisation of logical policy approximations]{Action-specific activation rates of logical policy approximations extracted in the reference configurations and evaluated over execution traces collected from agents trained independently in different configurations of RWARE (left) and Simple Adversary (right). Activation rates are averaged across agents. Results from~\cite{veronese2026explaining}.}
     \label{fig:explanation-generalisation}
 \end{figure}
 

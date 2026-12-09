@@ -1,1 +1,10 @@
 \chapter*{Abstract}
+Reinforcement Learning (RL) has achieved significant results in sequential decision-making, but learning effective policies often requires extensive interaction with the environment, and the knowledge acquired by neural agents is difficult to interpret and reuse. Neurosymbolic RL addresses these limitations by combining data-driven learning with symbolic knowledge representation and reasoning.
+
+This thesis investigates how logical policy representations can be learned from experience and exploited to improve RL sample efficiency and explain agent behaviour. It first examines the acquisition of logical action-selection rules from agent execution traces using Inductive Logic Programming and Answer Set Programming. The proposed methods address both the learning of temporally extended behaviours through an adaptation of Event Calculus and the acquisition of symbolic policies during RL training.
+
+The thesis then investigates the integration of partial symbolic policies into value-based and policy-based deep RL algorithms. The experimental results show that symbolic knowledge acquired in simpler environments can improve learning performance in more challenging task configurations, even when the transferred rules do not provide a complete solution to the target task.
+
+Finally, the thesis introduces quantitative metrics for evaluating logical policy approximations, examining their correspondence with observed decisions, their use of symbolic features, and their syntactic and semantic differences. Their application to single-agent and multi-agent environments reveals aspects of learning dynamics, behavioural diversity and generalisation that are not captured by conventional performance measures.
+
+Together, these contributions demonstrate how logical policy representations can support both knowledge transfer and behavioural analysis, while highlighting the distinction between their effectiveness as guidance and their fidelity as explanations.

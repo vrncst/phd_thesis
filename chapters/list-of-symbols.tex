@@ -20,7 +20,7 @@ $T$ &
 State transition function or probability distribution. \\
 
 $R$ &
-Reward function. \\
+Expected immediate reward function. \\
 
 $\gamma$ &
 Discount factor. \\
@@ -42,7 +42,25 @@ $Q_\theta(s,a)$ &
 Action-value function parameterised by $\theta$. \\
 
 $G_t$ &
-Discounted return from time step $t$. \\
+Discounted return from timestep $t$. \\
+
+$V^\pi(s)$ &
+State-value function under policy $\pi$. \\
+
+$A^\pi(s,a)$ &
+Advantage function. \\
+
+$\hat{A}_t$ &
+Estimated advantage at timestep $t$. \\
+
+$Z$ &
+POMDP observation function. \\
+
+$h_t$ &
+Interaction history. \\
+
+$\Delta(S)$ &
+Space of probability distributions over $S$. \\
 
 $b$ &
 Belief state, $b \in \Delta(S)$. \\[10pt]
@@ -108,7 +126,25 @@ Logical hypothesis induced through ILP. \\
 $AS_H(C)$ &
 Answer set obtained by evaluating hypothesis $H$
 with background knowledge $B$ and symbolic context $C$,
-when uniquely determined. \\[10pt]
+when uniquely determined. \\
+
+$\tau$ &
+Execution trace. \\
+
+$H_{\mathrm{temp}}$ &
+Learned temporal hypothesis. \\
+
+$\mathcal{D}_k$ &
+Execution traces collected at iteration $k$. \\
+
+$\mathcal{R}_k$ &
+Execution traces retained for symbolic learning at iteration $k$. \\
+
+$\sigma$ &
+Maximum number of retained execution traces. \\
+
+$H_k$ &
+Symbolic hypothesis learned at iteration $k$. \\[10pt]
 
 
 \multicolumn{2}{@{}l}{\textbf{Symbolic Policy Guidance}} \\[4pt]
@@ -128,5 +164,46 @@ in state $s$. \\
 $\rho$ &
 Confidence assigned to symbolic policy guidance
 in value-based RL. \\
+
+$\epsilon_i,\epsilon_f,\epsilon_r$ &
+SR-DQN exploration schedule parameters. \\
+
+$c(s)$ &
+State-dependent Q-value offset. \\
+
+$Q_\theta^{\mathrm{sym}}$ &
+Symbolically rescaled Q-values. \\
+
+$\widetilde{\pi}_{\theta,t}$ &
+Symbolically guided neural policy. \\
+
+$\lambda$ &
+Symbolic confidence parameter in H-PPO-Product. \\
+
+$\eta$ &
+Symbolic confidence parameter in H-PPO-SymLoss. \\
+
+$\beta_t$ &
+H-PPO-Product guidance coefficient. \\
+
+$\pi_{\mathrm{ref}}$ &
+Symbolic reference policy. \\
+
+$\Theta_k$ &
+H-PPO-SymLoss auxiliary objective coefficient. \\[10pt]
+
+\multicolumn{2}{@{}l}{\textbf{Policy Explainability}} \\[4pt]
+
+$\alpha(\cdot)$ &
+Activation rate. \\
+
+$\phi(\mathsf{f})$ &
+Feature coverage of symbolic feature $\mathsf{f}$. \\
+
+$\Delta_{\mathrm{syn}}$ &
+Syntactic distance between logical policy approximations. \\
+
+$\Delta_{\mathrm{sem}}$ &
+Semantic distance between logical policy approximations. \\
 
 \end{longtable}
