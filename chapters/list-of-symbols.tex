@@ -5,7 +5,7 @@
 
 \begin{longtable}{@{}p{0.28\textwidth}p{0.66\textwidth}@{}}
 
-\multicolumn{2}{@{}l}{\textbf{Reinforcement Learning}} \\[4pt]
+\multicolumn{2}{@{}l}{\textbf{Reinforcement Learning}} \\*[4pt]
 
 $S$ &
 MDP state space. \\
@@ -13,17 +13,20 @@ MDP state space. \\
 $A$ &
 MDP action space. \\
 
-$O$ &
-Observation space. \\
-
 $T$ &
-State transition function or probability distribution. \\
+MDP state transition function. \\
 
 $R$ &
 Expected immediate reward function. \\
 
 $\gamma$ &
 Discount factor. \\
+
+$r_{t+1}$ &
+Reward received after executing action $a_t$. \\
+
+$G_t$ &
+Discounted return from timestep $t$. \\
 
 $\pi$ &
 Agent policy. \\
@@ -35,23 +38,53 @@ under policy $\pi$. \\
 $\pi_\theta(a \mid s)$ &
 Neural policy parameterised by $\theta$. \\
 
+$V^\pi(s)$ &
+State-value function under policy $\pi$. \\
+
+$Q^\pi(s,a)$ &
+Action-value function under policy $\pi$. \\
+
+$V^*(s)$ &
+Optimal state-value function. \\
+
+$Q^*(s,a)$ &
+Optimal action-value function. \\
+
 $Q(s,a)$ &
 Action-value function. \\
 
 $Q_\theta(s,a)$ &
-Action-value function parameterised by $\theta$. \\
+Neural approximation of the action-value function, parameterised by $\theta$. \\
 
-$G_t$ &
-Discounted return from timestep $t$. \\
-
-$V^\pi(s)$ &
-State-value function under policy $\pi$. \\
+$V_\phi$ &
+Value network parameterised by $\phi$. \\
 
 $A^\pi(s,a)$ &
 Advantage function. \\
 
 $\hat{A}_t$ &
 Estimated advantage at timestep $t$. \\
+
+$\alpha$ &
+Learning rate. \\
+
+$\epsilon$ &
+Exploration rate in the $\epsilon$-greedy strategy. \\
+
+$\bar{\theta}$ &
+Parameters of the DQN target network. \\
+
+$r_t(\theta)$ &
+PPO probability ratio between the current policy and the policy used to collect experience. \\
+
+$L^{\mathrm{CLIP}}(\theta)$ &
+PPO clipped surrogate objective. \\
+
+$\epsilon_{\mathrm{clip}}$ &
+PPO clipping coefficient. \\
+
+$O$ &
+Observation space. \\
 
 $Z$ &
 POMDP observation function. \\
@@ -66,24 +99,37 @@ $b$ &
 Belief state, $b \in \Delta(S)$. \\[10pt]
 
 
-\multicolumn{2}{@{}l}{\textbf{Symbolic Representations}} \\[4pt]
+\multicolumn{2}{@{}l}{\textbf{Symbolic Representations}} \\*[4pt]
 
 $\mathcal{F}$ &
-Vocabulary of symbolic environmental features. \\
+Vocabulary of symbolic feature predicates. \\
 
 $\mathcal{A}$ &
-Vocabulary of symbolic actions. \\
+Vocabulary of symbolic predicates representing primitive MDP actions. \\
 
 $\mathcal{H}(\cdot)$ &
 Herbrand base of a logical vocabulary or program. \\
 
+$\mathcal{H}(\mathcal{F})$ &
+Herbrand base of the symbolic feature vocabulary. \\
+
+$\mathcal{H}(\mathcal{A})$ &
+Set of ground symbolic action atoms obtained over admissible argument domains. \\
+
 $\ell_{\mathcal{F}}$ &
-Labelling function mapping states, observations,
-or beliefs to symbolic feature descriptions. \\
+Labelling function mapping states, observations or belief states to sets of ground feature atoms. \\
 
 $\ell_{\mathcal{A}}$ &
-Surjective labelling function mapping MDP actions
-to symbolic actions. \\
+Surjective labelling function mapping MDP actions to ground symbolic action atoms. \\
+
+$C$ &
+Symbolic context. \\
+
+$h_r$ &
+Head of logical rule $r$. \\
+
+$B_r$ &
+Body of logical rule $r$. \\
 
 $B$ &
 ASP background knowledge. \\
@@ -95,16 +141,19 @@ $AS(P)$ &
 Set of answer sets of ASP program $P$. \\[10pt]
 
 
-\multicolumn{2}{@{}l}{\textbf{Inductive Logic Programming}} \\[4pt]
+\multicolumn{2}{@{}l}{\textbf{Inductive Logic Programming}} \\*[4pt]
 
 $\mathcal{T}$ &
 Inductive learning task. \\
 
 $S_M$ &
-Hypothesis search space defined by the mode declarations. \\
+Hypothesis search space defined by the language bias. \\
 
 $E$ &
 Set of ILP learning examples. \\
+
+$E^+,E^-$ &
+Sets of positive and negative learning examples, respectively. \\
 
 $e_i$ &
 Individual ILP learning example. \\
@@ -128,11 +177,29 @@ Answer set obtained by evaluating hypothesis $H$
 with background knowledge $B$ and symbolic context $C$,
 when uniquely determined. \\
 
+$w(e)$ &
+Penalty associated with incorrectly covering learning example $e$. \\
+
+$E_H^{\mathrm{unc}}$ &
+Set of learning examples not correctly covered by hypothesis $H$. \\
+
+$\operatorname{cost}(H)$ &
+Cost of hypothesis $H$. \\
+
 $\tau$ &
 Execution trace. \\
 
 $H_{\mathrm{temp}}$ &
 Learned temporal hypothesis. \\
+
+$\mathit{init}(\alpha,t)$ &
+Initiation of symbolic action $\alpha$ at timestep $t$. \\
+
+$\mathit{ctd}(\alpha,t)$ &
+Continuation condition for symbolic action $\alpha$ at timestep $t$. \\
+
+$\mathit{holds}(\alpha,t)$ &
+Indicates that symbolic action $\alpha$ is recommended at timestep $t$. \\
 
 $\mathcal{D}_k$ &
 Execution traces collected at iteration $k$. \\
@@ -143,11 +210,14 @@ Execution traces retained for symbolic learning at iteration $k$. \\
 $\sigma$ &
 Maximum number of retained execution traces. \\
 
+$\mathcal{T}_k$ &
+ILP learning task at iteration $k$. \\
+
 $H_k$ &
 Symbolic hypothesis learned at iteration $k$. \\[10pt]
 
 
-\multicolumn{2}{@{}l}{\textbf{Symbolic Policy Guidance}} \\[4pt]
+\multicolumn{2}{@{}l}{\textbf{Symbolic Policy Guidance}} \\*[4pt]
 
 $\pi_{\mathrm{sym}}$ &
 Partial symbolic policy represented by logical rules. \\
@@ -162,11 +232,19 @@ Set of MDP actions recommended by the symbolic policy
 in state $s$. \\
 
 $\rho$ &
-Confidence assigned to symbolic policy guidance
-in value-based RL. \\
+Symbolic confidence parameter in SR-DQN. \\
 
 $\epsilon_i,\epsilon_f,\epsilon_r$ &
-SR-DQN exploration schedule parameters. \\
+Initial exploration rate, final exploration rate and decay fraction in SR-DQN, respectively. \\
+
+$w(s,a)$ &
+Symbolic action weight in SR-DQN. \\
+
+$p_{\mathrm{expl}}(a\mid s)$ &
+Symbolically guided exploration distribution. \\
+
+$\delta$ &
+Positive constant ensuring strictly positive shifted Q-values. \\
 
 $c(s)$ &
 State-dependent Q-value offset. \\
@@ -180,30 +258,82 @@ Symbolically guided neural policy. \\
 $\lambda$ &
 Symbolic confidence parameter in H-PPO-Product. \\
 
-$\eta$ &
-Symbolic confidence parameter in H-PPO-SymLoss. \\
+$m_t(s,a)$ &
+Multiplicative action weight in H-PPO-Product. \\
 
 $\beta_t$ &
 H-PPO-Product guidance coefficient. \\
 
+$\beta_i,\beta_f$ &
+Initial and final H-PPO-Product guidance coefficients. \\
+
+$\kappa_\beta$ &
+H-PPO-Product guidance decay rate. \\
+
+$\eta$ &
+Symbolic confidence parameter in H-PPO-SymLoss. \\
+
+$w_{\mathrm{sym}}(s,a)$ &
+Symbolic action weight in H-PPO-SymLoss. \\
+
 $\pi_{\mathrm{ref}}$ &
 Symbolic reference policy. \\
 
-$\Theta_k$ &
-H-PPO-SymLoss auxiliary objective coefficient. \\[10pt]
+$r_t^{\mathrm{sym}}(\theta)$ &
+Probability ratio between the neural policy and the symbolic reference policy. \\
 
-\multicolumn{2}{@{}l}{\textbf{Policy Explainability}} \\[4pt]
+$L_{\mathrm{sym},t}(\theta)$ &
+Sample-specific contribution to the symbolic auxiliary objective. \\
+
+$L_{\mathrm{sym}}(\theta)$ &
+Symbolic auxiliary objective in H-PPO-SymLoss. \\
+
+$L_{\mathrm{PPO}}(\theta)$ &
+Standard PPO loss. \\
+
+$\Theta_k$ &
+H-PPO-SymLoss auxiliary objective coefficient. \\
+
+$\Theta_i,\Theta_f$ &
+Initial and final H-PPO-SymLoss auxiliary objective coefficients. \\
+
+$\kappa_\Theta$ &
+H-PPO-SymLoss coefficient decay rate. \\[10pt]
+
+
+\multicolumn{2}{@{}l}{\textbf{Policy Explainability}} \\*[4pt]
+
+$\mathcal{D}$ &
+Multiset of state-action pairs extracted from execution traces. \\
+
+$\mathcal{D}_r$ &
+Multiset of state-action pairs associated with the head of rule $r$. \\
+
+$\mathcal{D}_{\mathsf{a}}$ &
+Multiset of state-action pairs associated with symbolic action predicate $\mathsf{a}$. \\
 
 $\alpha(\cdot)$ &
 Activation rate. \\
 
+$H_{\mathsf{a}}$ &
+Subset of hypothesis $H$ containing rules associated with symbolic action predicate $\mathsf{a}$. \\
+
 $\phi(\mathsf{f})$ &
 Feature coverage of symbolic feature $\mathsf{f}$. \\
+
+$\mathcal{B}_{\mathsf{a}}(H)$ &
+Set of rule bodies associated with symbolic action predicate $\mathsf{a}$ in hypothesis $H$. \\
 
 $\Delta_{\mathrm{syn}}$ &
 Syntactic distance between logical policy approximations. \\
 
+$\mathcal{C}$ &
+Collection of symbolic contexts used for semantic comparison. \\
+
 $\Delta_{\mathrm{sem}}$ &
 Semantic distance between logical policy approximations. \\
+
+$H^{(t_k)}$ &
+Logical policy approximation extracted at training checkpoint $t_k$. \\
 
 \end{longtable}

@@ -544,7 +544,6 @@ We compare the proposed methods against two types of baselines:
 \end{itemize}
 
 For both families of algorithms, the main hyperparameters are tuned on simpler task configurations and retained in the more challenging ones. Training budgets and, in the PPO experiments, the number of parallel environments are adjusted to accommodate the increasing task complexity. This experimental protocol allows us to assess the benefits of transferring symbolic knowledge without independently retuning the main learning hyperparameters for each target configuration.
-Further implementation details and the complete hyperparameter configurations are provided in the original publications.
 
 \subsection{Symbolic Policies}
 \label{subsec:guidance-symbolic-policies}
@@ -616,7 +615,7 @@ As in DoorKey, the high-level predicate $\mathit{goto}(X)$ does not correspond d
 
 \paragraph{WaterWorld.}
 
-The WaterWorld experiments investigate the transfer of symbolic knowledge to tasks involving increasingly complex combinations of interactions with coloured objects. The symbolic policy expresses the sequence of interactions required to complete the \emph{RedGreen} task:
+The WaterWorld experiments investigate the transfer of symbolic knowledge to tasks involving increasingly complex combinations of interactions with coloured objects. The symbolic policy is based on the knowledge acquired by Furelos-Blanco et al.~\cite{furelosblanco2021induction} for the \emph{RedGreen} task and expresses the following sequence of interactions:
 
 \begin{verbatim}
 touch(red) :- not touched(red),
